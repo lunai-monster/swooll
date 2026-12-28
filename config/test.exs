@@ -34,6 +34,9 @@ config :phoenix,
 # Cheap hashing, for tests only
 config :bcrypt_elixir, log_rounds: 4
 
+# Tests call the sweeper explicitly
+config :swooll, Swooll.Sweeper, enabled: false
+
 # Jobs only run when a test asks for it
 config :swooll, Oban, testing: :manual
 

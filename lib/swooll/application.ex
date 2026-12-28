@@ -11,7 +11,8 @@ defmodule Swooll.Application do
       Swooll.Repo,
       {DNSCluster, query: Application.get_env(:swooll, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Swooll.PubSub},
-      {Oban, Application.fetch_env!(:swooll, Oban)}
+      {Oban, Application.fetch_env!(:swooll, Oban)},
+      Swooll.Sweeper
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
