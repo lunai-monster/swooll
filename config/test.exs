@@ -30,3 +30,6 @@ config :phoenix, :plug_init_mode, :runtime
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+# Cheap hashing, for tests only
+config :bcrypt_elixir, log_rounds: 4
