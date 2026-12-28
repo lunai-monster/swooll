@@ -71,5 +71,14 @@ defmodule SwoollWeb.Router do
     get "/media/:id", MediaController, :show
     post "/media/:id/complete", MediaController, :complete
     delete "/media/:id", MediaController, :delete
+
+    get "/exercises", WorkoutController, :exercises
+    get "/live", WorkoutController, :live
+    post "/workouts", WorkoutController, :create
+    get "/workouts/:id", WorkoutController, :show
+    delete "/workouts/:id", WorkoutController, :delete
+    post "/workouts/:id/finish", WorkoutController, :finish
+    post "/workouts/:id/sets", WorkoutController, :add_set
+    delete "/workouts/:id/sets/:set_id", WorkoutController, :delete_set
   end
 end
