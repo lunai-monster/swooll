@@ -5,8 +5,55 @@ defmodule SwoollWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Passwords go through here: a tight limit against brute force.
+  pipeline :credentials do
+    plug SwoollWeb.Plugs.RateLimit, name: :credentials, limit: 20, window_ms: 60_000
+  end
+
+  pipeline :authenticated do
+    plug SwoollWeb.Plugs.Authenticate
+    plug SwoollWeb.Plugs.RateLimit, name: :api, limit: 600, window_ms: 60_000
+  end
+
   scope "/api/v1", SwoollWeb do
     pipe_through :api
     get "/health", HealthController, :show
+  end
+
+  scope "/api/v1", SwoollWeb do
+    pipe_through [:api, :credentials]
+    post "/auth/register", AuthController, :register
+    post "/auth/login", AuthController, :login
+  end
+
+  scope "/api/v1", SwoollWeb do
+    pipe_through [:api, :authenticated, :credentials]
+    put "/me/password", MeController, :password
+    delete "/me", MeController, :delete
+  end
+
+  scope "/api/v1", SwoollWeb do
+    pipe_through [:api, :authenticated]
+
+    delete "/auth/session", AuthController, :logout
+
+    get "/me", MeController, :show
+    patch "/me", MeController, :update
+    get "/me/blocks", MeController, :blocks
+    delete "/me/checkin", MeController, :check_out
+    get "/notifications", MeController, :notifications
+    post "/notifications/read", MeController, :read_notifications
+
+    get "/users", UserController, :index
+    get "/users/:username", UserController, :show
+    get "/users/:username/posts", UserController, :posts
+    get "/users/:username/workouts", UserController, :workouts
+    get "/users/:username/records", UserController, :records
+    get "/users/:username/followers", UserController, :followers
+    get "/users/:username/following", UserController, :following
+    put "/users/:username/follow", UserController, :follow
+    delete "/users/:username/follow", UserController, :unfollow
+    put "/users/:username/block", UserController, :block
+    delete "/users/:username/block", UserController, :unblock
   end
 end
