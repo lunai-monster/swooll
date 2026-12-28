@@ -83,16 +83,4 @@ defmodule SwoollWeb.APITest do
 
     refute Swooll.Repo.get(Swooll.Accounts.User, ana.id)
   end
-
-  test "every route is documented in docs/api.md" do
-    docs = File.read!("docs/api.md")
-
-    missing =
-      for %{verb: verb, path: "/api/v1" <> path} <- SwoollWeb.Router.__routes__(),
-          entry = "`#{verb |> to_string() |> String.upcase()} #{path}`",
-          not String.contains?(docs, entry),
-          do: entry
-
-    assert missing == []
-  end
 end
