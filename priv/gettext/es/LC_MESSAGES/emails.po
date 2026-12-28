@@ -1,0 +1,44 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: lib/swooll/accounts/emails.ex:31
+#, elixir-autogen, elixir-format
+msgid "Confirm your email on Swooll"
+msgstr "Confirma tu correo en Swooll"
+
+#: lib/swooll/accounts/emails.ex:12
+#, elixir-autogen, elixir-format
+msgid "Hi, %{name}!"
+msgstr "¡Hola, %{name}!"
+
+#: lib/swooll/accounts/emails.ex:33
+#, elixir-autogen, elixir-format
+msgid "If you didn't ask for this, ignore this message."
+msgstr "Si no lo pediste, ignora este mensaje."
+
+#: lib/swooll/accounts/emails.ex:39
+#, elixir-autogen, elixir-format
+msgid "If you didn't ask for this, your password is still safe. Don't share the code."
+msgstr "Si no lo pediste, tu contraseña sigue segura. No compartas el código."
+
+#: lib/swooll/accounts/emails.ex:15
+#, elixir-autogen, elixir-format
+msgid "It expires in %{minutes} minutes."
+msgstr "Vence en %{minutes} minutos."
+
+#: lib/swooll/accounts/emails.ex:37
+#, elixir-autogen, elixir-format
+msgid "Reset your Swooll password"
+msgstr "Restablece tu contraseña de Swooll"
+
+#: lib/swooll/accounts/emails.ex:38
+#, elixir-autogen, elixir-format
+msgid "Use this code to choose a new password:"
+msgstr "Usa este código para elegir una nueva contraseña:"
+
+#: lib/swooll/accounts/emails.ex:32
+#, elixir-autogen, elixir-format
+msgid "Use this code to confirm your email:"
+msgstr "Usa este código para confirmar tu correo:"

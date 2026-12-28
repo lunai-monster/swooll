@@ -1,0 +1,52 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:31
+#, elixir-autogen, elixir-format
+msgid "Confirm your email on Swooll"
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:12
+#, elixir-autogen, elixir-format
+msgid "Hi, %{name}!"
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:33
+#, elixir-autogen, elixir-format
+msgid "If you didn't ask for this, ignore this message."
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:39
+#, elixir-autogen, elixir-format
+msgid "If you didn't ask for this, your password is still safe. Don't share the code."
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:15
+#, elixir-autogen, elixir-format
+msgid "It expires in %{minutes} minutes."
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:37
+#, elixir-autogen, elixir-format
+msgid "Reset your Swooll password"
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:38
+#, elixir-autogen, elixir-format
+msgid "Use this code to choose a new password:"
+msgstr ""
+
+#: lib/swooll/accounts/emails.ex:32
+#, elixir-autogen, elixir-format
+msgid "Use this code to confirm your email:"
+msgstr ""

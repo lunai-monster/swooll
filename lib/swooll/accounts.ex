@@ -1,17 +1,87 @@
 defmodule Swooll.Accounts do
   import Ecto.Query
   import Swooll.Search, only: [matches: 2]
-  alias Swooll.{Page, Repo, Social}
-  alias Swooll.Accounts.{Session, User}
+  alias Swooll.{Events, Page, RateLimiter, Repo, Social}
+  alias Swooll.Accounts.{EmailCode, MailWorker, Session, User}
 
   @session_days 60
 
   def register(attrs) do
     Repo.transact(fn ->
       with {:ok, user} <- %User{} |> User.registration_changeset(attrs) |> Repo.insert() do
+        send_mail(:confirm_email, user.email, user)
         {:ok, {user, create_session(user)}}
       end
     end)
+  end
+
+  def request_confirmation(%User{email_confirmed_at: nil} = user) do
+    with :ok <- limit_mail(user.id) do
+      send_mail(:confirm_email, user.email, user)
+      :ok
+    end
+  end
+
+  def request_confirmation(_user), do: {:error, :email_already_confirmed}
+
+  def request_email_change(user, email, password) do
+    changeset = User.email_changeset(user, %{"email" => email})
+
+    with :ok <- verify_password(user, password),
+         {:ok, %{email: email}} <- Ecto.Changeset.apply_action(changeset, :update),
+         :ok <- limit_mail(user.id) do
+      send_mail(:confirm_email, email, user)
+      :ok
+    end
+  end
+
+  def confirm_email(user, code) do
+    with {:ok, email} <- EmailCode.redeem(user.id, :confirm_email, code),
+         {:ok, user} <- user |> User.confirmation_changeset(email) |> Repo.update() do
+      announce_update(user)
+      {:ok, user}
+    end
+  end
+
+  def request_password_reset(email) when is_binary(email) do
+    email = User.normalize(email)
+    if limit_mail(email) == :ok, do: send_mail(:reset_password, email, nil)
+    :ok
+  end
+
+  def request_password_reset(_), do: :ok
+
+  def reset_password(email, code, password) when is_binary(email) do
+    user = Repo.get_by(User, email: User.normalize(email))
+    changeset = User.password_changeset(user || %User{}, %{"password" => password})
+
+    with {:ok, _} <- Ecto.Changeset.apply_action(changeset, :update),
+         {:ok, email} <- redeem_reset(user, code) do
+      Repo.transact(fn ->
+        user = Repo.update!(changeset)
+        if user.email == email, do: user |> User.confirmation_changeset(email) |> Repo.update!()
+        Repo.delete_all(from c in EmailCode, where: c.user_id == ^user.id)
+        {:ok, end_sessions(user.id)}
+      end)
+    end
+  end
+
+  def reset_password(_, _, _), do: {:error, :invalid_code}
+
+  defp redeem_reset(nil, _code), do: {:error, :invalid_code}
+  defp redeem_reset(user, code), do: EmailCode.redeem(user.id, :reset_password, code)
+
+  defp limit_mail(key), do: RateLimiter.hit({:mail, key}, 5, :timer.hours(1))
+
+  defp send_mail(purpose, email, user) do
+    Oban.insert!(
+      MailWorker.new(%{
+        purpose: purpose,
+        email: email,
+        user_id: user && user.id,
+        locale: (user && user.locale) || Swooll.Locale.current()
+      })
+    )
   end
 
   def login(login, password) when is_binary(login) and is_binary(password) do
@@ -49,9 +119,14 @@ defmodule Swooll.Accounts do
 
   def update_profile(user, attrs) do
     with {:ok, user} <- user |> User.update_changeset(attrs) |> Repo.update() do
-      Swooll.Events.relations_changed([user.id])
+      announce_update(user)
       {:ok, user}
     end
+  end
+
+  defp announce_update(user) do
+    Events.relations_changed([user.id])
+    Events.broadcast("user:" <> user.id, "account.updated", %{user: user})
   end
 
   def get_user(id), do: Repo.get(User, id)
@@ -106,6 +181,11 @@ defmodule Swooll.Accounts do
     |> where([u], matches(u.username, ^term) or matches(u.name, ^term))
     |> where([u], u.id not in subquery(Social.hidden_ids(viewer.id)))
     |> Page.paginate(params)
+  end
+
+  defp end_sessions(user_id) do
+    {_, ids} = Repo.delete_all(from s in Session, where: s.user_id == ^user_id, select: s.id)
+    ids
   end
 
   defp verify_password(user, password) do

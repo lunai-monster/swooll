@@ -4,6 +4,7 @@ defmodule Swooll.Accounts.User do
   schema "users" do
     field :username, :string
     field :email, :string, redact: true
+    field :email_confirmed_at, :utc_datetime_usec
     field :password, :string, virtual: true, redact: true
     field :password_hash, :string, redact: true
     field :name, :string
@@ -16,17 +17,31 @@ defmodule Swooll.Accounts.User do
 
   def registration_changeset(user, attrs) do
     user
-    |> cast(attrs, [:username, :email])
+    |> cast(attrs, [:username])
     |> update_change(:username, &normalize/1)
-    |> update_change(:email, &normalize/1)
-    |> validate_required([:username, :email])
+    |> validate_required([:username])
     |> validate_format(:username, ~r/\A[a-z0-9_]{3,30}\z/)
-    |> validate_format(:email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
-    |> validate_length(:email, max: 160)
     |> unique_constraint(:username)
-    |> unique_constraint(:email)
+    |> email_changeset(attrs)
     |> profile_changeset(attrs)
     |> password_changeset(attrs)
+  end
+
+  def email_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:email])
+    |> update_change(:email, &normalize/1)
+    |> validate_required([:email])
+    |> validate_format(:email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/)
+    |> validate_length(:email, max: 160)
+    |> unsafe_validate_unique(:email, Swooll.Repo)
+    |> unique_constraint(:email)
+  end
+
+  def confirmation_changeset(user, email) do
+    user
+    |> change(email: email, email_confirmed_at: DateTime.utc_now())
+    |> unique_constraint(:email)
   end
 
   def profile_changeset(user, attrs) do
@@ -68,5 +83,5 @@ defmodule Swooll.Accounts.User do
 
   defp hash_password(changeset), do: changeset
 
-  defp normalize(value), do: value && value |> String.trim() |> String.downcase()
+  def normalize(value), do: value && value |> String.trim() |> String.downcase()
 end
