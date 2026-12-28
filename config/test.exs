@@ -33,3 +33,5 @@ config :phoenix,
 
 # Cheap hashing, for tests only
 config :bcrypt_elixir, log_rounds: 4
+
+config :swooll, Swooll.Storage, adapter: Swooll.FakeStorage

@@ -62,3 +62,13 @@ config :phoenix, :stacktrace_depth, 20
 
 # Initialize plugs at runtime for faster development compilation
 config :phoenix, :plug_init_mode, :runtime
+
+# LocalStack, from docker-compose.yml
+config :swooll, Swooll.Storage, bucket: "swooll-dev"
+
+config :ex_aws,
+  access_key_id: "test",
+  secret_access_key: "test",
+  region: "us-east-1"
+
+config :ex_aws, :s3, scheme: "http://", host: "localhost", port: 4570

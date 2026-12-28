@@ -49,7 +49,10 @@ defmodule Swooll.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
       {:bcrypt_elixir, "~> 3.0"},
-      {:gettext, "~> 1.1"}
+      {:gettext, "~> 1.1"},
+      {:ex_aws, "~> 2.8"},
+      {:ex_aws_s3, "~> 2.6"},
+      {:req, "~> 0.7.5"}
     ]
   end
 

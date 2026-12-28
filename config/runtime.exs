@@ -53,6 +53,15 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
+  # Credentials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the instance role.
+  config :swooll, Swooll.Storage, bucket: System.fetch_env!("S3_BUCKET")
+  config :ex_aws, region: System.get_env("AWS_REGION", "us-east-1")
+
+  # Only for S3-compatible services outside AWS
+  if s3_host = System.get_env("S3_HOST") do
+    config :ex_aws, :s3, scheme: "https://", host: s3_host
+  end
+
   host = System.get_env("PHX_HOST") || "example.com"
 
   config :swooll, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
