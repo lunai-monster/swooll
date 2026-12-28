@@ -46,7 +46,9 @@ defmodule Swooll.MixProject do
       {:oban, "~> 2.24"},
       {:ex_aws, "~> 2.8"},
       {:ex_aws_s3, "~> 2.6"},
-      {:req, "~> 0.7.5"}
+      {:req, "~> 0.7.5"},
+      {:swoosh, "~> 1.32"},
+      {:gen_smtp, "~> 1.3"}
     ]
   end
 

@@ -11,7 +11,7 @@ config :swooll, Swooll.Repo,
 
 config :swooll, Oban,
   repo: Swooll.Repo,
-  queues: [media: 2, maintenance: 5],
+  queues: [media: 2, mail: 5, maintenance: 5],
   plugins: [
     {Oban.Plugins.Pruner, max_age: 86_400},
     {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(15)},
@@ -21,6 +21,12 @@ config :swooll, Oban,
 config :swooll, Swooll.Storage, adapter: Swooll.Storage.S3
 
 config :ex_aws, http_client: ExAws.Request.Req, json_codec: Jason
+
+config :swooll, Swooll.Mailer, adapter: Swoosh.Adapters.Local
+
+config :swooll, :mail_from, {"Swooll", "no-reply@localhost"}
+
+config :swoosh, :api_client, false
 
 config :swooll, SwoollWeb.Gettext, default_locale: "en"
 

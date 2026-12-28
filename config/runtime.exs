@@ -36,6 +36,26 @@ if config_env() == :prod do
     config :ex_aws, :s3, scheme: "https://", host: s3_host
   end
 
+  smtp_host = System.fetch_env!("SMTP_HOST")
+
+  config :swooll, :mail_from, {"Swooll", System.fetch_env!("MAIL_FROM")}
+
+  config :swooll, Swooll.Mailer,
+    adapter: Swoosh.Adapters.SMTP,
+    relay: smtp_host,
+    port: String.to_integer(System.get_env("SMTP_PORT", "587")),
+    username: System.fetch_env!("SMTP_USERNAME"),
+    password: System.fetch_env!("SMTP_PASSWORD"),
+    auth: :always,
+    tls: :always,
+    tls_options: [
+      verify: :verify_peer,
+      cacerts: :public_key.cacerts_get(),
+      server_name_indication: String.to_charlist(smtp_host),
+      customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)],
+      depth: 5
+    ]
+
   host = System.get_env("PHX_HOST") || "example.com"
 
   config :swooll, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")

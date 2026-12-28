@@ -28,3 +28,5 @@ config :swooll, Swooll.Sweeper, enabled: false
 config :swooll, Oban, testing: :manual
 
 config :swooll, Swooll.Storage, adapter: Swooll.FakeStorage
+
+config :swooll, Swooll.Mailer, adapter: Swoosh.Adapters.Test
