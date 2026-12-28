@@ -1,6 +1,12 @@
 defmodule SwoollWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :swooll
 
+  socket "/socket", SwoollWeb.UserSocket,
+    websocket: true,
+    longpoll: false,
+    # A socket option, not a transport one: inside `websocket:` it is ignored.
+    auth_token: true
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),
