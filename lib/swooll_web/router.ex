@@ -86,5 +86,13 @@ defmodule SwoollWeb.Router do
     get "/gyms/:id", GymController, :show
     get "/gyms/:id/checkins", GymController, :checkins
     post "/gyms/:id/checkins", GymController, :check_in
+
+    get "/conversations", ConversationController, :index
+    post "/conversations", ConversationController, :create
+    get "/conversations/:id", ConversationController, :show
+    delete "/conversations/:id/membership", ConversationController, :leave
+    get "/conversations/:id/messages", ConversationController, :messages
+    post "/conversations/:id/messages", ConversationController, :send_message
+    put "/conversations/:id/read", ConversationController, :read
   end
 end
