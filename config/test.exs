@@ -34,4 +34,7 @@ config :phoenix,
 # Cheap hashing, for tests only
 config :bcrypt_elixir, log_rounds: 4
 
+# Jobs only run when a test asks for it
+config :swooll, Oban, testing: :manual
+
 config :swooll, Swooll.Storage, adapter: Swooll.FakeStorage

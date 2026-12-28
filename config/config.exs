@@ -16,6 +16,16 @@ config :swooll, Swooll.Repo,
   migration_foreign_key: [type: :uuid],
   migration_timestamps: [type: :utc_datetime_usec, inserted_at: :created_at]
 
+config :swooll, Oban,
+  repo: Swooll.Repo,
+  queues: [media: 2, maintenance: 5],
+  plugins: [
+    {Oban.Plugins.Pruner, max_age: 86_400},
+    # Rescues jobs whose node died halfway. Longer than any job is allowed to run.
+    {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(15)},
+    {Oban.Plugins.Cron, crontab: [{"@hourly", Swooll.Media.OrphanWorker}]}
+  ]
+
 config :swooll, Swooll.Storage, adapter: Swooll.Storage.S3
 
 config :ex_aws, http_client: ExAws.Request.Req, json_codec: Jason

@@ -50,6 +50,7 @@ defmodule Swooll.MixProject do
       {:bandit, "~> 1.5"},
       {:bcrypt_elixir, "~> 3.0"},
       {:gettext, "~> 1.1"},
+      {:oban, "~> 2.24"},
       {:ex_aws, "~> 2.8"},
       {:ex_aws_s3, "~> 2.6"},
       {:req, "~> 0.7.5"}

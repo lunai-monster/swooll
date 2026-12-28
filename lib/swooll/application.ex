@@ -10,7 +10,8 @@ defmodule Swooll.Application do
     children = [
       Swooll.Repo,
       {DNSCluster, query: Application.get_env(:swooll, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: Swooll.PubSub}
+      {Phoenix.PubSub, name: Swooll.PubSub},
+      {Oban, Application.fetch_env!(:swooll, Oban)}
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
