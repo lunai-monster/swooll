@@ -87,11 +87,11 @@ defmodule SwoollWeb.I18nTest do
   end
 
   test "no translation is missing from the messages or the catalog" do
-    {:ok, pot} = Expo.PO.parse_file("priv/gettext/errors.pot")
     ids = fn po -> MapSet.new(po.messages, &IO.iodata_to_binary(&1.msgid)) end
 
-    for locale <- Locale.supported() -- ["en"] do
-      path = "priv/gettext/#{String.replace(locale, "-", "_")}/LC_MESSAGES/errors.po"
+    for domain <- ["errors", "emails"], locale <- Locale.supported() -- ["en"] do
+      {:ok, pot} = Expo.PO.parse_file("priv/gettext/#{domain}.pot")
+      path = "priv/gettext/#{String.replace(locale, "-", "_")}/LC_MESSAGES/#{domain}.po"
       {:ok, po} = Expo.PO.parse_file(path)
       assert ids.(po) == ids.(pot)
       assert Enum.all?(po.messages, &(IO.iodata_to_binary(&1.msgstr) != ""))

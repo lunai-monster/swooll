@@ -83,4 +83,28 @@ defmodule SwoollWeb.APITest do
 
     refute Swooll.Repo.get(Swooll.Accounts.User, ana.id)
   end
+
+  test "an unconfirmed email can't upload, create gyms or open conversations", %{conn: conn} do
+    {ana, token} = user_with_token("ana")
+
+    for path <- ["media", "gyms", "conversations"] do
+      body = conn |> as(token) |> post("/api/v1/" <> path, %{}) |> json_response(403)
+      assert body["error"]["code"] == "email_unconfirmed"
+    end
+
+    code = Swooll.Accounts.EmailCode.issue(ana.id, :confirm_email, ana.email)
+    body = conn |> as(token) |> put("/api/v1/me/email/confirmation", %{code: code})
+    assert json_response(body, 200)["data"]["email_confirmed"]
+    gym = %{name: "Iron", city: "Berlin", country: "DE"}
+    assert conn |> as(token) |> post("/api/v1/gyms", gym) |> json_response(201)
+  end
+
+  test "resetting the password over HTTP", %{conn: conn} do
+    {ana, token} = user_with_token("ana")
+    assert conn |> post("/api/v1/auth/password/code", %{email: "x@y.zz"}) |> response(202)
+    code = Swooll.Accounts.EmailCode.issue(ana.id, :reset_password, ana.email)
+    params = %{email: ana.email, code: code, password: "another-good-password"}
+    assert conn |> put("/api/v1/auth/password", params) |> response(204)
+    assert conn |> as(token) |> get("/api/v1/me") |> json_response(401)
+  end
 end
