@@ -7,6 +7,8 @@ defmodule SwoollWeb.UserSocket do
   use Phoenix.Socket
 
   channel "me", SwoollWeb.MeChannel
+  channel "post:*", SwoollWeb.PostChannel
+  channel "gym:*", SwoollWeb.GymChannel
 
   @impl true
   def connect(params, socket, connect_info) do
