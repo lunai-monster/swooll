@@ -80,5 +80,11 @@ defmodule SwoollWeb.Router do
     post "/workouts/:id/finish", WorkoutController, :finish
     post "/workouts/:id/sets", WorkoutController, :add_set
     delete "/workouts/:id/sets/:set_id", WorkoutController, :delete_set
+
+    get "/gyms", GymController, :index
+    post "/gyms", GymController, :create
+    get "/gyms/:id", GymController, :show
+    get "/gyms/:id/checkins", GymController, :checkins
+    post "/gyms/:id/checkins", GymController, :check_in
   end
 end
