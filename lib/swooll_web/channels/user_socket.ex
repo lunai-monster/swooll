@@ -10,6 +10,7 @@ defmodule SwoollWeb.UserSocket do
   channel "post:*", SwoollWeb.PostChannel
   channel "workout:*", SwoollWeb.WorkoutChannel
   channel "gym:*", SwoollWeb.GymChannel
+  channel "chat:*", SwoollWeb.ChatChannel
 
   @impl true
   def connect(params, socket, connect_info) do
