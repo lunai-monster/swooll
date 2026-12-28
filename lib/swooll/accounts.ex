@@ -88,11 +88,19 @@ defmodule Swooll.Accounts do
     login = login |> String.trim() |> String.downcase()
     user = Repo.one(from u in User, where: u.username == ^login or u.email == ^login)
 
-    if user && Bcrypt.verify_pass(password, user.password_hash) do
-      {:ok, {user, create_session(user)}}
-    else
-      unless user, do: Bcrypt.no_user_verify()
-      {:error, :invalid_credentials}
+    cond do
+      is_nil(user) ->
+        Bcrypt.no_user_verify()
+        {:error, :invalid_credentials}
+
+      not Bcrypt.verify_pass(password, user.password_hash) ->
+        {:error, :invalid_credentials}
+
+      User.suspended?(user) ->
+        {:error, :account_suspended}
+
+      true ->
+        {:ok, {user, create_session(user)}}
     end
   end
 
@@ -105,8 +113,11 @@ defmodule Swooll.Accounts do
         preload: :user
 
     case Repo.one(query) do
-      nil -> {:error, :unauthorized}
-      session -> {:ok, session}
+      nil ->
+        {:error, :unauthorized}
+
+      session ->
+        if User.suspended?(session.user), do: {:error, :unauthorized}, else: {:ok, session}
     end
   end
 
@@ -157,6 +168,31 @@ defmodule Swooll.Accounts do
         Repo.delete_all(from u in User, where: u.id == ^user.id)
         {:ok, ids}
       end)
+    end
+  end
+
+  def suspend(user, until) do
+    Repo.transact(fn ->
+      user
+      |> Ecto.Changeset.change(suspended_at: DateTime.utc_now(), suspended_until: until)
+      |> Repo.update!()
+
+      {:ok, end_sessions(user.id)}
+    end)
+  end
+
+  def reinstate(user) do
+    user |> Ecto.Changeset.change(suspended_at: nil, suspended_until: nil) |> Repo.update!()
+    :ok
+  end
+
+  def set_role(username, role) when role in [:member, :moderator] do
+    with %User{} = user <- Repo.get_by(User, username: username) do
+      user = user |> Ecto.Changeset.change(role: role) |> Repo.update!()
+      announce_update(user)
+      {:ok, user}
+    else
+      nil -> {:error, :not_found}
     end
   end
 

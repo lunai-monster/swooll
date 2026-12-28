@@ -38,8 +38,10 @@ defmodule Swooll.Feed do
     end
   end
 
-  def delete_post(user, id) do
-    with {:ok, post} <- Repo.fetch(from(p in Post, where: p.user_id == ^user.id), id) do
+  def delete_post(user, id), do: remove_post(from(p in Post, where: p.user_id == ^user.id), id)
+
+  def remove_post(query \\ Post, id) do
+    with {:ok, post} <- Repo.fetch(query, id) do
       {:ok, _} =
         Repo.transact(fn ->
           media_ids = Media.ids_of_post(post.id)
@@ -49,7 +51,7 @@ defmodule Swooll.Feed do
         end)
 
       Events.broadcast("post:" <> post.id, "post.deleted", %{id: post.id})
-      Events.broadcast("author:" <> user.id, "post.deleted", %{id: post.id})
+      Events.broadcast("author:" <> post.user_id, "post.deleted", %{id: post.id})
       :ok
     end
   end
@@ -129,12 +131,24 @@ defmodule Swooll.Feed do
     end
   end
 
+  def fetch_comment(viewer, id) do
+    query = from c in Comment, where: c.user_id not in subquery(Social.hidden_ids(viewer.id))
+
+    with {:ok, comment} <- Repo.fetch(query, id),
+         {:ok, _} <- fetch_visible(viewer, comment.post_id),
+         do: {:ok, comment}
+  end
+
   def delete_comment(user, id) do
     query =
       from c in Comment,
         join: p in assoc(c, :post),
         where: c.user_id == ^user.id or p.user_id == ^user.id
 
+    remove_comment(query, id)
+  end
+
+  def remove_comment(query \\ Comment, id) do
     with {:ok, comment} <- Repo.fetch(query, id) do
       Repo.delete_all(from c in Comment, where: c.id == ^comment.id)
       Events.broadcast("post:" <> comment.post_id, "comment.deleted", %{id: comment.id})

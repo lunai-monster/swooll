@@ -5,6 +5,9 @@ defmodule Swooll.Accounts.User do
     field :username, :string
     field :email, :string, redact: true
     field :email_confirmed_at, :utc_datetime_usec
+    field :role, Ecto.Enum, values: [:member, :moderator], default: :member
+    field :suspended_at, :utc_datetime_usec
+    field :suspended_until, :utc_datetime_usec
     field :password, :string, virtual: true, redact: true
     field :password_hash, :string, redact: true
     field :name, :string
@@ -37,6 +40,10 @@ defmodule Swooll.Accounts.User do
     |> unsafe_validate_unique(:email, Swooll.Repo)
     |> unique_constraint(:email)
   end
+
+  def suspended?(%{suspended_at: nil}), do: false
+  def suspended?(%{suspended_until: nil}), do: true
+  def suspended?(%{suspended_until: until}), do: DateTime.after?(until, DateTime.utc_now())
 
   def confirmation_changeset(user, email) do
     user

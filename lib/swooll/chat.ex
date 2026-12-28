@@ -92,6 +92,19 @@ defmodule Swooll.Chat do
     end
   end
 
+  def fetch_message(user, id) do
+    mine = from p in Participant, where: p.user_id == ^user.id, select: p.conversation_id
+    Repo.fetch(from(m in Message, where: m.conversation_id in subquery(mine)), id)
+  end
+
+  def remove_message(id) do
+    with {:ok, message} <- Repo.fetch(Message, id) do
+      Repo.delete_all(from m in Message, where: m.id == ^message.id)
+      Events.broadcast("chat:" <> message.conversation_id, "message.deleted", %{id: message.id})
+      :ok
+    end
+  end
+
   def mark_read(user, conversation_id, message_id) do
     with {:ok, conversation} <- fetch_conversation(user, conversation_id),
          {:ok, message} <- Repo.fetch(messages(conversation.id), message_id) do
