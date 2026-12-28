@@ -6,6 +6,7 @@ defmodule SwoollWeb.Errors do
     invalid_credentials: 401,
     unauthorized: 401,
     forbidden: 403,
+    account_suspended: 403,
     email_unconfirmed: 403,
     not_found: 404,
     workout_finished: 409,
@@ -13,11 +14,13 @@ defmodule SwoollWeb.Errors do
     upload_incomplete: 409,
     media_unavailable: 409,
     media_in_use: 409,
+    report_resolved: 409,
     email_already_confirmed: 409,
     cannot_target_self: 422,
     invalid_participants: 422,
     cannot_leave_direct: 422,
     invalid_code: 422,
+    nothing_to_remove: 422,
     rate_limited: 429,
     too_many_uploads: 429
   }
@@ -46,6 +49,14 @@ defmodule SwoollWeb.Errors do
     do: dgettext("errors", "Your email is already confirmed.")
 
   def message("invalid_code"), do: dgettext("errors", "This code is wrong or has expired.")
+  def message("account_suspended"), do: dgettext("errors", "This account is suspended.")
+
+  def message("report_resolved"),
+    do: dgettext("errors", "This report has already been resolved.")
+
+  def message("nothing_to_remove"),
+    do: dgettext("errors", "A profile can't be removed. Suspend the account instead.")
+
   def message("workout_finished"), do: dgettext("errors", "This workout is already finished.")
 
   def message("workout_not_finished"),

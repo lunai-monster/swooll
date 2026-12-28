@@ -5,6 +5,7 @@ defmodule SwoollWeb.Serializer do
   alias Swooll.Feed.{Comment, Post}
   alias Swooll.Gyms.{Checkin, Gym}
   alias Swooll.Media.Media
+  alias Swooll.Moderation.Report
   alias Swooll.Notifications.Notification
   alias Swooll.Training.{Exercise, Workout, WorkoutSet}
 
@@ -103,6 +104,28 @@ defmodule SwoollWeb.Serializer do
     |> Map.put(:actor, render(n.actor))
   end
 
+  def render(%Report{} = r) do
+    r
+    |> Map.take([
+      :id,
+      :target_kind,
+      :target_id,
+      :reason,
+      :details,
+      :status,
+      :resolution,
+      :note,
+      :created_at,
+      :resolved_at
+    ])
+    |> Map.merge(%{
+      snapshot: snapshot(r.snapshot),
+      reporter: render(r.reporter),
+      target_user: render(r.target_user),
+      resolved_by: render(r.resolved_by)
+    })
+  end
+
   def render(%_{} = other), do: other
   def render(%{} = map), do: Map.new(map, fn {k, v} -> {k, render(v)} end)
   def render(other), do: other
@@ -112,11 +135,26 @@ defmodule SwoollWeb.Serializer do
       u
       |> render()
       |> Map.merge(Map.take(u, [:email, :bio, :locale, :unit_system, :created_at]))
-      |> Map.put(:email_confirmed, u.email_confirmed_at != nil)
+      |> Map.merge(%{email_confirmed: u.email_confirmed_at != nil, role: u.role})
 
   def profile(%User{} = u, stats) do
     u |> render() |> Map.merge(Map.take(u, [:bio, :created_at])) |> Map.merge(stats)
   end
+
+  def receipt(%Report{} = r),
+    do: Map.take(r, [:id, :target_kind, :target_id, :reason, :details, :status, :created_at])
+
+  defp snapshot(%{"media" => media} = snapshot) do
+    urls =
+      Enum.map(media, fn %{"id" => id, "kind" => kind} ->
+        item = %Media{id: id, kind: String.to_existing_atom(kind), status: :ready}
+        %{id: id, kind: kind, url: Swooll.Media.url(item)}
+      end)
+
+    %{snapshot | "media" => urls}
+  end
+
+  defp snapshot(snapshot), do: snapshot
 
   defp gym_summary(gym), do: Map.take(gym, [:id, :name, :city, :region, :country])
 end

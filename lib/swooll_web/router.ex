@@ -14,6 +14,10 @@ defmodule SwoollWeb.Router do
     plug SwoollWeb.Plugs.RateLimit, name: :api, limit: 600, window_ms: 60_000
   end
 
+  pipeline :moderator do
+    plug SwoollWeb.Plugs.RequireModerator
+  end
+
   pipeline :confirmed do
     plug SwoollWeb.Plugs.RequireConfirmedEmail
   end
@@ -44,6 +48,14 @@ defmodule SwoollWeb.Router do
     put "/me/email/confirmation", MeController, :confirm_email
   end
 
+  scope "/api/v1/moderation", SwoollWeb do
+    pipe_through [:api, :authenticated, :moderator]
+    get "/reports", ModerationController, :index
+    get "/reports/:id", ModerationController, :show
+    put "/reports/:id/resolution", ModerationController, :resolve
+    delete "/users/:username/suspension", ModerationController, :reinstate
+  end
+
   scope "/api/v1", SwoollWeb do
     pipe_through [:api, :authenticated, :confirmed]
     post "/media", MediaController, :create
@@ -54,6 +66,7 @@ defmodule SwoollWeb.Router do
   scope "/api/v1", SwoollWeb do
     pipe_through [:api, :authenticated]
 
+    post "/reports", ModerationController, :report
     delete "/auth/session", AuthController, :logout
 
     get "/me", MeController, :show
