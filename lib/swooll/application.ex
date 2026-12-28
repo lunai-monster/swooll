@@ -8,12 +8,14 @@ defmodule Swooll.Application do
   @impl true
   def start(_type, _args) do
     children = [
+      SwoollWeb.Telemetry,
       Swooll.Repo,
       {DNSCluster, query: Application.get_env(:swooll, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Swooll.PubSub},
       {Oban, Application.fetch_env!(:swooll, Oban)},
       Swooll.RateLimiter,
-      Swooll.Sweeper
+      Swooll.Sweeper,
+      SwoollWeb.Endpoint
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
