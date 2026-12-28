@@ -109,7 +109,10 @@ defmodule SwoollWeb.Serializer do
 
   def account(%User{} = u),
     do:
-      u |> render() |> Map.merge(Map.take(u, [:email, :bio, :locale, :unit_system, :created_at]))
+      u
+      |> render()
+      |> Map.merge(Map.take(u, [:email, :bio, :locale, :unit_system, :created_at]))
+      |> Map.put(:email_confirmed, u.email_confirmed_at != nil)
 
   def profile(%User{} = u, stats) do
     u |> render() |> Map.merge(Map.take(u, [:bio, :created_at])) |> Map.merge(stats)

@@ -22,6 +22,23 @@ defmodule SwoollWeb.MeController do
     end
   end
 
+  def request_confirmation(conn, _params) do
+    with :ok <- Accounts.request_confirmation(me(conn)), do: send_resp(conn, 202, "")
+  end
+
+  def confirm_email(conn, params) do
+    with {:ok, user} <- Accounts.confirm_email(me(conn), params["code"]) do
+      ok(conn, Serializer.account(user))
+    end
+  end
+
+  def change_email(conn, params) do
+    with :ok <-
+           Accounts.request_email_change(me(conn), params["email"], params["current_password"]) do
+      send_resp(conn, 202, "")
+    end
+  end
+
   def delete(conn, params) do
     with {:ok, sessions} <- Accounts.delete_account(me(conn), params["password"]) do
       disconnect_sessions(sessions)

@@ -14,6 +14,14 @@ defmodule SwoollWeb.Router do
     plug SwoollWeb.Plugs.RateLimit, name: :api, limit: 600, window_ms: 60_000
   end
 
+  pipeline :confirmed do
+    plug SwoollWeb.Plugs.RequireConfirmedEmail
+  end
+
+  if Application.compile_env(:swooll, :dev_routes) do
+    forward "/dev/mailbox", Plug.Swoosh.MailboxPreview
+  end
+
   scope "/api/v1", SwoollWeb do
     pipe_through :api
     get "/health", HealthController, :show
@@ -23,12 +31,24 @@ defmodule SwoollWeb.Router do
     pipe_through [:api, :credentials]
     post "/auth/register", AuthController, :register
     post "/auth/login", AuthController, :login
+    post "/auth/password/code", AuthController, :request_reset
+    put "/auth/password", AuthController, :reset
   end
 
   scope "/api/v1", SwoollWeb do
     pipe_through [:api, :authenticated, :credentials]
     put "/me/password", MeController, :password
     delete "/me", MeController, :delete
+    put "/me/email", MeController, :change_email
+    post "/me/email/code", MeController, :request_confirmation
+    put "/me/email/confirmation", MeController, :confirm_email
+  end
+
+  scope "/api/v1", SwoollWeb do
+    pipe_through [:api, :authenticated, :confirmed]
+    post "/media", MediaController, :create
+    post "/gyms", GymController, :create
+    post "/conversations", ConversationController, :create
   end
 
   scope "/api/v1", SwoollWeb do
@@ -66,7 +86,6 @@ defmodule SwoollWeb.Router do
     post "/posts/:id/comments", PostController, :create_comment
     delete "/comments/:id", PostController, :delete_comment
 
-    post "/media", MediaController, :create
     get "/media/:id", MediaController, :show
     post "/media/:id/complete", MediaController, :complete
     delete "/media/:id", MediaController, :delete
@@ -81,13 +100,11 @@ defmodule SwoollWeb.Router do
     delete "/workouts/:id/sets/:set_id", WorkoutController, :delete_set
 
     get "/gyms", GymController, :index
-    post "/gyms", GymController, :create
     get "/gyms/:id", GymController, :show
     get "/gyms/:id/checkins", GymController, :checkins
     post "/gyms/:id/checkins", GymController, :check_in
 
     get "/conversations", ConversationController, :index
-    post "/conversations", ConversationController, :create
     get "/conversations/:id", ConversationController, :show
     delete "/conversations/:id/membership", ConversationController, :leave
     get "/conversations/:id/messages", ConversationController, :messages

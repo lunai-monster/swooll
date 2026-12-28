@@ -23,6 +23,11 @@ defmodule SwoollWeb.MeChannel do
     {:noreply, socket |> Viewer.refresh() |> sync_authors()}
   end
 
+  def handle_info({:event, "account.updated" = name, %{user: user}}, socket) do
+    push(socket, name, %{user: Serializer.account(user)})
+    {:noreply, socket}
+  end
+
   def handle_info({:event, "notification.created" = name, payload}, socket) do
     visible? = not Viewer.hidden?(socket, payload.notification.actor_id)
     Viewer.forward_if(socket, visible?, name, payload)

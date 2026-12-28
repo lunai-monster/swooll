@@ -3,187 +3,202 @@ msgstr ""
 "Language: es\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: lib/swooll_web/errors.ex:48
+#: lib/swooll_web/errors.ex:57
 #, elixir-autogen, elixir-format
 msgid "Choose valid participants."
 msgstr "Elige participantes válidos."
 
-#: lib/swooll_web/errors.ex:43
+#: lib/swooll_web/errors.ex:52
 #, elixir-autogen, elixir-format
 msgid "Finish the workout before posting it."
 msgstr "Termina el entrenamiento antes de publicarlo."
 
-#: lib/swooll_web/errors.ex:35
+#: lib/swooll_web/errors.ex:38
 #, elixir-autogen, elixir-format
 msgid "Invalid request."
 msgstr "Solicitud no válida."
 
-#: lib/swooll_web/errors.ex:37
+#: lib/swooll_web/errors.ex:40
 #, elixir-autogen, elixir-format
 msgid "Log in to continue."
 msgstr "Inicia sesión para continuar."
 
-#: lib/swooll_web/errors.ex:39
+#: lib/swooll_web/errors.ex:42
 #, elixir-autogen, elixir-format
 msgid "Not found."
 msgstr "No encontrado."
 
-#: lib/swooll_web/errors.ex:66
+#: lib/swooll_web/errors.ex:75
 #, elixir-autogen, elixir-format
 msgid "Some fields are invalid."
 msgstr "Algunos campos no son válidos."
 
-#: lib/swooll_web/errors.ex:67
+#: lib/swooll_web/errors.ex:76
 #, elixir-autogen, elixir-format
 msgid "Something went wrong on our side."
 msgstr "Algo salió mal de nuestro lado."
 
-#: lib/swooll_web/errors.ex:40
+#: lib/swooll_web/errors.ex:49
 #, elixir-autogen, elixir-format
 msgid "This workout is already finished."
 msgstr "Este entrenamiento ya terminó."
 
-#: lib/swooll_web/errors.ex:53
+#: lib/swooll_web/errors.ex:62
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a moment."
 msgstr "Demasiados intentos. Espera un momento."
 
-#: lib/swooll_web/errors.ex:36
+#: lib/swooll_web/errors.ex:39
 #, elixir-autogen, elixir-format
 msgid "Wrong username or password."
 msgstr "Usuario o contraseña incorrectos."
 
-#: lib/swooll_web/errors.ex:46
+#: lib/swooll_web/errors.ex:55
 #, elixir-autogen, elixir-format
 msgid "You can't do that to your own account."
 msgstr "No puedes hacer eso con tu propia cuenta."
 
-#: lib/swooll_web/errors.ex:38
+#: lib/swooll_web/errors.ex:41
 #, elixir-autogen, elixir-format
 msgid "You can't do that."
 msgstr "No puedes hacer eso."
 
-#: lib/swooll_web/errors.ex:51
+#: lib/swooll_web/errors.ex:60
 #, elixir-autogen, elixir-format
 msgid "You can't leave a direct conversation."
 msgstr "No puedes salir de una conversación directa."
 
-#: lib/swooll_web/errors.ex:80
+#: lib/swooll_web/errors.ex:89
 #, elixir-autogen, elixir-format
 msgid "does not exist"
 msgstr "no existe"
 
-#: lib/swooll_web/errors.ex:77
+#: lib/swooll_web/errors.ex:86
 #, elixir-autogen, elixir-format
 msgid "has an invalid format"
 msgstr "tiene un formato no válido"
 
-#: lib/swooll_web/errors.ex:79
+#: lib/swooll_web/errors.ex:88
 #, elixir-autogen, elixir-format
 msgid "has the wrong type"
 msgstr "tiene un tipo no válido"
 
-#: lib/swooll_web/errors.ex:109
+#: lib/swooll_web/errors.ex:118
 #, elixir-autogen, elixir-format
 msgid "is already taken"
 msgstr "ya está en uso"
 
-#: lib/swooll_web/errors.ex:143
+#: lib/swooll_web/errors.ex:152
 #, elixir-autogen, elixir-format
 msgid "is invalid"
 msgstr "no es válido"
 
-#: lib/swooll_web/errors.ex:74
+#: lib/swooll_web/errors.ex:83
 #, elixir-autogen, elixir-format
 msgid "is required"
 msgstr "es obligatorio"
 
-#: lib/swooll_web/errors.ex:83
+#: lib/swooll_web/errors.ex:92
 #, elixir-autogen, elixir-format
 msgid "must be an ISO 3166-1 country code"
 msgstr "debe ser un código de país ISO 3166-1"
 
-#: lib/swooll_web/errors.ex:135
+#: lib/swooll_web/errors.ex:144
 #, elixir-autogen, elixir-format
 msgid "must be at least %{limit}"
 msgstr "debe ser como mínimo %{limit}"
 
-#: lib/swooll_web/errors.ex:137
+#: lib/swooll_web/errors.ex:146
 #, elixir-autogen, elixir-format
 msgid "must be at most %{limit}"
 msgstr "debe ser como máximo %{limit}"
 
-#: lib/swooll_web/errors.ex:134
+#: lib/swooll_web/errors.ex:143
 #, elixir-autogen, elixir-format
 msgid "must be greater than %{limit}"
 msgstr "debe ser mayor que %{limit}"
 
-#: lib/swooll_web/errors.ex:136
+#: lib/swooll_web/errors.ex:145
 #, elixir-autogen, elixir-format
 msgid "must be less than %{limit}"
 msgstr "debe ser menor que %{limit}"
 
-#: lib/swooll_web/errors.ex:96
+#: lib/swooll_web/errors.ex:105
 #, elixir-autogen, elixir-format
 msgid "must be one of: %{allowed}"
 msgstr "debe ser uno de: %{allowed}"
 
-#: lib/swooll_web/errors.ex:116
+#: lib/swooll_web/errors.ex:125
 #, elixir-autogen, elixir-format
 msgid "must have at least %{min} characters"
 msgstr "debe tener al menos %{min} caracteres"
 
-#: lib/swooll_web/errors.ex:146
+#: lib/swooll_web/errors.ex:155
 #, elixir-autogen, elixir-format
 msgid "must have at most %{max} characters"
 msgstr "debe tener como máximo %{max} caracteres"
 
-#: lib/swooll_web/errors.ex:92
+#: lib/swooll_web/errors.ex:101
 #, elixir-autogen, elixir-format
 msgid "send weight_kg or weight_lb, not both"
 msgstr "envía weight_kg o weight_lb, no ambos"
 
-#: lib/swooll_web/errors.ex:103
+#: lib/swooll_web/errors.ex:112
 #, elixir-autogen, elixir-format
 msgid "you already have a live workout"
 msgstr "ya tienes un entrenamiento en curso"
 
-#: lib/swooll_web/errors.ex:106
+#: lib/swooll_web/errors.ex:115
 #, elixir-autogen, elixir-format
 msgid "you are already checked in"
 msgstr "ya hiciste check-in"
 
-#: lib/swooll_web/errors.ex:59
+#: lib/swooll_web/errors.ex:68
 #, elixir-autogen, elixir-format
 msgid "A photo or video isn't ready or was already used."
 msgstr "Una foto o video no está listo o ya se usó."
 
-#: lib/swooll_web/errors.ex:64
+#: lib/swooll_web/errors.ex:73
 #, elixir-autogen, elixir-format
 msgid "Finish your current uploads before starting more."
 msgstr "Termina las subidas actuales antes de empezar otras."
 
-#: lib/swooll_web/errors.ex:56
+#: lib/swooll_web/errors.ex:65
 #, elixir-autogen, elixir-format
 msgid "The file hasn't been fully uploaded yet."
 msgstr "El archivo aún no se ha subido por completo."
 
-#: lib/swooll_web/errors.ex:61
+#: lib/swooll_web/errors.ex:70
 #, elixir-autogen, elixir-format
 msgid "This photo or video is in use."
 msgstr "Esta foto o video está en uso."
 
-#: lib/swooll_web/errors.ex:86
+#: lib/swooll_web/errors.ex:95
 #, elixir-autogen, elixir-format
 msgid "must be one of your processed images"
 msgstr "debe ser una de tus imágenes ya procesadas"
 
-#: lib/swooll_web/errors.ex:125
+#: lib/swooll_web/errors.ex:134
 #, elixir-autogen, elixir-format
 msgid "must have at most %{max} items"
 msgstr "debe tener como máximo %{max} elementos"
 
-#: lib/swooll_web/errors.ex:89
+#: lib/swooll_web/errors.ex:98
 #, elixir-autogen, elixir-format
 msgid "must not have repeated items"
 msgstr "no debe tener elementos repetidos"
+
+#: lib/swooll_web/errors.ex:43
+#, elixir-autogen, elixir-format
+msgid "Confirm your email first."
+msgstr "Confirma tu correo primero."
+
+#: lib/swooll_web/errors.ex:48
+#, elixir-autogen, elixir-format
+msgid "This code is wrong or has expired."
+msgstr "Este código es incorrecto o ya venció."
+
+#: lib/swooll_web/errors.ex:46
+#, elixir-autogen, elixir-format
+msgid "Your email is already confirmed."
+msgstr "Tu correo ya está confirmado."

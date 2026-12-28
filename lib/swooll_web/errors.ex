@@ -6,15 +6,18 @@ defmodule SwoollWeb.Errors do
     invalid_credentials: 401,
     unauthorized: 401,
     forbidden: 403,
+    email_unconfirmed: 403,
     not_found: 404,
     workout_finished: 409,
     workout_not_finished: 409,
     upload_incomplete: 409,
     media_unavailable: 409,
     media_in_use: 409,
+    email_already_confirmed: 409,
     cannot_target_self: 422,
     invalid_participants: 422,
     cannot_leave_direct: 422,
+    invalid_code: 422,
     rate_limited: 429,
     too_many_uploads: 429
   }
@@ -37,6 +40,12 @@ defmodule SwoollWeb.Errors do
   def message("unauthorized"), do: dgettext("errors", "Log in to continue.")
   def message("forbidden"), do: dgettext("errors", "You can't do that.")
   def message("not_found"), do: dgettext("errors", "Not found.")
+  def message("email_unconfirmed"), do: dgettext("errors", "Confirm your email first.")
+
+  def message("email_already_confirmed"),
+    do: dgettext("errors", "Your email is already confirmed.")
+
+  def message("invalid_code"), do: dgettext("errors", "This code is wrong or has expired.")
   def message("workout_finished"), do: dgettext("errors", "This workout is already finished.")
 
   def message("workout_not_finished"),

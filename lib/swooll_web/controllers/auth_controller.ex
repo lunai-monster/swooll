@@ -14,6 +14,19 @@ defmodule SwoollWeb.AuthController do
     end
   end
 
+  def request_reset(conn, params) do
+    :ok = Accounts.request_password_reset(params["email"])
+    send_resp(conn, 202, "")
+  end
+
+  def reset(conn, params) do
+    with {:ok, revoked} <-
+           Accounts.reset_password(params["email"], params["code"], params["password"]) do
+      disconnect_sessions(revoked)
+      no_content(conn)
+    end
+  end
+
   def logout(conn, _params) do
     session = conn.assigns.session
     :ok = Accounts.logout(session)
