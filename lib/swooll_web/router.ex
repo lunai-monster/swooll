@@ -56,6 +56,17 @@ defmodule SwoollWeb.Router do
     put "/users/:username/block", UserController, :block
     delete "/users/:username/block", UserController, :unblock
 
+    get "/feed", PostController, :feed
+    get "/explore", PostController, :explore
+    post "/posts", PostController, :create
+    get "/posts/:id", PostController, :show
+    delete "/posts/:id", PostController, :delete
+    put "/posts/:id/respect", PostController, :respect
+    delete "/posts/:id/respect", PostController, :unrespect
+    get "/posts/:id/comments", PostController, :comments
+    post "/posts/:id/comments", PostController, :create_comment
+    delete "/comments/:id", PostController, :delete_comment
+
     post "/media", MediaController, :create
     get "/media/:id", MediaController, :show
     post "/media/:id/complete", MediaController, :complete
