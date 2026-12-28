@@ -1,0 +1,98 @@
+defmodule SwoollWeb.APITest do
+  use SwoollWeb.ConnCase
+  import Swooll.Fixtures, except: [post: 1, post: 2]
+
+  defp as(conn, token), do: put_req_header(conn, "authorization", "Bearer " <> token)
+
+  test "sign up, log in by email, profile and log out", %{conn: conn} do
+    params = %{username: "Ana", email: "Ana@Example.com", name: "Ana", password: password()}
+    body = conn |> post("/api/v1/auth/register", params) |> json_response(201)
+    assert %{"data" => %{"token" => _, "user" => %{"username" => "ana"}}} = body
+
+    login = %{login: "ana@example.com", password: password()}
+    body = conn |> post("/api/v1/auth/login", login) |> json_response(200)
+    token = body["data"]["token"]
+
+    assert %{"data" => %{"email" => "ana@example.com"} = me} =
+             conn |> as(token) |> get("/api/v1/me") |> json_response(200)
+
+    refute Map.has_key?(me, "password_hash")
+    assert conn |> as(token) |> delete("/api/v1/auth/session") |> response(204)
+    assert conn |> as(token) |> get("/api/v1/me") |> json_response(401)
+  end
+
+  test "errors share one format", %{conn: conn} do
+    body = conn |> post("/api/v1/auth/register", %{username: "x"}) |> json_response(422)
+    assert %{"error" => %{"code" => "validation_failed", "fields" => fields}} = body
+    assert [%{"code" => "required", "message" => "is required"}] = fields["email"]
+
+    assert %{"error" => %{"code" => "invalid_credentials"}} =
+             conn |> post("/api/v1/auth/login", %{login: %{}}) |> json_response(401)
+
+    {_, token} = user_with_token("ana")
+
+    for path <- ["/api/v1/posts/not-a-uuid", "/api/v1/users/nobody"] do
+      assert %{"error" => %{"code" => "not_found"}} =
+               conn |> as(token) |> get(path) |> json_response(404)
+    end
+  end
+
+  test "emails are never shown to other people", %{conn: conn} do
+    user("bia")
+    {_, token} = user_with_token("ana")
+    body = conn |> as(token) |> get("/api/v1/users/bia") |> response(200)
+    refute body =~ "example.com"
+  end
+
+  test "a whole workout, up to its post in the feed", %{conn: conn} do
+    exercise = exercise()
+    {_, token} = user_with_token("ana")
+    conn = as(conn, token)
+
+    w = conn |> post("/api/v1/workouts", %{title: "Peito"}) |> json_response(201)
+    id = w["data"]["id"]
+    set = %{exercise_id: exercise.id, weight_kg: 80.5, reps: 10}
+    s = conn |> post("/api/v1/workouts/#{id}/sets", set) |> json_response(201)
+    assert s["data"]["weight_kg"] == 80.5
+
+    done = conn |> post("/api/v1/workouts/#{id}/finish") |> json_response(200)
+    assert %{"live" => false, "volume_kg" => 805.0, "sets_count" => 1} = done["data"]
+
+    conn |> post("/api/v1/posts", %{workout_id: id, body: "Done!"}) |> json_response(201)
+    feed = conn |> get("/api/v1/feed") |> json_response(200)
+    assert [%{"workout" => %{"id" => ^id}}] = feed["data"]
+    assert feed["meta"] == %{"next_cursor" => nil}
+  end
+
+  test "changing the password revokes other sessions; deleting the account needs it", %{
+    conn: conn
+  } do
+    {ana, token} = user_with_token("ana")
+    {:ok, {_, other}} = Swooll.Accounts.login("ana", password())
+    params = %{current_password: password(), password: "another-good-password"}
+
+    assert conn |> as(token) |> put("/api/v1/me/password", params) |> response(204)
+    assert conn |> as(other) |> get("/api/v1/me") |> json_response(401)
+
+    assert conn |> as(token) |> delete("/api/v1/me", %{password: "wrong"}) |> json_response(401)
+
+    assert conn
+           |> as(token)
+           |> delete("/api/v1/me", %{password: "another-good-password"})
+           |> response(204)
+
+    refute Swooll.Repo.get(Swooll.Accounts.User, ana.id)
+  end
+
+  test "every route is documented in docs/api.md" do
+    docs = File.read!("docs/api.md")
+
+    missing =
+      for %{verb: verb, path: "/api/v1" <> path} <- SwoollWeb.Router.__routes__(),
+          entry = "`#{verb |> to_string() |> String.upcase()} #{path}`",
+          not String.contains?(docs, entry),
+          do: entry
+
+    assert missing == []
+  end
+end
