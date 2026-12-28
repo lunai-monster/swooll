@@ -55,5 +55,10 @@ defmodule SwoollWeb.Router do
     delete "/users/:username/follow", UserController, :unfollow
     put "/users/:username/block", UserController, :block
     delete "/users/:username/block", UserController, :unblock
+
+    post "/media", MediaController, :create
+    get "/media/:id", MediaController, :show
+    post "/media/:id/complete", MediaController, :complete
+    delete "/media/:id", MediaController, :delete
   end
 end
