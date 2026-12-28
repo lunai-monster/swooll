@@ -107,4 +107,31 @@ defmodule SwoollWeb.APITest do
     assert conn |> put("/api/v1/auth/password", params) |> response(204)
     assert conn |> as(token) |> get("/api/v1/me") |> json_response(401)
   end
+
+  test "moderation is for moderators, and reporters stay anonymous to others", %{conn: conn} do
+    {ana, _} = user_with_token("ana")
+    {_, token} = user_with_token("bia")
+    {_, mod} = user_with_token("mod")
+    params = %{target_kind: "user", target_id: ana.id, reason: "spam"}
+
+    receipt = conn |> as(token) |> post("/api/v1/reports", params) |> json_response(201)
+    refute Map.has_key?(receipt["data"], "note")
+    path = "/api/v1/moderation/reports"
+    assert conn |> as(mod) |> get(path) |> json_response(403)
+
+    {:ok, _} = Swooll.Accounts.set_role("mod", :moderator)
+    assert %{"data" => [report]} = conn |> as(mod) |> get(path) |> json_response(200)
+    assert report["reporter"]["username"] == "bia"
+
+    params = %{action: "suspend_user", days: 3}
+    path = path <> "/" <> report["id"] <> "/resolution"
+    assert conn |> as(mod) |> put(path, params) |> json_response(200)
+    login = %{login: "ana", password: password()}
+    body = conn |> post("/api/v1/auth/login", login) |> json_response(403)
+    assert body["error"]["code"] == "account_suspended"
+
+    path = "/api/v1/moderation/users/ana/suspension"
+    assert conn |> as(mod) |> delete(path) |> response(204)
+    assert conn |> post("/api/v1/auth/login", login) |> json_response(200)
+  end
 end

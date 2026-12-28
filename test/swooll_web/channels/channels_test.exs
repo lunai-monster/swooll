@@ -176,6 +176,24 @@ defmodule SwoollWeb.ChannelsTest do
     end
   end
 
+  test "moderators get reports live and lose access with the role", %{ana: ana, bia: bia} do
+    assert {:error, %{error: %{code: "forbidden"}}} =
+             subscribe_and_join(socket_for(bia), "moderation", %{})
+
+    {:ok, bia} = Swooll.Accounts.set_role("bia", :moderator)
+    {reply, _} = join!(bia, "moderation")
+    assert reply.reports == []
+
+    attrs = %{"target_kind" => "user", "target_id" => ana.id, "reason" => "spam"}
+    {:ok, report} = Swooll.Moderation.report(user("caio"), attrs)
+    assert_push "report.created", %{report: %{target_user: %{username: "ana"}}}
+    {:ok, _, _} = Swooll.Moderation.resolve(bia, report.id, %{"action" => "dismiss"})
+    assert_push "report.resolved", %{resolution: :dismiss}
+
+    {:ok, _} = Swooll.Accounts.set_role("bia", :member)
+    assert_push "access.revoked", _
+  end
+
   test "the socket requires a valid token and accepts the session's", %{ana: ana} do
     info = fn token -> [connect_info: %{auth_token: token}] end
     assert :error = connect(SwoollWeb.UserSocket, %{}, info.(nil))
