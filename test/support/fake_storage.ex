@@ -1,6 +1,4 @@
 defmodule Swooll.FakeStorage do
-  @moduledoc "In-memory storage for tests. Stores file contents by key."
-
   @behaviour Swooll.Storage
   @table __MODULE__
 

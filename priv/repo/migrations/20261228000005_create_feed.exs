@@ -32,7 +32,6 @@ defmodule Swooll.Repo.Migrations.CreateFeed do
     create unique_index(:respects, [:post_id, :user_id])
     create index(:respects, [:user_id])
 
-    # Losing its post turns media into an orphan, which a job later removes.
     alter table(:media) do
       add :post_id, references(:posts, on_delete: :nilify_all)
       add :position, :integer

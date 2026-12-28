@@ -1,11 +1,4 @@
 defmodule SwoollWeb.ChatChannel do
-  @moduledoc """
-  Channel `chat:ID`: messages, typing, read receipts and presence.
-
-  When reconnecting, join with `{"after_id": "<last message received>"}` to get what was
-  missed. If the reply has `has_more: true`, join again from the last one received.
-  """
-
   use SwoollWeb, :channel
   alias Swooll.{Chat, Events}
   alias SwoollWeb.Presence
@@ -13,8 +6,6 @@ defmodule SwoollWeb.ChatChannel do
   @impl true
   def join("chat:" <> id, params, socket) do
     Viewer.localize(socket)
-    # Subscribe before querying: a message in between may arrive twice
-    # (clients ignore repeated ids) but is never lost.
     Events.subscribe("chat:" <> id)
 
     case Chat.fetch_conversation(socket.assigns.current_user, id) do

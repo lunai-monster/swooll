@@ -1,6 +1,4 @@
 defmodule Swooll.Media.ProcessWorker do
-  @moduledoc "Processes one upload, retrying storage outages before giving up."
-
   use Oban.Worker, queue: :media, max_attempts: 5
 
   @impl true

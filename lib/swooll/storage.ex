@@ -1,10 +1,4 @@
 defmodule Swooll.Storage do
-  @moduledoc """
-  Object storage. The adapter is set in `config :swooll, Swooll.Storage`.
-
-  The bucket stays private: every read goes through a signed URL that expires.
-  """
-
   @type key :: String.t()
 
   @callback presign_put(

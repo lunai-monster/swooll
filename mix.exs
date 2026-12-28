@@ -14,9 +14,6 @@ defmodule Swooll.MixProject do
     ]
   end
 
-  # Configuration for the OTP application.
-  #
-  # Type `mix help compile.app` for more information.
   def application do
     [
       mod: {Swooll.Application, []},
@@ -30,13 +27,9 @@ defmodule Swooll.MixProject do
     ]
   end
 
-  # Specifies which paths to compile per environment.
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
-  # Specifies your project dependencies.
-  #
-  # Type `mix help deps` for examples and options.
   defp deps do
     [
       {:phoenix, "~> 1.8.15"},
@@ -57,12 +50,6 @@ defmodule Swooll.MixProject do
     ]
   end
 
-  # Aliases are shortcuts or tasks specific to the current project.
-  # For example, to install project dependencies and perform other setup tasks, run:
-  #
-  #     $ mix setup
-  #
-  # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
       setup: ["deps.get", "ecto.setup"],
@@ -73,7 +60,6 @@ defmodule Swooll.MixProject do
         "compile --warnings-as-errors",
         "deps.unlock --unused",
         "format",
-        # Its own process and build: extraction recompiles everything and would dirty the test one.
         "cmd env MIX_ENV=dev mix gettext.extract --check-up-to-date",
         "test"
       ]

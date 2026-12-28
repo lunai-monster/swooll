@@ -2,7 +2,6 @@ defmodule Swooll.Repo.Migrations.CreateAccounts do
   use Ecto.Migration
 
   def change do
-    # Accent-insensitive search: "sao paulo" finds "São Paulo".
     execute "CREATE EXTENSION IF NOT EXISTS unaccent", "DROP EXTENSION IF EXISTS unaccent"
 
     create table(:users) do

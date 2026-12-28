@@ -23,7 +23,6 @@ defmodule Swooll.ChatTest do
     assert first.last_message.id == m2.id
 
     :ok = Chat.mark_read(ana, with_bia.id, m2.id)
-    # A late receipt doesn't mark messages as unread again.
     :ok = Chat.mark_read(ana, with_bia.id, m1.id)
     {:ok, conversation} = Chat.fetch_conversation(ana, with_bia.id)
     assert conversation.unread_count == 0

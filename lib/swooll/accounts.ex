@@ -1,6 +1,4 @@
 defmodule Swooll.Accounts do
-  @moduledoc "Accounts, passwords and sessions. Only a hash of each token is stored."
-
   import Ecto.Query
   import Swooll.Search, only: [matches: 2]
   alias Swooll.{Page, Repo, Social}
@@ -23,7 +21,6 @@ defmodule Swooll.Accounts do
     if user && Bcrypt.verify_pass(password, user.password_hash) do
       {:ok, {user, create_session(user)}}
     else
-      # Take the same time when the account doesn't exist.
       unless user, do: Bcrypt.no_user_verify()
       {:error, :invalid_credentials}
     end
@@ -52,7 +49,6 @@ defmodule Swooll.Accounts do
 
   def update_profile(user, attrs) do
     with {:ok, user} <- user |> User.update_changeset(attrs) |> Repo.update() do
-      # Open channels reload the person, so a new language applies at once.
       Swooll.Events.relations_changed([user.id])
       {:ok, user}
     end
@@ -60,7 +56,6 @@ defmodule Swooll.Accounts do
 
   def get_user(id), do: Repo.get(User, id)
 
-  @doc "Changes the password and returns the ids of the other sessions, now revoked."
   def change_password(%Session{user: user} = session, current, new) do
     with :ok <- verify_password(user, current) do
       Repo.transact(fn ->
@@ -78,7 +73,6 @@ defmodule Swooll.Accounts do
     end
   end
 
-  @doc "Deletes the account and everything it owns. Returns the ids of the ended sessions."
   def delete_account(user, password) do
     with :ok <- verify_password(user, password) do
       ids = Repo.all(from s in Session, where: s.user_id == ^user.id, select: s.id)
@@ -91,7 +85,6 @@ defmodule Swooll.Accounts do
     end
   end
 
-  @doc "A profile as seen by `viewer`. Blocked people get a 404."
   def fetch_user(viewer, username) when is_binary(username) do
     query =
       from u in User,

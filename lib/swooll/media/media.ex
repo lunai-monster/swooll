@@ -1,10 +1,4 @@
 defmodule Swooll.Media.Media do
-  @moduledoc """
-  An uploaded photo or video.
-
-  Lifecycle: `pending` (waiting for the file) -> `processing` -> `ready` or `failed`.
-  """
-
   use Swooll.Schema
 
   @image_types ~w(image/jpeg image/png image/webp)

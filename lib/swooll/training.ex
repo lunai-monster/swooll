@@ -1,10 +1,4 @@
 defmodule Swooll.Training do
-  @moduledoc """
-  Live workouts. A workout starts open, receives sets in real time and is then finished.
-  A set heavier than anything lifted before on that exercise is marked as a personal
-  record (PR) and announced to followers.
-  """
-
   import Ecto.Query
   import Swooll.Search, only: [matches_any_value: 2]
   alias Swooll.{Events, Page, Repo, Search, Social}
@@ -14,7 +8,6 @@ defmodule Swooll.Training do
   @preloads [:user, sets: :exercise]
 
   def list_exercises(params) do
-    # Search every language: people using the app in Portuguese also type "deadlift".
     query = from e in Exercise, where: matches_any_value(e.names, ^Search.contains(params["q"]))
 
     query =
@@ -47,7 +40,6 @@ defmodule Swooll.Training do
     |> Page.paginate(params)
   end
 
-  @doc "Who is training right now: the viewer and the people they follow."
   def list_live(viewer) do
     from(w in Workout,
       where: is_nil(w.finished_at),
@@ -63,7 +55,6 @@ defmodule Swooll.Training do
   def add_set(user, workout_id, attrs) do
     result =
       Repo.transact(fn ->
-        # The lock serializes the workout's sets, so a PR is never judged in a race.
         with {:ok, workout} <- lock_live_workout(user, workout_id),
              changeset =
                WorkoutSet.changeset(%WorkoutSet{user_id: user.id, workout_id: workout.id}, attrs),
@@ -123,7 +114,6 @@ defmodule Swooll.Training do
     end
   end
 
-  @doc "Finishes workouts with no new sets for over #{@stale_hours} hours."
   def finish_stale_workouts do
     limit = DateTime.add(DateTime.utc_now(), -@stale_hours, :hour)
     recent = from s in WorkoutSet, where: s.created_at > ^limit, select: s.workout_id
@@ -131,7 +121,6 @@ defmodule Swooll.Training do
     close(from w in Workout, where: w.started_at < ^limit and w.id not in subquery(recent))
   end
 
-  @doc "Heaviest set per exercise; ties go to more reps."
   def personal_records(viewer, user) do
     visible_workouts = Workout |> Social.visible(viewer) |> select([w], w.id)
 
@@ -144,7 +133,6 @@ defmodule Swooll.Training do
     )
   end
 
-  @doc "Ephemeral events from the audience and the timer: they never touch the database."
   def cheer(user, workout_id, emoji) do
     Events.broadcast("workout:" <> workout_id, "workout.cheer", %{user: user, emoji: emoji})
   end
@@ -187,7 +175,6 @@ defmodule Swooll.Training do
     end
   end
 
-  # Retrying with the same client_id returns the original set instead of a copy.
   defp check_replay(changeset, workout) do
     client_id = Ecto.Changeset.get_change(changeset, :client_id)
 
@@ -215,7 +202,6 @@ defmodule Swooll.Training do
           select: max(s.weight_kg)
       )
 
-    # The first set of an exercise is just the baseline, not a record.
     Ecto.Changeset.put_change(changeset, :is_pr, best != nil and Decimal.gt?(weight, best))
   end
 end

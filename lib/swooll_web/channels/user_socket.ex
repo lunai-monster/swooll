@@ -1,9 +1,4 @@
 defmodule SwoollWeb.UserSocket do
-  @moduledoc """
-  The single real-time connection. The session token travels in the Phoenix client's
-  `authToken` (a handshake header), never in the URL, so it can't leak into logs.
-  """
-
   use Phoenix.Socket
 
   channel "me", SwoollWeb.MeChannel
@@ -20,7 +15,6 @@ defmodule SwoollWeb.UserSocket do
          assign(socket,
            current_user: session.user,
            session_id: session.id,
-           # Used when the account hasn't chosen a language.
            device_locale: Swooll.Locale.match(params["locale"])
          )}
 
@@ -29,7 +23,6 @@ defmodule SwoollWeb.UserSocket do
     end
   end
 
-  # Lets us disconnect the sockets of a revoked session.
   @impl true
   def id(socket), do: "session:" <> socket.assigns.session_id
 end

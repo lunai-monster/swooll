@@ -9,7 +9,6 @@ defmodule Swooll.Accounts.User do
     field :name, :string
     field :bio, :string
     field :avatar_media_id, Ecto.UUID
-    # nil: follow the device language.
     field :locale, :string
     field :unit_system, :string, default: "metric"
     timestamps()
@@ -40,7 +39,6 @@ defmodule Swooll.Accounts.User do
     |> validate_length(:bio, max: 300)
   end
 
-  @doc "Profile edit by an existing user, who may also pick an uploaded avatar."
   def update_changeset(user, attrs) do
     user |> cast(attrs, [:avatar_media_id]) |> validate_avatar() |> profile_changeset(attrs)
   end
@@ -58,7 +56,6 @@ defmodule Swooll.Accounts.User do
     |> cast(attrs, [:password])
     |> validate_required([:password])
     |> validate_length(:password, min: 8)
-    # bcrypt ignores everything past the 72nd byte.
     |> validate_length(:password, max: 72, count: :bytes)
     |> hash_password()
   end

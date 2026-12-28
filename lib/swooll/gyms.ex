@@ -1,9 +1,4 @@
 defmodule Swooll.Gyms do
-  @moduledoc """
-  Gyms and check-ins. A check-in is always an explicit action, expires on its own and
-  honors the chosen visibility; people who can't see it only see the gym's occupancy.
-  """
-
   import Ecto.Query
   import Swooll.Search, only: [matches: 2]
   alias Swooll.{Events, Page, Repo, Search, Social}
@@ -42,7 +37,6 @@ defmodule Swooll.Gyms do
     |> Repo.all()
   end
 
-  @doc "Checks into a gym, first leaving the previous one if any."
   def check_in(user, gym_id, attrs) do
     with {:ok, gym} <- Repo.fetch(Gym, gym_id) do
       result =

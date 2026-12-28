@@ -1,19 +1,10 @@
 defmodule Swooll.Feed do
-  @moduledoc """
-  Posts, comments and "respects" (Swooll's like).
-
-  Counts are computed on read, with one grouped query per page, so they never drift from
-  the data.
-  """
-
   import Ecto.Query
   alias Swooll.{Events, Media, Notifications, Page, Repo, Social}
   alias Swooll.Feed.{Comment, Post, Respect}
   alias Swooll.Training.Workout
 
   @preloads [:user, :media, workout: [:user, sets: :exercise]]
-
-  ## Posts
 
   def home(viewer, params) do
     from(p in Post,
@@ -63,8 +54,6 @@ defmodule Swooll.Feed do
     end
   end
 
-  ## Respects
-
   def respect(user, post_id) do
     with {:ok, post} <- fetch_visible(user, post_id) do
       row = %{
@@ -108,8 +97,6 @@ defmodule Swooll.Feed do
     %{respects_count: count, respected_by_me: active}
   end
 
-  ## Comments
-
   def list_comments(viewer, post_id, params) do
     with {:ok, post} <- fetch_visible(viewer, post_id) do
       page =
@@ -142,7 +129,6 @@ defmodule Swooll.Feed do
     end
   end
 
-  @doc "Allowed for the comment's author and the post's owner."
   def delete_comment(user, id) do
     query =
       from c in Comment,
@@ -155,8 +141,6 @@ defmodule Swooll.Feed do
       :ok
     end
   end
-
-  ## Internals
 
   defp insert_post(user, changeset) do
     Repo.transact(fn ->

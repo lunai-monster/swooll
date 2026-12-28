@@ -3,7 +3,6 @@ defmodule Swooll.Repo do
 
   import Ecto.Query
 
-  @doc "Fetches by id, treating a malformed id as not found."
   def fetch(queryable, id) do
     with {:ok, id} <- Ecto.UUID.cast(id),
          %{} = record <- one(from(q in queryable, where: q.id == ^id)) do

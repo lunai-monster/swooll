@@ -5,9 +5,7 @@ defmodule Swooll.Repo.Migrations.CreateChat do
     create table(:conversations) do
       add :kind, :string, null: false
       add :title, :string
-      # Sorted pair of ids: prevents two direct conversations between the same people.
       add :direct_key, :string
-      # Id of the last message (or of the conversation itself): sorts the inbox.
       add :activity_id, :uuid, null: false
       timestamps()
     end

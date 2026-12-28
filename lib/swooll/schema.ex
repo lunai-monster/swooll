@@ -1,10 +1,4 @@
 defmodule Swooll.Schema do
-  @moduledoc """
-  Base for schemas. Ids are monotonic UUIDv7, so ordering by `id` is ordering by
-  creation, and the id itself works as the cursor for pagination and for catching up on
-  missed events.
-  """
-
   defmacro __using__(_) do
     quote do
       use Ecto.Schema

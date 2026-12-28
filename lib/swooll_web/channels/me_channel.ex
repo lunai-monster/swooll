@@ -1,9 +1,4 @@
 defmodule SwoollWeb.MeChannel do
-  @moduledoc """
-  Channel `me`: whatever matters to the person on any screen. Delivers the live feed of
-  people they follow, notifications and the inbox.
-  """
-
   use SwoollWeb, :channel
   alias Swooll.{Events, Notifications, Training}
 
@@ -47,7 +42,6 @@ defmodule SwoollWeb.MeChannel do
 
   def handle_info({:event, name, payload}, socket), do: Viewer.forward(socket, name, payload)
 
-  # Subscribes to newly followed authors and drops the ones no longer followed.
   defp sync_authors(socket) do
     current = socket.assigns.authors
     wanted = MapSet.put(socket.assigns.relations.following, socket.assigns.current_user.id)

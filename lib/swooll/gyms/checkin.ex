@@ -1,7 +1,6 @@
 defmodule Swooll.Gyms.Checkin do
   use Swooll.Schema
 
-  # Location is sensitive: only followers see it by default.
   schema "checkins" do
     field :visibility, :string, default: "followers"
     field :expires_at, :utc_datetime_usec

@@ -1,11 +1,4 @@
 defmodule Swooll.Locale do
-  @moduledoc """
-  Supported languages. The current one belongs to the process (a request or a channel).
-
-  To add a language, list it here, create `priv/gettext/<language>/LC_MESSAGES/errors.po`
-  and add the names to the exercise catalog. Tests fail if a translation is missing.
-  """
-
   @default "en"
   @supported ~w(en pt-BR es)
 
@@ -20,7 +13,6 @@ defmodule Swooll.Locale do
     locale
   end
 
-  @doc "Closest supported language: `es-MX` gives `es`, `pt` gives `pt-BR`. Otherwise nil."
   def match(tag) when is_binary(tag) do
     tag = tag |> String.trim() |> String.replace("_", "-") |> String.downcase()
 
@@ -30,7 +22,6 @@ defmodule Swooll.Locale do
 
   def match(_), do: nil
 
-  @doc "Picks from the Accept-Language header, in order of preference."
   def from_accept_language(header) when is_binary(header) do
     header
     |> String.split(",")
@@ -42,10 +33,8 @@ defmodule Swooll.Locale do
 
   def from_accept_language(_), do: nil
 
-  @doc "The value in the given language, falling back to the default one."
   def pick(translations, locale), do: translations[locale] || translations[@default]
 
-  @doc "A sorting key that ignores accents and case."
   def sort_key(text) do
     text |> String.normalize(:nfd) |> String.replace(~r/\p{Mn}/u, "") |> String.downcase()
   end

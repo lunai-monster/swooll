@@ -1,6 +1,4 @@
 defmodule Swooll.RateLimiter do
-  @moduledoc "Fixed-window rate limiting in ETS. State is local to each node."
-
   use GenServer
 
   @table __MODULE__

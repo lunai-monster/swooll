@@ -1,6 +1,4 @@
 defmodule Swooll.Fixtures do
-  @moduledoc "Test data, created through the contexts themselves."
-
   alias Swooll.{Accounts, Chat, Feed, Gyms, Repo, Social, Training}
 
   @password "test-password"

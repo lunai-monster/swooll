@@ -22,7 +22,7 @@ defmodule Swooll.Repo.Migrations.CreateTraining do
     end
 
     create index(:workouts, [:user_id, :id])
-    # Enforced by the database: one live workout per person.
+
     create unique_index(:workouts, [:user_id],
              where: "finished_at IS NULL",
              name: :workouts_one_live_per_user

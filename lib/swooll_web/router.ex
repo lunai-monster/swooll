@@ -5,7 +5,6 @@ defmodule SwoollWeb.Router do
     plug :accepts, ["json"]
   end
 
-  # Passwords go through here: a tight limit against brute force.
   pipeline :credentials do
     plug SwoollWeb.Plugs.RateLimit, name: :credentials, limit: 20, window_ms: 60_000
   end

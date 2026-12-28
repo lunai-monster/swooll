@@ -1,11 +1,8 @@
 defmodule Swooll.Storage.S3 do
-  @moduledoc "Amazon S3 or any compatible service, such as Cloudflare R2 or MinIO."
-
   @behaviour Swooll.Storage
 
   @window_seconds 3600
 
-  # Size and type are signed, so storage itself rejects a file that differs from the request.
   @impl true
   def presign_put(key, content_type, byte_size, ttl) do
     headers = [{"content-type", content_type}, {"content-length", to_string(byte_size)}]
@@ -18,8 +15,6 @@ defmodule Swooll.Storage.S3 do
     }
   end
 
-  # Signing from the start of the hour yields the same URL for everyone during that hour,
-  # so clients and CDNs can cache it. It stays valid for at least one more hour.
   @impl true
   def presign_get(key) do
     now = System.system_time(:second)

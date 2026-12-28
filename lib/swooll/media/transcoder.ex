@@ -1,14 +1,4 @@
 defmodule Swooll.Media.Transcoder do
-  @moduledoc """
-  Re-encodes untrusted files with ffmpeg.
-
-  The input format comes from the file's first bytes and is forced on ffmpeg, which may
-  only open local files. That keeps playlists and similar formats from reading other
-  files or reaching the network.
-
-  Returns `{:invalid, reason}` when the file itself is the problem and retrying is useless.
-  """
-
   @max_pixels 50_000_000
   @max_seconds 60
   @cpu_limit_seconds "300"
@@ -60,7 +50,6 @@ defmodule Swooll.Media.Transcoder do
     ffmpeg(format, source, ["-frames:v", "1", "-vf", fit(size), "-c:v", "libwebp", target])
   end
 
-  # Shrinks to fit a square without ever enlarging. H.264 needs even dimensions.
   defp fit(size) do
     "scale=w='min(#{size},iw)':h='min(#{size},ih)':force_original_aspect_ratio=decrease" <>
       ":force_divisible_by=2"
@@ -105,7 +94,6 @@ defmodule Swooll.Media.Transcoder do
 
   defp check_limits(:video, %{duration_ms: nil}), do: {:invalid, :unreadable_file}
 
-  # One second of slack: containers round the duration up.
   defp check_limits(:video, %{duration_ms: ms}) when ms > (@max_seconds + 1) * 1000,
     do: {:invalid, :video_too_long}
 
@@ -123,7 +111,6 @@ defmodule Swooll.Media.Transcoder do
     end
   end
 
-  # Builds of ffmpeg differ in which H.264 encoder they ship.
   defp encoder do
     with nil <- :persistent_term.get(__MODULE__, nil) do
       {available, 0} = System.cmd("ffmpeg", ~w(-hide_banner -encoders), stderr_to_stdout: true)

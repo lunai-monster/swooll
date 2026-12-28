@@ -1,22 +1,9 @@
 defmodule SwoollWeb.Viewer do
-  @moduledoc """
-  What channels share: knowing who is watching and filtering events accordingly.
-
-  Relations (who I follow, who is blocked) are kept in the channel's memory. When they
-  change, `relations.changed` arrives and the channel reloads them and rechecks access, so
-  a block takes effect at once, even on open connections.
-  """
-
   import Phoenix.Channel
   import Phoenix.Socket, only: [assign: 3]
   alias Swooll.{Events, Social}
   alias SwoollWeb.{Errors, Serializer}
 
-  @doc """
-  Sets the language of the channel process. Each channel is a process, so one event goes
-  out in different languages to different viewers. It is the first step of every `join`,
-  so that replies and errors are already translated.
-  """
   def localize(socket) do
     %{current_user: user, device_locale: device} = socket.assigns
     Swooll.Locale.put(user.locale || device)
@@ -24,7 +11,6 @@ defmodule SwoollWeb.Viewer do
   end
 
   def attach(socket) do
-    # Subscribe before loading so no change is missed in between.
     Events.subscribe("relations:" <> socket.assigns.current_user.id)
     refresh(socket)
   end
@@ -38,7 +24,6 @@ defmodule SwoollWeb.Viewer do
     |> localize()
   end
 
-  @doc "Reloads the relations and closes the channel if `authorize` no longer passes."
   def revalidate(socket, authorize) do
     socket = refresh(socket)
 
@@ -54,7 +39,6 @@ defmodule SwoollWeb.Viewer do
 
   def hidden?(socket, user_id), do: user_id in socket.assigns.relations.hidden
 
-  @doc "Same rule as `Swooll.Social.visible/2`, for a resource already loaded."
   def sees?(socket, %{user_id: owner_id, visibility: visibility}) do
     owner_id == socket.assigns.current_user.id or
       (not hidden?(socket, owner_id) and

@@ -21,7 +21,6 @@ defmodule Swooll.MediaTest do
     File.read!(path)
   end
 
-  # A 400x200 photo with an EXIF tag asking for a 90 degree turn and extra metadata.
   defp phone_photo do
     <<0xFF, 0xD8, rest::binary>> = generate("photo.jpg", ~w(testsrc=s=400x200 -frames:v 1))
 
@@ -58,7 +57,6 @@ defmodule Swooll.MediaTest do
     assert %{status: :ready, width: 200, height: 400, duration_ms: nil} = media
     assert_received {:event, "media.ready", %{media: %{status: :ready}}}
 
-    # The original is gone; only the re-encoded files remain.
     assert FakeStorage.keys() == [
              "media/#{media.id}/image.webp",
              "media/#{media.id}/thumbnail.webp"
@@ -121,7 +119,6 @@ defmodule Swooll.MediaTest do
     {:ok, post} = Feed.fetch_post(ana, post.id)
     assert Enum.map(post.media, & &1.id) == [b.id, a.id]
 
-    # The refused post must not be left behind without its photo.
     assert {:error, :media_unavailable} =
              Feed.create_post(ana, %{"body" => "again", "media_ids" => [a.id]})
 

@@ -1,6 +1,4 @@
 defmodule SwoollWeb.ErrorJSON do
-  @moduledoc "Unhandled errors (unknown route, malformed JSON, 500) in the API format."
-
   def render(template, _assigns) do
     status = template |> String.split(".") |> hd()
 

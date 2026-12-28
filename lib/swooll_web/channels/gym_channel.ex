@@ -1,6 +1,4 @@
 defmodule SwoollWeb.GymChannel do
-  @moduledoc "Channel `gym:ID`: live occupancy, plus arrivals and departures of people you may see."
-
   use SwoollWeb, :channel
   alias Swooll.{Events, Gyms}
 

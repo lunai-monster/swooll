@@ -1,18 +1,9 @@
 defmodule Swooll.Social do
-  @moduledoc """
-  The social graph and the app's single visibility rule.
-
-  Blocks work both ways: neither person sees the other.
-  """
-
   import Ecto.Query
   alias Swooll.{Events, Notifications, Page, Repo}
   alias Swooll.Accounts.User
   alias Swooll.Social.{Block, Follow}
 
-  ## Visibility
-
-  @doc "Narrows a query of resources with `user_id` and `visibility` to what `viewer` may see."
   def visible(query, viewer) do
     from q in query,
       where:
@@ -23,7 +14,6 @@ defmodule Swooll.Social do
                    q.user_id in subquery(following_ids(viewer.id)))))
   end
 
-  @doc "Query for the ids of everyone who blocked or was blocked by `user_id`."
   def hidden_ids(user_id) do
     from b in Block,
       where: b.blocker_id == ^user_id or b.blocked_id == ^user_id,
@@ -41,7 +31,6 @@ defmodule Swooll.Social do
     from f in Follow, where: f.follower_id == ^user_id, select: f.followed_id
   end
 
-  @doc "Snapshot of the relations, kept in memory by channels to filter events."
   def relations(user_id) do
     hidden =
       Repo.all(
@@ -65,14 +54,11 @@ defmodule Swooll.Social do
     )
   end
 
-  ## Follow
-
   def follow(%User{id: id}, %User{id: id}), do: {:error, :cannot_target_self}
 
   def follow(user, target) do
     follow = %Follow{follower_id: user.id, followed_id: target.id}
 
-    # On conflict (already following) no row comes back: don't announce it twice.
     {inserted, _} =
       Repo.insert_all(Follow, [row(follow)], on_conflict: :nothing)
 
@@ -130,8 +116,6 @@ defmodule Swooll.Social do
     )
   end
 
-  ## Block
-
   def block(%User{id: id}, %User{id: id}), do: {:error, :cannot_target_self}
 
   def block(user, target) do
@@ -154,7 +138,6 @@ defmodule Swooll.Social do
     :ok
   end
 
-  @doc "Takes a username because the blocked profile is no longer visible."
   def unblock(user, username) do
     case Repo.get_by(User, username: username) do
       nil ->

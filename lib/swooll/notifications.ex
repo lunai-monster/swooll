@@ -1,6 +1,4 @@
 defmodule Swooll.Notifications do
-  @moduledoc "Notifications, stored and delivered live. Kinds: `follow`, `respect`, `comment`."
-
   import Ecto.Query
   alias Swooll.{Events, Page, Repo, Social}
   alias Swooll.Notifications.Notification
@@ -20,7 +18,6 @@ defmodule Swooll.Notifications do
         created_at: DateTime.utc_now()
       })
 
-    # Repeated follows and respects hit the dedupe index and don't notify again.
     case Repo.insert_all(Notification, [row], on_conflict: :nothing) do
       {1, _} ->
         notification = struct(Notification, Map.put(row, :actor, actor))
@@ -52,7 +49,6 @@ defmodule Swooll.Notifications do
       set: [read_at: DateTime.utc_now()]
     )
 
-    # Clears the badge on the person's other devices.
     Events.broadcast("user:" <> user.id, "notifications.read", %{unread_count: 0})
     :ok
   end

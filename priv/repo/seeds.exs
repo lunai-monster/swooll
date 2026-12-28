@@ -1,5 +1,3 @@
-# Exercise catalog. Idempotent: running it again updates the translations.
-# Muscle groups and equipment are stable codes, translated by clients.
 alias Swooll.Repo
 alias Swooll.Training.Exercise
 

@@ -13,7 +13,7 @@ defmodule Swooll.Repo.Migrations.CreateNotifications do
     end
 
     create index(:notifications, [:user_id, :id])
-    # Following and unfollowing in a loop must not become spam.
+
     create unique_index(:notifications, [:user_id, :actor_id, :kind, :post_id],
              where: "kind IN ('follow', 'respect')",
              nulls_distinct: false,

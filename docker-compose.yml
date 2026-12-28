@@ -5,7 +5,6 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      # Non-default port, to stay clear of other local Postgres servers.
       - "127.0.0.1:5440:5432"
     volumes:
       - swooll_pg:/var/lib/postgresql
@@ -15,7 +14,6 @@ services:
       timeout: 3s
       retries: 20
 
-  # Local S3. Files are lost when the container is recreated.
   s3:
     image: localstack/localstack:3.8.1
     environment:

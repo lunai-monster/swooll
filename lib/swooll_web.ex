@@ -1,13 +1,10 @@
 defmodule SwoollWeb do
-  @moduledoc "Entry points of the web layer: `use SwoollWeb, :controller`, `:channel`, `:router`."
-
   def static_paths, do: ~w(robots.txt)
 
   def router do
     quote do
       use Phoenix.Router, helpers: false
 
-      # Import common connection and controller functions to use in pipelines
       import Plug.Conn
       import Phoenix.Controller
     end
@@ -31,7 +28,6 @@ defmodule SwoollWeb do
       action_fallback SwoollWeb.FallbackController
 
       defp me(conn), do: conn.assigns.current_user
-      # Not every controller needs the authenticated person.
       @compile {:nowarn_unused_function, me: 1}
 
       unquote(verified_routes())
@@ -47,9 +43,6 @@ defmodule SwoollWeb do
     end
   end
 
-  @doc """
-  When used, dispatch to the appropriate controller/live_view/etc.
-  """
   defmacro __using__(which) when is_atom(which) do
     apply(__MODULE__, which, [])
   end

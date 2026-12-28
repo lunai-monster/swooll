@@ -1,6 +1,4 @@
 defmodule SwoollWeb.PostChannel do
-  @moduledoc "Channel `post:ID`: comments, respects and who is typing."
-
   use SwoollWeb, :channel
   alias Swooll.{Events, Feed}
 
@@ -54,7 +52,6 @@ defmodule SwoollWeb.PostChannel do
     Viewer.forward_if(socket, visible?, name, payload)
   end
 
-  # Everyone needs the count, but not the identity of someone who is blocked.
   def handle_info({:event, "post.respected" = name, payload}, socket) do
     payload =
       if Viewer.hidden?(socket, payload.user.id), do: %{payload | user: nil}, else: payload

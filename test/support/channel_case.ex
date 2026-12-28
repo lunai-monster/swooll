@@ -1,6 +1,4 @@
 defmodule SwoollWeb.ChannelCase do
-  @moduledoc "Channel tests, with a shared sandbox because channels are separate processes."
-
   use ExUnit.CaseTemplate
 
   using do

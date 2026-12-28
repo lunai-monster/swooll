@@ -1,13 +1,4 @@
 defmodule SwoollWeb.Errors do
-  @moduledoc """
-  The single error format, for REST and channels:
-
-      {"error": {"code": "...", "message": "...",
-                 "fields": {"password": [{"code": "too_short", "message": "...", "params": {"min": 8}}]}}}
-
-  `code` is stable across languages; `message` is in the person's language.
-  """
-
   use Gettext, backend: SwoollWeb.Gettext
 
   @statuses %{

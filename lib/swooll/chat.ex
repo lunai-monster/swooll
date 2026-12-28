@@ -1,11 +1,4 @@
 defmodule Swooll.Chat do
-  @moduledoc """
-  Direct and group conversations.
-
-  Sending is idempotent by `client_id`: retrying after a dropped connection never
-  duplicates a message. On reconnect, the client asks for what came after the last id it has.
-  """
-
   import Ecto.Query
   alias Swooll.{Events, Page, Repo, Social}
   alias Swooll.Accounts.User
@@ -35,10 +28,6 @@ defmodule Swooll.Chat do
     end
   end
 
-  @doc """
-  With one username and no title, opens (or reuses) the direct conversation. With a
-  title, creates a group.
-  """
   def open_conversation(user, %{"usernames" => usernames} = attrs) when is_list(usernames) do
     usernames =
       usernames |> Enum.filter(&is_binary/1) |> Enum.map(&String.downcase/1) |> Enum.uniq()
@@ -77,15 +66,12 @@ defmodule Swooll.Chat do
     end
   end
 
-  ## Messages
-
   def list_messages(user, conversation_id, params) do
     with {:ok, conversation} <- fetch_conversation(user, conversation_id) do
       {:ok, conversation.id |> messages() |> Page.paginate(params)}
     end
   end
 
-  @doc "Messages after `after_id`, oldest first."
   def messages_after(conversation_id, after_id) do
     rows =
       from(m in messages(conversation_id),
@@ -109,7 +95,6 @@ defmodule Swooll.Chat do
   def mark_read(user, conversation_id, message_id) do
     with {:ok, conversation} <- fetch_conversation(user, conversation_id),
          {:ok, message} <- Repo.fetch(messages(conversation.id), message_id) do
-      # Only moves forward: late receipts never "unread" messages.
       {updated, _} =
         Repo.update_all(
           from(p in Participant,
@@ -133,8 +118,6 @@ defmodule Swooll.Chat do
       :ok
     end
   end
-
-  ## Internals
 
   defp messages(conversation_id) do
     from m in Message, where: m.conversation_id == ^conversation_id, preload: :user
@@ -178,7 +161,6 @@ defmodule Swooll.Chat do
     if inserted == 1 do
       Events.broadcast("chat:" <> conversation.id, "message.created", %{message: message})
 
-      # Updates the inbox of members who are on another screen.
       for participant <- conversation.participants do
         Events.broadcast("user:" <> participant.user_id, "conversation.updated", %{
           conversation_id: conversation.id,
@@ -219,7 +201,6 @@ defmodule Swooll.Chat do
           |> Ecto.Changeset.unique_constraint(:direct_key)
 
         case create(user, [other], changeset) do
-          # Both people opened it at the same time: use the one that won.
           {:error, %Ecto.Changeset{}} -> open_direct(user, other)
           result -> result
         end

@@ -1,9 +1,4 @@
 defmodule Swooll.Sweeper do
-  @moduledoc """
-  Ends expired check-ins and forgotten workouts. Safe to run on several nodes: only the
-  one that manages to update a record announces it.
-  """
-
   use GenServer
 
   @interval_ms 60_000

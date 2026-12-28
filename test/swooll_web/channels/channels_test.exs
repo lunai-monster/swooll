@@ -18,7 +18,6 @@ defmodule SwoollWeb.ChannelsTest do
       refute_push "post.created", _, 50
 
       follow(bia, ana)
-      # Make sure the channel handled the change before the next post.
       :sys.get_state(socket.channel_pid)
       %{id: id} = post(ana)
       assert_push "post.created", %{post: %{id: ^id}}
@@ -115,7 +114,6 @@ defmodule SwoollWeb.ChannelsTest do
       set = %{"exercise_id" => supino.id, "weight_kg" => 100, "reps" => 3}
       ref = push(owner, "set.add", set)
       assert_reply ref, :ok, %{weight_kg: 100.0}
-      # One push for each connected channel.
       assert_push "set.added", %{set: %{reps: 3}}
       assert_push "set.added", %{set: %{reps: 3}}
 

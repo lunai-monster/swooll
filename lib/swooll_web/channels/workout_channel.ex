@@ -1,9 +1,4 @@
 defmodule SwoollWeb.WorkoutChannel do
-  @moduledoc """
-  Channel `workout:ID`: a live workout. The athlete logs sets and rests; the audience
-  follows along and cheers.
-  """
-
   use SwoollWeb, :channel
   alias Swooll.{Events, Training}
   alias SwoollWeb.Presence
@@ -61,7 +56,6 @@ defmodule SwoollWeb.WorkoutChannel do
 
   def handle_in(_, _, socket), do: Viewer.reply({:error, :bad_request}, socket)
 
-  # Only the count goes out: names would expose who is watching.
   @impl true
   def handle_out("presence_diff", _diff, socket), do: push_viewers(socket)
 

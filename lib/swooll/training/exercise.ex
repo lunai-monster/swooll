@@ -3,7 +3,6 @@ defmodule Swooll.Training.Exercise do
 
   schema "exercises" do
     field :slug, :string
-    # Name by language: %{"en" => "Bench press", "pt-BR" => "Supino reto"}
     field :names, :map
     field :muscle_group, :string
     field :equipment, :string

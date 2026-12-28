@@ -1,10 +1,4 @@
 defmodule Swooll.Page do
-  @moduledoc """
-  Cursor pagination, newest first.
-
-  Parameters: `cursor` (the previous page's `next_cursor`) and `limit` (1 to 50).
-  """
-
   import Ecto.Query
 
   defstruct entries: [], next_cursor: nil

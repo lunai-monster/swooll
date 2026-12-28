@@ -4,7 +4,6 @@ defmodule Swooll.Training.WorkoutSet do
   schema "workout_sets" do
     field :user_id, Ecto.UUID
     field :client_id, Ecto.UUID
-    # Always stored in kg, with three decimals so that lb values come back exact.
     field :weight_kg, :decimal
     field :weight_lb, :decimal, virtual: true
     field :reps, :integer
@@ -27,7 +26,6 @@ defmodule Swooll.Training.WorkoutSet do
     |> round_weight()
   end
 
-  # Only after checking the range: rounding 1e1000000000 would exhaust memory.
   defp round_weight(%{valid?: true} = changeset),
     do: update_change(changeset, :weight_kg, &Decimal.round(&1, 3))
 

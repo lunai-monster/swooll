@@ -3,7 +3,6 @@ defmodule SwoollWeb.WorkoutController do
   alias Swooll.Training
 
   def exercises(conn, params) do
-    # Sort by name in the requester's language.
     exercises = params |> Training.list_exercises() |> Serializer.render()
     ok(conn, Enum.sort_by(exercises, &Swooll.Locale.sort_key(&1.name)))
   end

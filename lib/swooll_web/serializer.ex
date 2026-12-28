@@ -1,10 +1,4 @@
 defmodule SwoollWeb.Serializer do
-  @moduledoc """
-  The public representation of each resource, shared by REST and events.
-
-  `render/1` walks maps and lists, so an event payload may contain structs.
-  """
-
   alias Swooll.Accounts.User
   alias Swooll.{Locale, Units}
   alias Swooll.Chat.{Conversation, Message}
@@ -113,7 +107,6 @@ defmodule SwoollWeb.Serializer do
   def render(%{} = map), do: Map.new(map, fn {k, v} -> {k, render(v)} end)
   def render(other), do: other
 
-  @doc "The person's own account, including private fields."
   def account(%User{} = u),
     do:
       u |> render() |> Map.merge(Map.take(u, [:email, :bio, :locale, :unit_system, :created_at]))

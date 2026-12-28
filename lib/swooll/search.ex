@@ -1,11 +1,8 @@
 defmodule Swooll.Search do
-  @moduledoc "Builds ILIKE patterns with wildcards escaped, ignoring accents and case."
-
   defmacro matches(field, pattern) do
     quote do: fragment("unaccent(?) ILIKE unaccent(?)", unquote(field), unquote(pattern))
   end
 
-  @doc "Matches any value of a JSON map, such as names by language."
   defmacro matches_any_value(field, pattern) do
     quote do
       fragment(
