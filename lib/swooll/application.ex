@@ -12,6 +12,7 @@ defmodule Swooll.Application do
       {DNSCluster, query: Application.get_env(:swooll, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Swooll.PubSub},
       {Oban, Application.fetch_env!(:swooll, Oban)},
+      Swooll.RateLimiter,
       Swooll.Sweeper
     ]
 
