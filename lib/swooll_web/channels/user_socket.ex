@@ -8,6 +8,7 @@ defmodule SwoollWeb.UserSocket do
 
   channel "me", SwoollWeb.MeChannel
   channel "post:*", SwoollWeb.PostChannel
+  channel "workout:*", SwoollWeb.WorkoutChannel
   channel "gym:*", SwoollWeb.GymChannel
 
   @impl true
