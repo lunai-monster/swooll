@@ -16,6 +16,8 @@ config :swooll, Swooll.Repo,
   migration_foreign_key: [type: :uuid],
   migration_timestamps: [type: :utc_datetime_usec, inserted_at: :created_at]
 
+config :swooll, SwoollWeb.Gettext, default_locale: "en"
+
 # Configure the endpoint
 config :swooll, SwoollWeb.Endpoint,
   url: [host: "localhost"],

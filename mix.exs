@@ -47,7 +47,8 @@ defmodule Swooll.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:gettext, "~> 1.1"}
     ]
   end
 
@@ -67,6 +68,8 @@ defmodule Swooll.MixProject do
         "compile --warnings-as-errors",
         "deps.unlock --unused",
         "format",
+        # Its own process and build: extraction recompiles everything and would dirty the test one.
+        "cmd env MIX_ENV=dev mix gettext.extract --check-up-to-date",
         "test"
       ]
     ]
