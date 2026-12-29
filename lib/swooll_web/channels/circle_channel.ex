@@ -25,8 +25,12 @@ defmodule SwoollWeb.CircleChannel do
     do: Viewer.revalidate(socket, &Floor.fetch_circle(&1, socket.assigns.circle_id))
 
   def handle_info({:event, "remark.created" = name, payload}, socket) do
-    Viewer.forward_if(socket, not Viewer.hidden?(socket, payload.remark.user_id), name, payload)
+    remark = Floor.veil(payload.remark, socket.assigns.relations.hidden)
+    Viewer.forward_if(socket, not Viewer.hidden?(socket, remark.user_id), name, %{remark: remark})
   end
+
+  def handle_info({:event, name, %{user_id: user_id} = payload}, socket),
+    do: Viewer.forward_if(socket, not Viewer.hidden?(socket, user_id), name, payload)
 
   def handle_info({:event, name, payload}, socket), do: Viewer.forward(socket, name, payload)
 end

@@ -139,7 +139,11 @@ defmodule SwoollWeb.Router do
     delete "/circles/:id", CircleController, :delete
     get "/circles/:id/remarks", CircleController, :remarks
     post "/circles/:id/remarks", CircleController, :speak
+    put "/circles/:id/read", CircleController, :read
+    patch "/remarks/:id", CircleController, :edit_remark
     delete "/remarks/:id", CircleController, :delete_remark
+    put "/remarks/:id/reactions/:emoji", CircleController, :react
+    delete "/remarks/:id/reactions/:emoji", CircleController, :unreact
 
     get "/conversations", ConversationController, :index
     get "/conversations/:id", ConversationController, :show

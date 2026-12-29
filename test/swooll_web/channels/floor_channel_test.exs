@@ -64,6 +64,10 @@ defmodule SwoollWeb.FloorChannelTest do
     join!(ctx.bia, "circle:" <> ctx.circle.id)
     {:ok, %{id: id}} = Floor.speak(ctx.ana, ctx.circle.id, %{"body" => "100kg x 5"})
     assert_push "remark.created", %{remark: %{id: ^id, user: %{username: "ana"}}}
+    {:ok, _} = Floor.react(ctx.bia, id, "🔥", true)
+    assert_push "remark.reacted", %{id: ^id, counts: [%{emoji: "🔥", count: 1}]}
+    {:ok, _} = Floor.edit_remark(ctx.ana, id, %{"body" => "105kg x 5"})
+    assert_push "remark.edited", %{id: ^id, body: "105kg x 5"}
     :ok = Floor.delete_remark(ctx.ana, id)
     assert_push "remark.deleted", %{id: ^id}
   end

@@ -114,15 +114,21 @@ defmodule SwoollWeb.Serializer do
       :activity_id,
       :remarks_count,
       :heat,
+      :last_read_id,
       :created_at
     ])
-    |> Map.merge(%{user: render(c.user), origin: render(c.origin)})
+    |> Map.merge(%{user: render(c.user), origin: quoted(c.origin)})
   end
 
   def render(%Remark{} = r) do
     r
-    |> Map.take([:id, :circle_id, :client_id, :body, :created_at])
-    |> Map.put(:user, render(r.user))
+    |> Map.take([:id, :circle_id, :client_id, :body, :reactions, :edited_at, :created_at])
+    |> Map.merge(%{
+      user: render(r.user),
+      media: render(r.media),
+      reply_to_id: r.reply_to_id,
+      reply_to: quoted(r.reply_to)
+    })
   end
 
   def render(%Notification{} = n) do
@@ -180,6 +186,11 @@ defmodule SwoollWeb.Serializer do
 
   def receipt(%Report{} = r),
     do: Map.take(r, [:id, :target_kind, :target_id, :reason, :details, :status, :created_at])
+
+  defp quoted(%Remark{} = r),
+    do: r |> Map.take([:id, :circle_id, :body]) |> Map.put(:user, render(r.user))
+
+  defp quoted(_), do: nil
 
   defp snapshot(%{"media" => media} = snapshot) do
     urls =
