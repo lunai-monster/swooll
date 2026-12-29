@@ -75,7 +75,8 @@
     "noWorkouts": "No workouts you can see yet.",
     "description": "Workouts, best lifts and posts by {{name}} on Swooll.",
     "followers_zero": "followers",
-    "message": "Message"
+    "message": "Message",
+    "all": "Everything"
   },
   "workout": {
     "untitled": "Workout",
@@ -111,7 +112,8 @@
     "commentLabel": "Write a comment",
     "send": "Send",
     "loginComment": "Log in to comment",
-    "expand": "Read more"
+    "expand": "Read more",
+    "more": "More from {{name}}"
   },
   "error": {
     "missing": "We could not find this",
@@ -174,7 +176,9 @@
     "checkOut": "Leave",
     "nobody": "Nobody you can see is here right now.",
     "none": "No gym found.",
-    "note": "Your followers see you here. It ends on its own after 3 hours."
+    "note": "Your followers see you here. It ends on its own after 3 hours.",
+    "now": "Gyms right now",
+    "other": "Other gyms"
   },
   "chat": {
     "empty": "No conversations yet. Open someone’s profile and send a message.",

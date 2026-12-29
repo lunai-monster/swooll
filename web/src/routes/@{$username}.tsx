@@ -6,8 +6,8 @@ import { Calendar } from '~/components/Calendar'
 import { Dither } from '~/components/Dither'
 import { FormError } from '~/components/Form'
 import { Icon } from '~/components/Icon'
-import { PostTile } from '~/components/Post'
-import { Figure, Load, WorkoutTile } from '~/components/Workout'
+import { blend, Mosaic } from '~/components/Mosaic'
+import { Figure, Load } from '~/components/Workout'
 import { month, number, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { profileQuery } from '~/lib/queries'
@@ -100,11 +100,12 @@ function ProfilePage() {
   const { t, locale, unit, account } = useSession()
   const { profile, posts, workouts } = data
   const records = [...data.records].sort((a, b) => b.weight_kg - a.weight_kg)
-  const [tab, setTab] = useState<'posts' | 'workouts'>(posts.length || !workouts.length ? 'posts' : 'workouts')
+  const [tab, setTab] = useState<'all' | 'posts' | 'workouts'>('all')
+  const tiles = blend(tab === 'workouts' ? [] : posts, tab === 'posts' ? [] : workouts).slice(0, 24)
 
   return (
     <>
-      <section className="relative isolate grid items-end gap-x-12 gap-y-10 overflow-hidden px-4 pt-28 pb-8 md:min-h-[min(44rem,82dvh)] md:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="relative isolate grid items-end gap-x-12 gap-y-10 overflow-hidden px-4 pt-24 pb-8 md:min-h-[min(32rem,60dvh)] md:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Dither kind="ridge" seed={profile.id} level={0.75} clear="left bottom top" bright moving className="absolute inset-0 -z-10" />
         <div className="min-w-0">
           {profile.avatar_url && <Avatar person={profile} className="mb-6 size-28" />}
@@ -122,7 +123,7 @@ function ProfilePage() {
           >
             {profile.name}
           </h1>
-          {profile.bio && <p className="mt-6 max-w-[45ch] text-xl/snug whitespace-pre-line">{profile.bio}</p>}
+          {profile.bio && <p className="mt-5 max-w-[45ch] text-xl/snug whitespace-pre-line">{profile.bio}</p>}
           <p className="mt-3">
             @{profile.username} · {t('profile.since', { date: month(profile.created_at, locale) })}
           </p>
@@ -151,8 +152,8 @@ function ProfilePage() {
         </div>
       )}
       <section className="px-4 pt-6 pb-12 md:px-8">
-        <div role="tablist" className="mb-5 flex gap-8">
-          {(['posts', 'workouts'] as const).map((value) => (
+        <div role="tablist" className="mb-5 flex gap-5 md:gap-8">
+          {(['all', 'posts', 'workouts'] as const).map((value) => (
             <button
               key={value}
               id={`tab-${value}`}
@@ -161,21 +162,17 @@ function ProfilePage() {
               aria-selected={tab === value}
               aria-controls="panel"
               onClick={() => setTab(value)}
-              className="flex min-h-12 items-center gap-2.5 text-2xl title text-mute hover:text-ink aria-selected:text-ink"
+              className="flex min-h-12 items-center text-xl title text-mute md:text-2xl hover:text-ink aria-selected:text-ink"
             >
               {t(`profile.${value}`)}
             </button>
           ))}
         </div>
         <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-            {tab === 'posts'
-              ? posts.map((post) => <PostTile key={post.id} post={post} />)
-              : workouts.slice(0, 20).map((workout) => <WorkoutTile key={workout.id} workout={workout} />)}
-          </div>
-          {(tab === 'posts' ? posts : workouts).length === 0 && (
+          <Mosaic tiles={tiles} />
+          {tiles.length === 0 && (
             <p className="py-8 text-lg text-mute">
-              {tab === 'posts' ? t('profile.noPosts') : t('profile.noWorkouts')}
+              {tab === 'workouts' ? t('profile.noWorkouts') : t('profile.noPosts')}
             </p>
           )}
         </div>

@@ -75,7 +75,8 @@
     "noWorkouts": "Aún no hay entrenamientos que puedas ver.",
     "description": "Entrenamientos, mejores cargas y publicaciones de {{name}} en Swooll.",
     "followers_zero": "seguidores",
-    "message": "Mensaje"
+    "message": "Mensaje",
+    "all": "Todo"
   },
   "workout": {
     "untitled": "Entrenamiento",
@@ -111,7 +112,8 @@
     "commentLabel": "Escribe un comentario",
     "send": "Enviar",
     "loginComment": "Entra para comentar",
-    "expand": "Leer todo"
+    "expand": "Leer todo",
+    "more": "Más de {{name}}"
   },
   "error": {
     "missing": "No encontramos esta página",
@@ -174,7 +176,9 @@
     "checkOut": "Salir del gimnasio",
     "nobody": "Nadie que puedas ver está aquí ahora.",
     "none": "No se encontró ningún gimnasio.",
-    "note": "Tus seguidores te ven aquí. Termina solo después de 3 horas."
+    "note": "Tus seguidores te ven aquí. Termina solo después de 3 horas.",
+    "now": "Gimnasios ahora",
+    "other": "Otros gimnasios"
   },
   "chat": {
     "empty": "Aún no hay conversaciones. Abre el perfil de alguien y envía un mensaje.",

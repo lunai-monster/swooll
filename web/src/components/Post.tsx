@@ -99,16 +99,19 @@ export function DeleteButton({ post }: { post: Post }) {
 export const tone = (seed: string) => ['tone-volt', 'tone-ice', 'tone-glow'][hash(seed) % 3]!
 export const darkTone = (seed: string) => (hash(seed) % 2 ? 'tone-volt' : 'tone-night')
 
-export function Words({ text, className }: { text: string; className: string }) {
+export function Words({ text, className, by }: { text: string; className: string; by?: string }) {
   const size =
-    text.length <= 45
-      ? 'text-[max(1.050rem,11cqw)] leading-[1.1]'
+    text.length <= 18
+      ? 'text-[max(1.050rem,16cqw)] leading-[1.02]'
+      : text.length <= 45
+      ? 'text-[max(1.050rem,14cqw)] leading-[1.06]'
       : text.length <= 100
-        ? 'text-[max(1rem,8.500cqw)] leading-[1.16]'
-        : 'text-[max(0.95rem,6.800cqw)] leading-[1.24]'
+        ? 'text-[max(1rem,10cqw)] leading-[1.1]'
+        : 'text-[max(0.95rem,7.600cqw)] leading-[1.18]'
   return (
     <div className={`@container flex flex-col justify-between overflow-hidden rounded-card ${className}`}>
-      <p className={`line-clamp-6 m-[7cqw] pb-[0.1em] font-semibold text-pretty break-words tracking-[-0.03em] ${size}`}>{text}</p>
+      <p className={`line-clamp-7 m-[7cqw] pb-[0.1em] font-semibold text-pretty break-words tracking-[-0.03em] ${size}`}>{text}</p>
+      {by && <p className="mx-[7cqw] mb-[6cqw] truncate text-[max(0.8rem,4.500cqw)] font-medium">{by}</p>}
     </div>
   )
 }
@@ -116,7 +119,7 @@ export function Words({ text, className }: { text: string; className: string }) 
 function PostWords({ post }: { post: Post }) {
   return (
     <div style={art(post)}>
-      <Words text={post.body ?? ''} className={`aspect-square ${tone(post.id)}`} />
+      <Words text={post.body ?? ''} by={post.user.name} className={`aspect-square ${tone(post.id)}`} />
     </div>
   )
 }
