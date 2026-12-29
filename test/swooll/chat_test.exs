@@ -45,4 +45,19 @@ defmodule Swooll.ChatTest do
     assert {:error, :invalid_participants} =
              Chat.open_conversation(ctx.ana, %{"usernames" => ["bia"]})
   end
+
+  test "deleting the newest message shows the previous one in the inbox", ctx do
+    chat = conversation(ctx.ana, [ctx.bia])
+    {:ok, first} = Chat.send_message(ctx.ana, chat.id, %{"body" => "one"})
+    {:ok, second} = Chat.send_message(ctx.ana, chat.id, %{"body" => "two"})
+    Swooll.Events.subscribe("user:" <> ctx.bia.id)
+    :ok = Chat.delete_message(ctx.ana, second.id)
+    id = second.id
+    assert_received {:event, "message.deleted", %{id: ^id}}
+
+    assert [%{last_message: last, unread_count: 1}] =
+             Chat.list_conversations(ctx.bia, %{}).entries
+
+    assert last.id == first.id
+  end
 end

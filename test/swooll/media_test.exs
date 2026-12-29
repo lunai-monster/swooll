@@ -2,7 +2,7 @@ defmodule Swooll.MediaTest do
   use Swooll.DataCase
   use Oban.Testing, repo: Swooll.Repo
   import Swooll.Fixtures
-  alias Swooll.{Accounts, Events, FakeStorage, Feed, Media}
+  alias Swooll.{Accounts, Chat, Events, FakeStorage, Feed, Media}
   alias Swooll.Media.{ProcessWorker, PurgeWorker}
 
   @gps_marker "SECRET-GPS-POSITION"
@@ -169,5 +169,43 @@ defmodule Swooll.MediaTest do
 
     assert {:ok, %{avatar_media_id: nil}} =
              Accounts.update_profile(bia, %{"avatar_media_id" => nil})
+  end
+
+  test "media travels in a message, once, and leaves with it", %{ana: ana} do
+    bia = user("bia")
+    chat = conversation(ana, [bia])
+    photo = photo(ana)
+    attrs = %{"media_ids" => [photo.id], "client_id" => Ecto.UUID.generate()}
+
+    {:ok, message} = Chat.send_message(ana, chat.id, attrs)
+    assert {nil, [%{id: id}]} = {message.body, message.media}
+    assert id == photo.id
+    {:ok, again} = Chat.send_message(ana, chat.id, attrs)
+    assert {again.id, hd(again.media).id} == {message.id, photo.id}
+
+    assert {:error, :media_unavailable} = Feed.create_post(ana, %{"media_ids" => [photo.id]})
+    assert {:error, :media_in_use} = Media.delete(ana, photo.id)
+
+    assert {:error, :media_unavailable} =
+             Chat.send_message(ana, chat.id, %{"media_ids" => [photo.id]})
+
+    assert {:error, %{errors: [body: _]}} = Chat.send_message(ana, chat.id, %{})
+    assert [%{last_message: %{media: [_]}}] = Chat.list_conversations(bia, %{}).entries
+
+    Repo.update_all(Media.Media, set: [updated_at: ~U[2020-01-01 00:00:00.000000Z]])
+    assert Media.delete_orphans() == 0
+
+    assert {:error, :not_found} = Chat.delete_message(bia, message.id)
+    :ok = Chat.delete_message(ana, message.id)
+    assert_enqueued(worker: PurgeWorker, args: %{media_id: photo.id})
+    assert {:error, :not_found} = Media.fetch(ana, photo.id)
+  end
+
+  test "someone else's media can't be sent", %{ana: ana} do
+    bia = user("bia")
+    chat = conversation(ana, [bia])
+    attrs = %{"body" => "x", "media_ids" => [photo(ana).id]}
+    assert {:error, :media_unavailable} = Chat.send_message(bia, chat.id, attrs)
+    assert Chat.list_messages(bia, chat.id, %{}) |> elem(1) |> Map.fetch!(:entries) == []
   end
 end
