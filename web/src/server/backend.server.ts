@@ -5,6 +5,7 @@ const SECURE = process.env.NODE_ENV === 'production'
 const SESSION = SECURE ? '__Host-swooll_session' : 'swooll_session'
 export const LOCALE = 'swooll_locale'
 export const FEED = 'swooll_feed'
+export const FLOOR = 'swooll_floor'
 
 export const cookieOptions = {
   httpOnly: true,

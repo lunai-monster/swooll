@@ -3,6 +3,7 @@ import type { Person } from '~/features/people/types'
 export type Account = Person & {
   email: string
   email_confirmed: boolean
+  role: 'member' | 'moderator'
   bio: string | null
   locale: string | null
   unit_system: 'metric' | 'imperial'
