@@ -55,7 +55,6 @@ export async function travel(change: () => Promise<void> | void) {
   const y = from?.y ?? innerHeight / 2
   root.style.setProperty('--from-x', `${x}px`)
   root.style.setProperty('--from-y', `${y}px`)
-  root.style.setProperty('--reach', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`)
   if (key) find(key, from?.link)?.setAttribute('data-morphing', '')
   const transition = document.startViewTransition(async () => {
     await change()

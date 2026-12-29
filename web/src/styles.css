@@ -170,8 +170,8 @@ html:has(.list) #top { background: var(--color-page); }
   .word { animation-timeline: view(); animation-range: entry 20% cover calc(38% + var(--i) * 1%); animation-duration: auto; }
 }
 
-@property --ring { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@keyframes horizon { from { --ring: -190px; } to { --ring: var(--reach); } }
+@keyframes leave { to { opacity: 0; transform: scale(1.015); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
 @keyframes settle { from { opacity: 0; } }
 @keyframes vanish { to { opacity: 0; transform: scale(0.9); } }
 
@@ -182,24 +182,18 @@ html:has(.list) #top { background: var(--color-page); }
 ::view-transition-old(root), ::view-transition-new(root) { height: auto; }
 ::view-transition-old(header), ::view-transition-old(tabs) { display: none; }
 ::view-transition-group(header), ::view-transition-group(tabs) { z-index: 3; animation-duration: 420ms; }
-::view-transition-new(root) {
-  animation: horizon 640ms cubic-bezier(0.45, 0, 0.3, 1) both;
-  mask-image:
-    radial-gradient(circle at var(--from-x) var(--from-y), #000 var(--ring), transparent calc(var(--ring) + 1px)),
-    radial-gradient(circle, #000 4.200px, transparent 4.700px),
-    radial-gradient(circle at var(--from-x) var(--from-y), #000 calc(var(--ring) + 180px), transparent calc(var(--ring) + 181px));
-  mask-size: auto, 12px 12px, auto;
-  mask-composite: add, intersect;
-}
+::view-transition-old(root), ::view-transition-new(root) { transform-origin: var(--from-x) var(--from-y); }
+::view-transition-old(root) { animation: leave 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: arrive 520ms 110ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 ::view-transition-group(morph) {
   z-index: 2;
   overflow: clip;
   border-radius: 1.500rem;
-  animation-duration: 580ms;
-  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 ::view-transition-old(morph), ::view-transition-new(morph) { object-position: 50% 0; }
-::view-transition-new(morph) { animation: settle 240ms 60ms ease both; }
+::view-transition-new(morph) { animation: settle 280ms 40ms ease-out both; }
 ::view-transition-old(morph):only-child { animation: vanish 260ms ease both; }
 
 .singularity {
@@ -214,12 +208,11 @@ html:has(.list) #top { background: var(--color-page); }
 }
 html[data-warp] main * { view-transition-name: none !important; }
 html[data-warp] main [data-warp-piece] { view-transition-name: var(--warp) !important; }
-html[data-warp]::view-transition-old(*), html[data-warp]::view-transition-new(*) { animation: none; mask: none; mix-blend-mode: normal; }
+html[data-warp]::view-transition-old(*), html[data-warp]::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
 html[data-warp]::view-transition-group(singularity) { mix-blend-mode: lighten; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  ::view-transition-new(root) { mask: none; }
   .reveal, .word { animation: none; }
   *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
