@@ -39,7 +39,7 @@
 @utility shake { animation: shake 420ms ease-out; }
 @utility drop { animation: drop 320ms var(--ease-glide) backwards; }
 @utility punch { animation: punch 560ms var(--ease-spring); }
-@utility ring { animation: swing 800ms ease-out; transform-origin: 50% 15%; }
+@utility chime { animation: swing 800ms ease-out; transform-origin: 50% 15%; }
 @utility tick-up { display: inline-block; animation: tick-up 360ms var(--ease-glide); }
 @utility tick-down { display: inline-block; animation: tick-down 360ms var(--ease-glide); }
 @utility stretch { &::after { animation: stretch 460ms var(--ease-glide); } }

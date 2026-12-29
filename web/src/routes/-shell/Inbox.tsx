@@ -37,7 +37,7 @@ export function Inbox() {
         {waiting && <i className="pop absolute top-1.5 right-1.5 size-3 rounded-full border-2 border-page bg-glow" />}
       </Link>
       <Link to="/activity" aria-label={t('nav.activity')} title={t('nav.activity')} className={TOOL}>
-        <Icon key={unread} name="bell" className={unread > 0 ? 'ring size-6' : undefined} />
+        <Icon key={`bell-${unread}`} name="bell" className={unread > 0 ? 'chime size-6' : undefined} />
         {unread > 0 && (
           <b key={unread} className="pop absolute top-0.5 right-0 min-w-5 rounded-md bg-white px-1 text-center text-xs/5 font-semibold text-page">
             {Math.min(unread, 99)}
