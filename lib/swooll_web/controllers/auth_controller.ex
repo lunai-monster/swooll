@@ -27,6 +27,8 @@ defmodule SwoollWeb.AuthController do
     end
   end
 
+  def socket(conn, _params), do: created(conn, SwoollWeb.SocketPass.issue(conn.assigns.session))
+
   def logout(conn, _params) do
     session = conn.assigns.session
     :ok = Accounts.logout(session)

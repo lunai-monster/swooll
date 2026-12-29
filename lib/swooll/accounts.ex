@@ -106,11 +106,15 @@ defmodule Swooll.Accounts do
 
   def login(_, _), do: {:error, :invalid_credentials}
 
-  def authenticate(token) when is_binary(token) do
-    query =
-      from s in Session,
-        where: s.token_hash == ^hash(token) and s.expires_at > ^DateTime.utc_now(),
-        preload: :user
+  def authenticate(token) when is_binary(token),
+    do: open_session(from s in Session, where: s.token_hash == ^hash(token))
+
+  def authenticate(_), do: {:error, :unauthorized}
+
+  def authenticate_session(id), do: open_session(from s in Session, where: s.id == ^id)
+
+  defp open_session(query) do
+    query = from s in query, where: s.expires_at > ^DateTime.utc_now(), preload: :user
 
     case Repo.one(query) do
       nil ->
@@ -120,8 +124,6 @@ defmodule Swooll.Accounts do
         if User.suspended?(session.user), do: {:error, :unauthorized}, else: {:ok, session}
     end
   end
-
-  def authenticate(_), do: {:error, :unauthorized}
 
   def logout(%Session{} = session) do
     Repo.delete_all(from s in Session, where: s.id == ^session.id)

@@ -14,6 +14,11 @@ defmodule SwoollWeb.Router do
     plug SwoollWeb.Plugs.RateLimit, name: :api, limit: 600, window_ms: 60_000
   end
 
+  pipeline :readable do
+    plug SwoollWeb.Plugs.Identify
+    plug SwoollWeb.Plugs.RateLimit, name: :api, limit: 600, window_ms: 60_000
+  end
+
   pipeline :moderator do
     plug SwoollWeb.Plugs.RequireModerator
   end
@@ -50,6 +55,17 @@ defmodule SwoollWeb.Router do
     put "/me/email/confirmation", MeController, :confirm_email
   end
 
+  scope "/api/v1", SwoollWeb do
+    pipe_through [:api, :readable]
+    get "/users/:username", UserController, :show
+    get "/users/:username/posts", UserController, :posts
+    get "/users/:username/workouts", UserController, :workouts
+    get "/users/:username/records", UserController, :records
+    get "/posts/:id", PostController, :show
+    get "/posts/:id/comments", PostController, :comments
+    get "/workouts/:id", WorkoutController, :show
+  end
+
   scope "/api/v1/moderation", SwoollWeb do
     pipe_through [:api, :authenticated, :moderator]
     get "/reports", ModerationController, :index
@@ -69,6 +85,7 @@ defmodule SwoollWeb.Router do
     pipe_through [:api, :authenticated]
 
     post "/reports", ModerationController, :report
+    post "/auth/socket", AuthController, :socket
     delete "/auth/session", AuthController, :logout
 
     get "/me", MeController, :show
@@ -81,10 +98,6 @@ defmodule SwoollWeb.Router do
     post "/notifications/read", MeController, :read_notifications
 
     get "/users", UserController, :index
-    get "/users/:username", UserController, :show
-    get "/users/:username/posts", UserController, :posts
-    get "/users/:username/workouts", UserController, :workouts
-    get "/users/:username/records", UserController, :records
     get "/users/:username/followers", UserController, :followers
     get "/users/:username/following", UserController, :following
     put "/users/:username/follow", UserController, :follow
@@ -95,11 +108,9 @@ defmodule SwoollWeb.Router do
     get "/feed", PostController, :feed
     get "/explore", PostController, :explore
     post "/posts", PostController, :create
-    get "/posts/:id", PostController, :show
     delete "/posts/:id", PostController, :delete
     put "/posts/:id/respect", PostController, :respect
     delete "/posts/:id/respect", PostController, :unrespect
-    get "/posts/:id/comments", PostController, :comments
     post "/posts/:id/comments", PostController, :create_comment
     delete "/comments/:id", PostController, :delete_comment
 
@@ -110,7 +121,6 @@ defmodule SwoollWeb.Router do
     get "/exercises", WorkoutController, :exercises
     get "/live", WorkoutController, :live
     post "/workouts", WorkoutController, :create
-    get "/workouts/:id", WorkoutController, :show
     delete "/workouts/:id", WorkoutController, :delete
     post "/workouts/:id/finish", WorkoutController, :finish
     post "/workouts/:id/sets", WorkoutController, :add_set

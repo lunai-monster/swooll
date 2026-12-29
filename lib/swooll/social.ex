@@ -1,7 +1,8 @@
 defmodule Swooll.Social do
   import Ecto.Query
   alias Swooll.{Events, Notifications, Page, Repo}
-  alias Swooll.Accounts.User
+  alias Swooll.Accounts.{Guest, User}
+  require Guest
   alias Swooll.Social.{Block, Follow}
 
   def visible(query, viewer) do
@@ -12,6 +13,13 @@ defmodule Swooll.Social do
              (q.visibility == "public" or
                 (q.visibility == "followers" and
                    q.user_id in subquery(following_ids(viewer.id)))))
+  end
+
+  def hidden_ids(Guest.id()) do
+    from u in User,
+      where: not is_nil(u.suspended_at),
+      where: is_nil(u.suspended_until) or u.suspended_until > ^DateTime.utc_now(),
+      select: u.id
   end
 
   def hidden_ids(user_id) do

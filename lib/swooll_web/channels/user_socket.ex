@@ -10,7 +10,7 @@ defmodule SwoollWeb.UserSocket do
 
   @impl true
   def connect(params, socket, connect_info) do
-    case Swooll.Accounts.authenticate(connect_info[:auth_token]) do
+    case SwoollWeb.SocketPass.authenticate(connect_info[:auth_token]) do
       {:ok, session} ->
         {:ok,
          assign(socket,
