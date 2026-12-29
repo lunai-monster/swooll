@@ -1,17 +1,21 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { floorQuery } from '~/features/floor/queries'
+import { topicOf } from '~/features/floor/topics'
 import { privateHead } from '~/features/session/head'
-import { Floor } from './-floor/Floor'
+import { Floor, type Place } from './-floor/Floor'
 
 export const Route = createFileRoute('/_member/floor')({
-  validateSearch: ({ c }: Record<string, unknown>): { c?: string } => (typeof c === 'string' ? { c } : {}),
+  validateSearch: ({ c, topic }: Record<string, unknown>): Place => {
+    const known = topicOf(topic)
+    return { ...(typeof c === 'string' && { c }), ...(known && { topic: known }) }
+  },
   loader: ({ context: { queryClient } }) => queryClient.query({ ...floorQuery, staleTime: 'static' }),
   head: privateHead('nav.floor'),
   component: Page,
 })
 
 function Page() {
-  const { c } = Route.useSearch()
+  const place = Route.useSearch()
   const navigate = Route.useNavigate()
-  return <Floor chosen={c ?? null} onChoose={(id) => void navigate({ search: id ? { c: id } : {}, viewTransition: false })} />
+  return <Floor place={place} onPlace={(search) => void navigate({ search, viewTransition: false })} />
 }

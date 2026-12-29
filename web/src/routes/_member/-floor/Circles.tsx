@@ -1,16 +1,19 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useDeferredValue, useEffect, useEffectEvent, useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { INPUT } from '~/components/form/input'
 import { Icon } from '~/components/Icon'
 import type { Soul } from '~/features/floor/crowd'
 import { circlesQuery, talkQuery } from '~/features/floor/queries'
+import { ICONS, titleOf } from '~/features/floor/topics'
 import { grow } from '~/features/floor/tree'
 import { type Circle, heatOf, isUnread, spokenAt } from '~/features/floor/types'
 import { useSession } from '~/features/session/useSession'
 import { plain } from '~/features/text/parse'
 import { ago } from '~/lib/format'
 import type { Echo } from './useFloor'
+import { useStep } from './useStep'
+import { ViewSwitch } from './ViewSwitch'
 
 const DEEPEST = 3
 
@@ -31,31 +34,16 @@ export function Circles({ circles, souls, echoes, chosen, onEnter, onNew }: Prop
   const { data: found = [] } = useQuery({ ...circlesQuery(wanted), placeholderData: keepPreviousData })
   const all = [...circles, ...found.filter(({ id }) => !circles.some((circle) => circle.id === id))]
   const shown = wanted ? found.map((circle) => ({ circle, depth: 0 })) : grow(all)
-  const step = useEffectEvent((event: KeyboardEvent) => {
-    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || shown.length === 0) return
-    event.preventDefault()
-    const at = shown.findIndex(({ circle }) => circle.id === chosen)
-    const next = event.key === 'ArrowDown' ? at + 1 : at < 0 ? -1 : at - 1
-    const target = shown.at(next % shown.length)
-    if (target) onEnter(target.circle)
-  })
-  useEffect(() => {
-    document.addEventListener('keydown', step, { capture: true })
-    return () => document.removeEventListener('keydown', step, { capture: true })
-  }, [])
+  useStep(
+    shown,
+    shown.findIndex(({ circle }) => circle.id === chosen),
+    ({ circle }) => onEnter(circle),
+  )
   return (
     <div className="glide-in flex min-h-0 flex-1 flex-col" style={{ ['--from' as string]: '-1.5rem' }}>
       <header className="grid gap-3 p-4 pb-3 md:px-2 md:pt-0">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="display text-2xl">{t('nav.floor')}</h2>
-            <p className="mt-0.5 text-sm text-mute">{t('floor.now', { count: souls.length })}</p>
-          </div>
-          <button type="button" onClick={onNew} className="btn btn-main px-3.5">
-            <Icon name="join" className="size-5" />
-            {t('floor.open')}
-          </button>
-        </div>
+        <ViewSwitch crowd={souls.length} />
+        <div className="flex gap-2">
         <input
           type="search"
           aria-label={t('floor.search')}
@@ -65,12 +53,16 @@ export function Circles({ circles, souls, echoes, chosen, onEnter, onNew }: Prop
           onChange={(event) => setTerm(event.target.value)}
           className={`${INPUT} h-11`}
         />
+          <button type="button" onClick={onNew} aria-label={t('floor.open')} title={t('floor.open')} className="btn btn-main size-11 shrink-0 p-0">
+            <Icon name="join" />
+          </button>
+        </div>
       </header>
       <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 [scrollbar-width:none] md:px-0">
         {shown.map(({ circle, depth }) => {
           const people = souls.filter(({ circle_id }) => circle_id === circle.id)
           const echo = echoes[circle.id]
-          const speaker = echo && souls.find(({ user }) => user.id === echo.user_id)?.user.name.split(' ')[0]
+          const speaker = echo?.user.name.split(' ')[0]
           const here = circle.id === chosen
           const unread = !here && isUnread(circle)
           return (
@@ -84,13 +76,17 @@ export function Circles({ circles, souls, echoes, chosen, onEnter, onNew }: Prop
                 className="press relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-soft aria-[current]:bg-volt aria-[current]:text-white"
               >
                 {unread && <i className="pop absolute top-1/2 -left-0.5 h-6 w-1 -translate-y-1/2 rounded-full bg-white" />}
-                <i aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${here ? 'bg-white' : heatOf(circle) > 0 ? 'beat bg-glow' : 'bg-line'}`} />
+                {circle.home ? (
+                  <Icon name={ICONS[circle.topic]} className={`-ml-1 size-5 ${here ? '' : 'text-glow'}`} />
+                ) : (
+                  <i aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${here ? 'bg-white' : heatOf(circle) > 0 ? 'beat bg-glow' : 'bg-line'}`} />
+                )}
                 <span className="min-w-0 flex-1 leading-snug">
-                  <span className={`block truncate ${unread || here ? 'font-semibold' : 'font-medium text-ink/85'}`}>{circle.title}</span>
+                  <span className={`block truncate ${unread || here ? 'font-semibold' : 'font-medium text-ink/85'}`}>{titleOf(t, circle)}</span>
                   <span key={echo?.remark_id} className={`block truncate text-sm ${echo ? 'drop' : ''} ${here ? 'text-white/80' : echo ? 'text-glow' : 'text-mute'}`}>
                     {echo
-                      ? `${speaker ? `${speaker}: ` : ''}${plain(echo.body) || t('chat.media')}`
-                      : `${t('floor.remarks', { count: circle.remarks_count })} · ${ago(spokenAt(circle), locale)}`}
+                      ? `${speaker}: ${plain(echo.body) || t('chat.media')}`
+                      : `${t('floor.remarks', { count: circle.remarks_count })}${circle.remarks_count > 0 ? ` · ${ago(spokenAt(circle), locale)}` : ''}`}
                   </span>
                 </span>
                 {unread && <span className="sr-only">{t('floor.unread')}</span>}

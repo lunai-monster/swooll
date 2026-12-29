@@ -1,12 +1,13 @@
 import { Avatar } from '~/components/Avatar'
 import { seat } from '~/features/floor/crowd'
 import { type Circle, heatOf } from '~/features/floor/types'
+import { titleOf } from '~/features/floor/topics'
 import { useSession } from '~/features/session/useSession'
 import { plain } from '~/features/text/parse'
 import { HEARING } from './light'
 import { useCamera } from './useCamera'
 import { useHint } from './useHint'
-import type { useFloor } from './useFloor'
+import type { useFloor } from '../useFloor'
 
 const MINI = 0.78
 const CHEERS = ['💪', '🔥', '👏', '😂', '🐐']
@@ -62,7 +63,7 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
           {circles.map((circle) => {
             const people = inside(circle.id).length
             const echo = echoes[circle.id]
-            const speaker = echo && souls.find(({ user }) => user.id === echo.user_id)?.user
+            const speaker = echo?.user
             return (
               <div key={circle.id} className="absolute size-0" style={{ transform: `translate(${circle.x}px, ${circle.y}px)` }}>
                 <button
@@ -72,7 +73,7 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
                   onFocus={(event) => event.currentTarget.matches(':focus-visible') && camera.look(circle)}
                   className="press pop absolute -top-22 -left-22 grid size-44 cursor-pointer place-content-center justify-items-center gap-1.5 rounded-full px-5 text-center text-white"
                 >
-                  <span className="line-clamp-3 text-[1.063rem]/[1.2] font-semibold tracking-[-0.015em] text-balance [overflow-wrap:anywhere]">{circle.title}</span>
+                  <span className="line-clamp-3 text-[1.063rem]/[1.2] font-semibold tracking-[-0.015em] text-balance [overflow-wrap:anywhere]">{titleOf(t, circle)}</span>
                   <span className="text-xs font-medium text-white/80">
                     {people > 0 ? t('floor.people', { count: people }) : t('floor.remarks', { count: circle.remarks_count })}
                   </span>

@@ -1,11 +1,13 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { addCircle, dropCircle, heatCircle, setFloor } from '~/features/floor/cache'
+import { addCircle, changeCircle, dropCircle, heatCircle, setFloor } from '~/features/floor/cache'
 import { applyCrowd, type Crowd, type CrowdDiff, crowdOf, soulsOf } from '~/features/floor/crowd'
+import { floorKey, forumKey, pinnedKey } from '~/features/floor/keys'
 import { floorQuery } from '~/features/floor/queries'
 import type { Circle, Spoke, Spot } from '~/features/floor/types'
 import { useSession } from '~/features/session/useSession'
 import { useChannel } from '~/lib/channel/useChannel'
+import { useRefresh } from '~/lib/useRefresh'
 
 const HEARD = 7000
 const THINKING = 4000
@@ -18,6 +20,7 @@ export type Cheer = { key: number; user_id: string; emoji: string; turn: number 
 export function useFloor(start: Spot, onGone: (id: string) => void) {
   const client = useQueryClient()
   const { account } = useSession()
+  const refresh = useRefresh()
   const { data: circles } = useSuspenseQuery(floorQuery)
   const [crowd, setCrowd] = useState<Crowd>({})
   const [spot, setSpot] = useState(start)
@@ -48,6 +51,14 @@ export function useFloor(start: Spot, onGone: (id: string) => void) {
       'circle.removed': ({ id }: { id: string }) => {
         dropCircle(client, id)
         onGone(id)
+      },
+      'circle.pinned': ({ id, pinned }: { id: string; pinned: boolean }) => {
+        changeCircle(client, id, { pinned })
+        void refresh(pinnedKey)
+      },
+      'remark.deleted': ({ id, circle_id }: { id: string; circle_id: string }) => {
+        setEchoes((all) => (all[circle_id]?.remark_id === id ? Object.fromEntries(Object.entries(all).filter(([key]) => key !== circle_id)) : all))
+        void refresh(floorKey, forumKey)
       },
       'circle.spoke': (spoke: Spoke) => {
         heatCircle(client, spoke)

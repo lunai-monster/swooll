@@ -22,11 +22,13 @@ type Props = {
   circles: Circle[]
   thoughts: Record<string, number>
   onThink: (size: number) => void
+  rooted?: boolean
+  shelf?: { count: number; open: () => void }
   onBack: () => void
   onBranch: (remark: Said) => void
 }
 
-export function Talk({ id, title, souls, circles, thoughts, onThink, onBack, onBranch }: Props) {
+export function Talk({ id, title, souls, circles, thoughts, onThink, rooted = false, shelf, onBack, onBranch }: Props) {
   const { t, account } = useSession()
   const talk = useTalk(id, onBack, onBranch)
   const { circle, remarks, drafts, since } = talk
@@ -44,7 +46,7 @@ export function Talk({ id, title, souls, circles, thoughts, onThink, onBack, onB
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header circle={circle} present={present} thoughts={thoughts} onBack={onBack} onClose={closable ? () => talk.close.run() : null} />
+      <Header circle={circle} present={present} thoughts={thoughts} onBack={rooted ? null : onBack} shelf={shelf ?? null} onClose={closable ? () => talk.close.run() : null} />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={list}

@@ -3,7 +3,7 @@ import { grow, keyword } from './tree'
 import type { Circle } from './types'
 
 const circle = (id: string, activity_id: string, parent_id: string | null = null): Circle => ({
-  id, activity_id, parent_id, title: id, x: 0, y: 0, remarks_count: 0, heat: 0, last_read_id: null, created_at: '', user: null, origin: null,
+  id, activity_id, parent_id, title: id, topic: 'chat', pinned: false, home: false, last_remark: null, x: 0, y: 0, remarks_count: 0, heat: 0, last_read_id: null, created_at: '', user: null, origin: null,
 })
 
 it('looks for the word that says the most', () => {

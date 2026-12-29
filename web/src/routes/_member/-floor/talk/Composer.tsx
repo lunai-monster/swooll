@@ -12,6 +12,7 @@ export const LIMIT = 2000
 const NEAR = 200
 const TOOL = 'press grid size-10 shrink-0 place-items-center rounded-xl text-mute hover:bg-line hover:text-ink aria-pressed:bg-volt aria-pressed:text-white'
 const drafts = new Map<string, string>()
+export const keepDraft = (id: string, body: string) => void drafts.set(id, body)
 
 export function focusText(scope: HTMLElement | null) {
   const text = scope?.querySelector<HTMLElement>('[role=textbox]')

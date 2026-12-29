@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
 import type { Soul } from '~/features/floor/crowd'
+import { titleOf } from '~/features/floor/topics'
 import type { Circle } from '~/features/floor/types'
 import { useSession } from '~/features/session/useSession'
 
@@ -32,14 +33,18 @@ function Group({ title, souls, where }: { title: string; souls: Soul[]; where: (
   )
 }
 
-export function People({ souls, circles, chosen }: { souls: Soul[]; circles: Circle[]; chosen: string }) {
+export function People({ souls, circles, chosen }: { souls: Soul[]; circles: Circle[]; chosen: string | null }) {
   const { t } = useSession()
-  const here = souls.filter(({ circle_id }) => circle_id === chosen)
-  const around = souls.filter(({ circle_id }) => circle_id !== chosen)
+  const here = souls.filter(({ circle_id }) => chosen !== null && circle_id === chosen)
+  const placeOf = (id: string | null) => {
+    const circle = circles.find((circle) => circle.id === id)
+    return circle ? titleOf(t, circle) : t('floor.walking')
+  }
+  const around = souls.filter((soul) => !here.includes(soul))
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <Group title={t('floor.here')} souls={here} where={({ user }) => `@${user.username}`} />
-      <Group title={t('floor.around')} souls={around} where={({ circle_id }) => circles.find(({ id }) => id === circle_id)?.title ?? t('floor.walking')} />
+      <Group title={t('floor.around')} souls={around} where={({ circle_id }) => placeOf(circle_id)} />
     </div>
   )
 }

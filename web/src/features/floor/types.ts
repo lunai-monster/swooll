@@ -1,5 +1,6 @@
 import type { Media } from '~/features/media/types'
 import type { Person } from '~/features/people/types'
+import type { Topic } from './topics'
 
 export type Reaction = { emoji: string; count: number; mine: boolean }
 export type Quoted = { id: string; circle_id: string; body: string | null; user: Person }
@@ -23,6 +24,9 @@ export type Circle = {
   title: string
   x: number
   y: number
+  topic: Topic
+  pinned: boolean
+  home: boolean
   parent_id: string | null
   activity_id: string
   last_read_id: string | null
@@ -31,11 +35,12 @@ export type Circle = {
   created_at: string
   user: Person | null
   origin: Quoted | null
+  last_remark: Quoted | null
 }
 
 export type Seen = { circle_id: string; last_read_id: string }
 export type Spot = { circle_id: string | null; x: number; y: number }
-export type Spoke = { circle_id: string; remark_id: string; user_id: string; body: string }
+export type Spoke = { circle_id: string; remark_id: string; user_id: string; user: Person; body: string }
 
 const HOT = 3_600_000
 const heardAt = ({ activity_id }: Circle) => Number.parseInt(activity_id.replace('-', '').slice(0, 12), 16)

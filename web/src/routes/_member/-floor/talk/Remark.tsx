@@ -91,7 +91,7 @@ export const Remark = memo(function Remark({ remark, day, fresh, follows, editin
           {remark.media.length > 0 && <Photos media={remark.media} />}
           <Reactions remark={remark} react={deeds.react} />
           {branch && (
-            <Link to="/floor" search={{ c: branch.id }} viewTransition={false} className="press my-1.5 inline-flex max-w-full items-center gap-2 rounded-xl bg-volt/30 px-3 py-2 text-sm font-semibold hover:bg-volt/50">
+            <Link from="/floor" to="/floor" search={(place) => ({ ...place, c: branch.id })} viewTransition={false} className="press my-1.5 inline-flex max-w-full items-center gap-2 rounded-xl bg-volt/30 px-3 py-2 text-sm font-semibold hover:bg-volt/50">
               <Icon name="branch" className="size-4 text-glow" />
               <span className="truncate">{branch.title}</span>
               <span className="shrink-0 font-medium text-mute">{t('floor.remarks', { count: branch.remarks_count })}</span>

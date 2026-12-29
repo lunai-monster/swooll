@@ -329,11 +329,9 @@
     "search": "Buscar uma roda",
     "missing": "Nenhuma roda com esse assunto. Que tal abrir uma?",
     "empty": "O salão está quieto. Abra a primeira roda e puxe assunto.",
-    "newTitle": "Sobre o que é a roda?",
+    "newTitle": "Título",
     "branchTitle": "Puxar um novo assunto",
-    "newBody": "Um assunto só. Quem estiver no salão vê a roda acender.",
     "example": "Agachar todo dia funciona?",
-    "leave": "Voltar ao salão",
     "close": "Fechar roda",
     "reportCircle": "Denunciar roda",
     "born": "Nasceu de uma fala de {{name}}",
@@ -371,6 +369,48 @@
     "enlarge": "Ampliar foto",
     "shrink": "Fechar foto",
     "alike": "Já estão falando disso",
-    "hint": "Clique numa roda para entrar na conversa. Clique no chão para andar: de perto, você ouve as últimas falas."
+    "hint": "Clique numa roda para entrar na conversa. Clique no chão para andar: de perto, você ouve as últimas falas.",
+    "view": "Visualização",
+    "forum": "Fórum",
+    "map": "Salão",
+    "topics": "Tópicos",
+    "discuss": "Novo assunto",
+    "searchForum": "Buscar assuntos",
+    "quiet": "Nenhum assunto paralelo ainda. O papo principal já está aberto.",
+    "pickTopic": "Tópico",
+    "opening": "Conte mais (opcional)",
+    "pin": "Fixar no topo",
+    "topic": {
+      "start": "Começando",
+      "training": "Treino",
+      "technique": "Técnica",
+      "nutrition": "Alimentação",
+      "recovery": "Descanso e dor",
+      "progress": "Evolução",
+      "gear": "Equipamento",
+      "chat": "Papo livre"
+    },
+    "about": {
+      "start": "Primeiros treinos, primeiras dúvidas. Ninguém nasce sabendo.",
+      "training": "Divisões, séries, cargas e rotinas.",
+      "technique": "Execução, amplitude e ajustes de movimento.",
+      "nutrition": "O que vai no prato, antes e depois do treino.",
+      "recovery": "Sono, descanso e aquele incômodo que apareceu.",
+      "progress": "Marcas, fotos e o caminho até aqui.",
+      "gear": "Tênis, cinto, straps e o que vale a pena.",
+      "chat": "Tudo o que cabe entre uma série e outra."
+    },
+    "discussions": "Assuntos",
+    "publish": "Publicar",
+    "ask": {
+      "chat": "O que está tocando no seu treino hoje?",
+      "start": "Qual foi a sua dúvida no primeiro dia?",
+      "training": "Como está a sua divisão esta semana?",
+      "technique": "Qual exercício você ainda está acertando?",
+      "nutrition": "O que tem no seu prato hoje?",
+      "recovery": "Como você dormiu essa noite?",
+      "progress": "O que você faz hoje que não fazia há um ano?",
+      "gear": "O que nunca falta na sua mochila?"
+    }
   }
 }

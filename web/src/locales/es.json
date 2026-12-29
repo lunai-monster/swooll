@@ -329,11 +329,9 @@
     "search": "Buscar una rueda",
     "missing": "No hay ruedas sobre eso. ¿Y si abres una?",
     "empty": "La sala está tranquila. Abre la primera rueda y saca tema.",
-    "newTitle": "¿De qué va la rueda?",
+    "newTitle": "Título",
     "branchTitle": "Sacar un tema nuevo",
-    "newBody": "Un solo tema. Quien esté en la sala ve encenderse la rueda.",
     "example": "¿Funciona hacer sentadillas a diario?",
-    "leave": "Volver a la sala",
     "close": "Cerrar rueda",
     "reportCircle": "Denunciar rueda",
     "born": "Nació de algo que dijo {{name}}",
@@ -371,6 +369,48 @@
     "enlarge": "Ampliar foto",
     "shrink": "Cerrar foto",
     "alike": "Ya se habla de esto",
-    "hint": "Haz clic en una rueda para entrar. Haz clic en el suelo para caminar: de cerca oyes lo último que se dijo."
+    "hint": "Haz clic en una rueda para entrar. Haz clic en el suelo para caminar: de cerca oyes lo último que se dijo.",
+    "view": "Vista",
+    "forum": "Foro",
+    "map": "Sala",
+    "topics": "Temas",
+    "discuss": "Nuevo hilo",
+    "searchForum": "Buscar hilos",
+    "quiet": "Aún no hay hilos. La charla principal ya está abierta.",
+    "pickTopic": "Tema",
+    "opening": "Cuenta más (opcional)",
+    "pin": "Fijar arriba",
+    "topic": {
+      "start": "Empezando",
+      "training": "Entrenamiento",
+      "technique": "Técnica",
+      "nutrition": "Comida",
+      "recovery": "Descanso y dolor",
+      "progress": "Progreso",
+      "gear": "Equipo",
+      "chat": "Charla libre"
+    },
+    "about": {
+      "start": "Primeros entrenos, primeras dudas. Nadie nace sabiendo.",
+      "training": "Rutinas, series, cargas y divisiones.",
+      "technique": "Ejecución, rango y ajustes de movimiento.",
+      "nutrition": "Lo que va al plato, antes y después de entrenar.",
+      "recovery": "Sueño, descanso y esa molestia que apareció.",
+      "progress": "Marcas, fotos y el camino hasta aquí.",
+      "gear": "Zapatillas, cinturón, straps y lo que vale la pena.",
+      "chat": "Todo lo que cabe entre serie y serie."
+    },
+    "discussions": "Hilos",
+    "publish": "Publicar",
+    "ask": {
+      "chat": "¿Qué suena hoy en tu entreno?",
+      "start": "¿Qué duda tuviste el primer día?",
+      "training": "¿Cómo va tu rutina esta semana?",
+      "technique": "¿Qué ejercicio aún estás puliendo?",
+      "nutrition": "¿Qué hay hoy en tu plato?",
+      "recovery": "¿Cómo dormiste anoche?",
+      "progress": "¿Qué haces hoy que no hacías hace un año?",
+      "gear": "¿Qué nunca falta en tu mochila?"
+    }
   }
 }

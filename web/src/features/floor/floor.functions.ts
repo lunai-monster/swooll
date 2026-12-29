@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import type { Reason } from '~/features/posts/manage/reasons'
 import { call } from '~/server/backend.server'
 import { segment, text, toggle } from '~/server/input'
+import { type Topic, topicOf } from './topics'
 import type { Circle, Reaction, Remark, Seen } from './types'
 
 const PAGE = 40
@@ -11,6 +12,19 @@ export const getFloor = createServerFn().handler(() => call<Circle[]>('/floor'))
 export const getCircles = createServerFn()
   .validator((term: string) => segment(term))
   .handler(({ data: term }) => call<Circle[]>(`/circles?limit=50&q=${term}`))
+
+export const getForum = createServerFn()
+  .validator((data: { topic: Topic; cursor: string }) => ({ topic: topicOf(data.topic), cursor: data.cursor && segment(data.cursor) }))
+  .handler(async ({ data: { topic, cursor } }) => {
+    const page = await call<Circle[]>(`/circles?limit=30${topic ? `&topic=${topic}` : ''}${cursor ? `&cursor=${cursor}` : ''}`)
+    return page.ok ? { ok: true as const, data: { circles: page.data, next: page.next ?? null } } : page
+  })
+
+export const getPinned = createServerFn().handler(() => call<Circle[]>('/circles?limit=50&pinned=true'))
+
+export const pinCircle = createServerFn({ method: 'POST' })
+  .validator(toggle)
+  .handler(({ data }) => call<null>(`/moderation/circles/${data.id}/pin`, { method: data.active ? 'PUT' : 'DELETE' }))
 
 export const getTalk = createServerFn()
   .validator(segment)
@@ -32,11 +46,20 @@ export const getOlder = createServerFn()
   })
 
 export const openCircle = createServerFn({ method: 'POST' })
-  .validator((data: { title: string; origin_id?: string }) => ({
-    title: text(data.title, 80),
-    ...(data.origin_id && { origin_id: text(data.origin_id) }),
+  .validator((data: { title: string; topic: Topic; body: string; origin_id?: string }) => ({
+    words: text(data.body, 2000),
+    circle: {
+      title: text(data.title, 80),
+      topic: topicOf(data.topic),
+      ...(data.origin_id && { origin_id: text(data.origin_id) }),
+    },
   }))
-  .handler(({ data }) => call<Circle>('/circles', { method: 'POST', body: data }))
+  .handler(async ({ data: { circle, words } }) => {
+    const opened = await call<Circle>('/circles', { method: 'POST', body: circle })
+    if (!opened.ok) return opened
+    const said = words ? await call<Remark>(`/circles/${opened.data.id}/remarks`, { method: 'POST', body: { body: words } }) : null
+    return { ok: true as const, data: { circle: opened.data, unsaid: said?.ok === false } }
+  })
 
 export const closeCircle = createServerFn({ method: 'POST' })
   .validator(segment)

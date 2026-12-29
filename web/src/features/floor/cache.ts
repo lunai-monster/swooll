@@ -1,5 +1,5 @@
-import type { QueryClient } from '@tanstack/react-query'
-import { circlesKey, floorKey, talkKey } from './keys'
+import type { InfiniteData, QueryClient } from '@tanstack/react-query'
+import { circlesKey, floorKey, forumKey, talkKey } from './keys'
 import type { Circle, Reaction, Remark, Seen, Spoke } from './types'
 
 type Talk = { circle: Circle; remarks: Remark[]; older: string | null }
@@ -18,13 +18,13 @@ export const addCircle = (client: QueryClient, circle: Circle) =>
   })
 
 export const dropCircle = (client: QueryClient, id: string) =>
-  changeFloor(client, (circles) => circles.filter((circle) => circle.id !== id))
+  changeLists(client, (circles) => circles.filter((circle) => circle.id !== id))
 
-export const heatCircle = (client: QueryClient, { circle_id, remark_id }: Spoke) =>
+export const heatCircle = (client: QueryClient, { circle_id, remark_id, user, body }: Spoke) =>
   changeFloor(client, (circles) =>
     circles.map((circle) =>
       circle.id === circle_id && circle.activity_id < remark_id
-        ? { ...circle, activity_id: remark_id, heat: circle.heat + 1, remarks_count: circle.remarks_count + 1 }
+        ? { ...circle, activity_id: remark_id, heat: circle.heat + 1, remarks_count: circle.remarks_count + 1, last_remark: { id: remark_id, circle_id, body, user } }
         : circle,
     ),
   )
@@ -59,11 +59,24 @@ export const editRemarkIn = (client: QueryClient, circle: string, id: string, ch
 export const setReactions = (client: QueryClient, circle: string, id: string, apply: (reactions: Reaction[]) => Reaction[]) =>
   changeRemark(client, circle, id, (remark) => ({ ...remark, reactions: apply(remark.reactions) }))
 
+type Forum = InfiniteData<{ circles: Circle[]; next: string | null }>
+
+const changeLists = (client: QueryClient, apply: (circles: Circle[]) => Circle[]) => {
+  changeFloor(client, apply)
+  client.setQueriesData<Circle[]>({ queryKey: circlesKey }, (circles) => circles && apply(circles))
+  client.setQueriesData<Forum>(
+    { queryKey: forumKey },
+    (data) => data && { ...data, pages: data.pages.map((page) => ({ ...page, circles: apply(page.circles) })) },
+  )
+}
+
+export function changeCircle(client: QueryClient, id: string, change: Partial<Circle>) {
+  changeLists(client, (circles) => circles.map((circle) => (circle.id === id ? { ...circle, ...change } : circle)))
+  changeTalk(client, id, (talk) => ({ ...talk, circle: { ...talk.circle, ...change } }))
+}
+
 export function readCircle(client: QueryClient, { circle_id, last_read_id }: Seen) {
-  const mark = (circle: Circle) => (circle.id === circle_id ? { ...circle, last_read_id } : circle)
-  changeFloor(client, (circles) => circles.map(mark))
-  client.setQueriesData<Circle[]>({ queryKey: circlesKey }, (circles) => circles?.map(mark))
-  changeTalk(client, circle_id, (talk) => ({ ...talk, circle: mark(talk.circle) }))
+  changeCircle(client, circle_id, { last_read_id })
 }
 
 export const addOlder = (client: QueryClient, circle: string, older: Remark[], next: string | null) =>

@@ -1,3 +1,5 @@
 export const floorKey = ['floor']
 export const circlesKey = ['circles']
+export const forumKey = ['forum']
+export const pinnedKey = [...circlesKey, 'pinned']
 export const talkKey = (id: string) => ['talk', id]
