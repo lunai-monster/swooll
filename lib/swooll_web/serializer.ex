@@ -4,6 +4,7 @@ defmodule SwoollWeb.Serializer do
   alias Swooll.Chat.{Conversation, Message}
   alias Swooll.Exports.Export
   alias Swooll.Feed.{Comment, Post}
+  alias Swooll.Floor.{Circle, Remark}
   alias Swooll.Gyms.{Checkin, Gym}
   alias Swooll.Media.Media
   alias Swooll.Moderation.Report
@@ -100,6 +101,28 @@ defmodule SwoollWeb.Serializer do
     m
     |> Map.take([:id, :conversation_id, :client_id, :body, :created_at])
     |> Map.merge(%{user: render(m.user), media: render(m.media)})
+  end
+
+  def render(%Circle{} = c) do
+    c
+    |> Map.take([
+      :id,
+      :title,
+      :x,
+      :y,
+      :parent_id,
+      :activity_id,
+      :remarks_count,
+      :heat,
+      :created_at
+    ])
+    |> Map.merge(%{user: render(c.user), origin: render(c.origin)})
+  end
+
+  def render(%Remark{} = r) do
+    r
+    |> Map.take([:id, :circle_id, :client_id, :body, :created_at])
+    |> Map.put(:user, render(r.user))
   end
 
   def render(%Notification{} = n) do
