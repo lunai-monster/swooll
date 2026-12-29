@@ -1,0 +1,185 @@
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - target: 80
+        published: 80
+        mode: host
+      - target: 443
+        published: 443
+        mode: host
+      - target: 443
+        published: 443
+        protocol: udp
+        mode: host
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy_data:/data
+    networks:
+      - edge
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.swooll.edge == true
+      update_config:
+        order: stop-first
+      resources:
+        limits:
+          memory: 256M
+
+  api:
+    image: ${IMAGE:?}
+    environment:
+      PHX_HOST: ${DOMAIN:?}
+      BEHIND_PROXY: "true"
+      DNS_CLUSTER_QUERY: tasks.api
+      DB_HOST: db
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      SECRET_KEY_BASE_FILE: /run/secrets/secret_key_base
+      RELEASE_COOKIE_FILE: /run/secrets/release_cookie
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_HOST: ${S3_HOST:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID_FILE: /run/secrets/aws_access_key_id
+      AWS_SECRET_ACCESS_KEY_FILE: /run/secrets/aws_secret_access_key
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      MAIL_FROM: ${MAIL_FROM:?}
+      TERMS_URL: ${TERMS_URL:?}
+      PRIVACY_URL: ${PRIVACY_URL:?}
+    secrets:
+      - db_password
+      - secret_key_base
+      - release_cookie
+      - aws_access_key_id
+      - aws_secret_access_key
+      - smtp_password
+    networks:
+      - edge
+    stop_grace_period: 45s
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+      update_config:
+        order: start-first
+        parallelism: 1
+        delay: 10s
+        monitor: 90s
+        failure_action: rollback
+      rollback_config:
+        order: start-first
+        parallelism: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1536M
+        reservations:
+          memory: 384M
+
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: swooll
+      POSTGRES_DB: swooll
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db_data:/var/lib/postgresql
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U swooll -d swooll"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    stop_grace_period: 60s
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.swooll.db == true
+      update_config:
+        order: stop-first
+      resources:
+        limits:
+          memory: 2G
+
+  backup:
+    image: postgres:18.7-alpine
+    command:
+      - sh
+      - -ec
+      - |
+        export PGPASSWORD="$$(cat /run/secrets/db_password)"
+        until pg_isready -h db -U swooll; do sleep 5; done
+        while true; do
+          file="/backups/swooll-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+          pg_dump -h db -U swooll -Fc -f "$$file.part" swooll
+          mv "$$file.part" "$$file"
+          find /backups -name 'swooll-*' -mtime +7 -delete
+          sleep 86400
+        done
+    secrets:
+      - db_password
+    volumes:
+      - backups:/backups
+    networks:
+      - edge
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.swooll.db == true
+      restart_policy:
+        condition: any
+        delay: 60s
+      resources:
+        limits:
+          memory: 256M
+
+networks:
+  edge:
+    driver: overlay
+    driver_opts:
+      encrypted: "true"
+
+volumes:
+  caddy_data:
+  db_data:
+  backups:
+
+configs:
+  caddyfile:
+    name: swooll_caddyfile_${CADDYFILE_HASH:?}
+    file: ./Caddyfile
+
+secrets:
+  db_password:
+    external: true
+    name: swooll_db_password
+  secret_key_base:
+    external: true
+    name: swooll_secret_key_base
+  release_cookie:
+    external: true
+    name: swooll_release_cookie
+  aws_access_key_id:
+    external: true
+    name: swooll_aws_access_key_id
+  aws_secret_access_key:
+    external: true
+    name: swooll_aws_secret_access_key
+  smtp_password:
+    external: true
+    name: swooll_smtp_password
