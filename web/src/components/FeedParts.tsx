@@ -59,15 +59,15 @@ export function Live({ live, tall = false }: { live: Workout[]; tall?: boolean }
         {t('home.live')}
       </h2>
       {live.length === 0 && <p className="text-mute">{t('home.nobody')}</p>}
-      <ul className={`-mx-4 flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:px-0 ${tall ? 'lg:flex-1 lg:auto-rows-fr lg:grid-cols-2' : ''}`}>
-        {live.slice(0, 6).map((workout) => {
+      <ul className={`-mx-4 flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:px-0 ${tall ? 'lg:flex-1 lg:auto-rows-fr lg:gap-6' : ''}`}>
+        {live.slice(0, tall ? 2 : 6).map((workout) => {
           const last = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
           return (
             <li key={workout.id} className="min-w-0 shrink-0 max-lg:w-60">
               <Link
                 to="/w/$id"
                 params={{ id: workout.id }}
-                className={`relative isolate flex flex-col justify-between overflow-hidden panel p-4 ${tall ? 'min-h-40 lg:h-full lg:min-h-64' : 'min-h-40'}`}
+                className={`relative isolate flex flex-col justify-between overflow-hidden panel ${tall ? 'min-h-40 p-4 lg:h-full lg:min-h-64 lg:p-6' : 'min-h-40 p-4'}`}
               >
                 <Dither
                   kind="vortex"
@@ -86,13 +86,13 @@ export function Live({ live, tall = false }: { live: Workout[]; tall?: boolean }
                   <span className="truncate">{workout.user.name}</span>
                 </span>{' '}
                 <span>
-                  <span className="figure block text-4xl">
+                  <span className={`figure block text-4xl ${tall ? 'lg:text-6xl' : ''}`}>
                     {last ? <Load value={weight(pick(last, unit), unit, locale)} /> : (workout.title ?? t('workout.untitled'))}
                   </span>
                   {last && (
                     <>
                       {' '}
-                      <span className="mt-1 block truncate text-sm">
+                      <span className={`mt-1 block truncate text-sm ${tall ? 'lg:mt-2 lg:text-base' : ''}`}>
                         × {last.reps}, {last.exercise.name}
                       </span>
                     </>
@@ -167,14 +167,14 @@ export function Opening({ account, suggested, empty, narrow = false }: { account
   const { t } = useSession()
   return (
     <>
-      <div className="panel flex gap-3 p-4 md:px-6">
+      <div data-piece className={`panel flex gap-3 p-4 ${narrow ? 'md:p-8' : 'md:px-6'}`}>
         <Avatar person={account} className="size-11 text-base max-sm:hidden" />
         <div className="min-w-0 flex-1">
           <Composer compact narrow={narrow} />
         </div>
       </div>
       {(suggested || empty) && (
-        <div className="panel flex flex-wrap items-center justify-between gap-4 p-5 md:p-6">
+        <div data-piece className="panel flex flex-wrap items-center justify-between gap-4 p-5 md:p-6">
           <p className="max-w-[34ch] text-xl/snug font-medium">{empty ? t('home.empty') : t('home.suggested')}</p>
           <Link to="/explore" className="btn btn-white">
             {t('nav.explore')}

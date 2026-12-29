@@ -23,7 +23,7 @@ function Photos({ post, media, open, tall }: { post: Post; media: Media[]; open:
         const natural = item.width && item.height ? item.width / item.height : 1
         const wide = many && media.length % 2 === 1 && index === 0
         const shape = { aspectRatio: wide ? 2 : many ? 1 : tall ? 0.8 : Math.min(1.9, Math.max(0.8, natural)) }
-        const span = wide ? 'col-span-2' : ''
+        const span = `${wide ? 'col-span-2' : ''} ${tall ? 'max-h-[70dvh]' : ''}`
         if (item.kind === 'video')
           return (
             <video
@@ -140,8 +140,8 @@ export function Entry({ post, open = false, tall = false }: { post: Post; open?:
   const color = alone && body.length <= 220 ? tone(post.id) : 'tone-night'
   return (
     <article style={alone ? art(post) : undefined} className={`@container overflow-hidden rounded-3xl ${color}`}>
-      <header className="flex items-center gap-3 px-5 py-4 md:px-7 md:py-5">
-        <Avatar person={post.user} className="size-11 text-base" />
+      <header className={`flex items-center px-5 py-4 ${tall ? 'gap-4 md:p-8' : 'gap-3 md:px-7 md:py-5'}`}>
+        <Avatar person={post.user} className={tall ? 'size-11 text-base md:size-14 md:text-xl' : 'size-11 text-base'} />
         <div className="min-w-0 flex-1 leading-tight">
           <Link to="/@{$username}" params={{ username: post.user.username }} className="block truncate font-semibold hover:underline">
             {post.user.name}
@@ -156,7 +156,7 @@ export function Entry({ post, open = false, tall = false }: { post: Post; open?:
       </header>
       {media.length > 0 && <Photos post={post} media={media} open={open} tall={tall} />}
       {post.workout && <Lifted workout={post.workout} />}
-      <div className={`grid gap-5 px-5 pb-5 md:px-7 md:pb-6 ${alone ? 'pt-3 md:gap-8 md:pt-5' : 'pt-5'}`}>
+      <div className={`grid gap-5 px-5 pb-5 ${tall ? 'md:gap-8 md:px-8 md:pb-8' : 'md:px-7 md:pb-6'} ${alone ? `pt-3 ${tall ? 'md:gap-14 md:pt-6' : 'md:gap-8 md:pt-5'}` : `pt-5 ${tall ? 'md:pt-8' : ''}`}`}>
         {body && <Body text={body} open={open} alone={alone} />}
         <div className="flex items-center gap-2">
           <RespectButton post={post} />
