@@ -1,15 +1,13 @@
-const ARC = 'M84-22A82 82 0 0 0-79.5-13C-79.5 1-72 10-57 11L-25.2 13A38 38 0 1 1 39.4-22Z'
-const TILT = 'rotate(-18)'
+const HOOK = 'M-38.91 -79.65L3.15 -88.59A21.5 21.5 0 0 1 12.09 -46.53L-29.97 -37.59A21.5 21.5 0 0 0 -21.03 4.47L21.03 -4.47A21.5 21.5 0 0 1 29.97 37.59L-12.09 46.53A64.5 64.5 0 0 1 -38.91 -79.65Z'
+const BACK = 'M-17.88 -84.12L34.69 -95.3A32.25 32.25 0 0 1 48.1 -32.21L-4.47 -21.03Z'
 const PIXELS =
-  'M-44.55 -98h8.91v8.91h-8.91zM-26.73 -98h8.91v8.91h-8.91zM-8.91 -98h8.91v8.91h-8.91zM8.91 -98h8.91v8.91h-8.91zM26.73 -98h8.91v8.91h-8.91zM44.55 -98h8.91v8.91h-8.91zM-44.55 -80.18h8.91v8.91h-8.91zM-26.73 -80.18h8.91v8.91h-8.91zM-8.91 -80.18h8.91v8.91h-8.91zM8.91 -80.18h8.91v8.91h-8.91zM26.73 -80.18h8.91v8.91h-8.91zM44.55 -80.18h8.91v8.91h-8.91zM62.36 -80.18h8.91v8.91h-8.91zM-62.36 -62.36h8.91v8.91h-8.91zM-44.55 -62.36h8.91v8.91h-8.91zM-26.73 -62.36h8.91v8.91h-8.91zM-8.91 -62.36h8.91v8.91h-8.91zM8.91 -62.36h8.91v8.91h-8.91zM26.73 -62.36h8.91v8.91h-8.91zM44.55 -62.36h8.91v8.91h-8.91zM62.36 -62.36h8.91v8.91h-8.91zM80.18 -62.36h8.91v8.91h-8.91zM-26.73 -44.55h8.91v8.91h-8.91zM-8.91 -44.55h8.91v8.91h-8.91zM8.91 -44.55h8.91v8.91h-8.91zM26.73 -44.55h8.91v8.91h-8.91zM44.55 -44.55h8.91v8.91h-8.91zM62.36 -44.55h8.91v8.91h-8.91zM80.18 -44.55h8.91v8.91h-8.91zM-26.73 -26.73h8.91v8.91h-8.91zM26.73 -26.73h8.91v8.91h-8.91zM44.55 -26.73h8.91v8.91h-8.91zM62.36 -26.73h8.91v8.91h-8.91zM-17.82 -89.09h8.91v8.91h-8.91zM-0 -89.09h8.91v8.91h-8.91zM17.82 -89.09h8.91v8.91h-8.91zM35.64 -89.09h8.91v8.91h-8.91zM53.45 -89.09h8.91v8.91h-8.91zM-0 -71.27h8.91v8.91h-8.91zM17.82 -71.27h8.91v8.91h-8.91zM35.64 -71.27h8.91v8.91h-8.91zM53.45 -71.27h8.91v8.91h-8.91zM71.27 -71.27h8.91v8.91h-8.91zM-17.82 -53.45h8.91v8.91h-8.91zM-0 -53.45h8.91v8.91h-8.91zM17.82 -53.45h8.91v8.91h-8.91zM35.64 -53.45h8.91v8.91h-8.91zM53.45 -53.45h8.91v8.91h-8.91zM71.27 -53.45h8.91v8.91h-8.91zM89.09 -53.45h8.91v8.91h-8.91zM-0 -35.64h8.91v8.91h-8.91zM17.82 -35.64h8.91v8.91h-8.91zM35.64 -35.64h8.91v8.91h-8.91zM53.45 -35.64h8.91v8.91h-8.91zM71.27 -35.64h8.91v8.91h-8.91zM89.09 -35.64h8.91v8.91h-8.91zM35.64 -17.82h8.91v8.91h-8.91zM17.82 -98h8.91v8.91h-8.91zM35.64 -98h8.91v8.91h-8.91zM35.64 -80.18h8.91v8.91h-8.91zM53.45 -80.18h8.91v8.91h-8.91zM71.27 -80.18h8.91v8.91h-8.91zM17.82 -62.36h8.91v8.91h-8.91zM35.64 -62.36h8.91v8.91h-8.91zM53.45 -62.36h8.91v8.91h-8.91zM71.27 -62.36h8.91v8.91h-8.91zM17.82 -44.55h8.91v8.91h-8.91zM35.64 -44.55h8.91v8.91h-8.91zM53.45 -44.55h8.91v8.91h-8.91zM71.27 -44.55h8.91v8.91h-8.91zM89.09 -44.55h8.91v8.91h-8.91zM17.82 -26.73h8.91v8.91h-8.91zM35.64 -26.73h8.91v8.91h-8.91zM53.45 -26.73h8.91v8.91h-8.91zM71.27 -26.73h8.91v8.91h-8.91zM62.36 -71.27h8.91v8.91h-8.91zM44.55 -53.45h8.91v8.91h-8.91zM62.36 -53.45h8.91v8.91h-8.91zM80.18 -53.45h8.91v8.91h-8.91zM26.73 -35.64h8.91v8.91h-8.91zM44.55 -35.64h8.91v8.91h-8.91zM62.36 -35.64h8.91v8.91h-8.91zM80.18 -35.64h8.91v8.91h-8.91zM26.73 -17.82h8.91v8.91h-8.91zM44.55 -17.82h8.91v8.91h-8.91z'
+  'M-76.8 -19.2h9.6v9.6h-9.6zM-57.6 -19.2h9.6v9.6h-9.6zM-86.4 -9.6h9.6v9.6h-9.6zM-76.8 0h9.6v9.6h-9.6zM-38.4 0h9.6v9.6h-9.6zM-86.4 9.6h9.6v9.6h-9.6zM-67.2 9.6h9.6v9.6h-9.6zM-76.8 19.2h9.6v9.6h-9.6zM-57.6 19.2h9.6v9.6h-9.6zM-38.4 19.2h9.6v9.6h-9.6zM-19.2 19.2h9.6v9.6h-9.6zM-67.2 28.8h9.6v9.6h-9.6zM-48 28.8h9.6v9.6h-9.6zM-38.4 38.4h9.6v9.6h-9.6zM-19.2 38.4h9.6v9.6h-9.6zM0 38.4h9.6v9.6h-9.6z'
 
-function Half({ className, pixels, turn }: { className: string; pixels: string; turn: number }) {
+function Hook({ className, pixels, turn }: { className: string; pixels: string; turn: number }) {
   return (
     <g transform={`rotate(${turn})`}>
-      <path d={ARC} transform={TILT} className={className} />
-      <g clipPath="url(#logo-arc)" className={pixels}>
-        <path d={PIXELS} />
-      </g>
+      <path d={HOOK} className={className} />
+      <path d={PIXELS} clipPath="url(#logo-hook)" className={pixels} />
     </g>
   )
 }
@@ -17,11 +15,15 @@ function Half({ className, pixels, turn }: { className: string; pixels: string; 
 export function Logo() {
   return (
     <svg viewBox="-98 -98 196 196" className="logo size-8" aria-hidden="true">
-      <clipPath id="logo-arc">
-        <path d={ARC} transform={TILT} />
+      <clipPath id="logo-hook">
+        <path d={HOOK} />
       </clipPath>
-      <Half className="fill-current" pixels="fill-glow" turn={0} />
-      <Half className="fill-glow" pixels="fill-volt" turn={180} />
+      <g className="fill-volt">
+        <path d={BACK} />
+        <path d={BACK} transform="rotate(180)" />
+      </g>
+      <Hook className="fill-current" pixels="fill-glow" turn={0} />
+      <Hook className="fill-glow" pixels="fill-volt" turn={180} />
     </svg>
   )
 }
