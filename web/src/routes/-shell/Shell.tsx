@@ -29,10 +29,9 @@ export function Shell({ children }: { children: ReactNode }) {
               <Inbox />
             </>
           ) : (
-            <label className={TOOL} title={t('nav.language')}>
+            <LanguageSelect className={TOOL}>
               <Icon name="globe" />
-              <LanguageSelect className="absolute inset-0 w-full cursor-pointer opacity-0" />
-            </label>
+            </LanguageSelect>
           )}
         </div>
       </header>

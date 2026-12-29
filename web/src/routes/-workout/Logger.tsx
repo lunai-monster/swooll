@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { FormError } from '~/components/form/FormError'
 import { INPUT } from '~/components/form/input'
+import { Select } from '~/components/form/Select'
 import { homesKey } from '~/features/feed/keys'
 import { useSession } from '~/features/session/useSession'
 import { workoutKey } from '~/features/workouts/keys'
@@ -34,28 +35,20 @@ export function Logger({ workout, rest }: { workout: Workout; rest: (seconds: nu
         add.run({ id: workout.id, exercise, weight: load, unit, reps: Math.round(reps) })
       }}
     >
-      <select
-        aria-label={t('log.exercise')}
-        required
+      <Select
+        label={t('log.exercise')}
+        placeholder={t('log.exercise')}
         value={exercise}
-        onChange={(event) => setExercise(event.target.value)}
+        options={exercises.toSorted((a, b) => a.name.localeCompare(b.name, locale)).map(({ id, name }) => [id, name] as const)}
+        onChange={setExercise}
         className={`${INPUT} h-12`}
-      >
-        <option value="" disabled>
-          {t('log.exercise')}
-        </option>
-        {exercises.toSorted((a, b) => a.name.localeCompare(b.name, locale)).map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
+      />
       <div className="grid grid-cols-2 gap-3">
         <Stepper label={t('log.weight', { unit })} value={load} step={unit === 'kg' ? 2.5 : 5} min={0} onChange={setLoad} />
         <Stepper label={t('log.reps')} value={reps} step={1} min={1} onChange={setReps} />
       </div>
       <FormError error={add.error ?? finish.error} />
-      <button type="submit" aria-busy={add.pending} disabled={add.pending} className="btn btn-main min-h-13 text-lg">
+      <button type="submit" aria-busy={add.pending} disabled={add.pending || !exercise} className="btn btn-main min-h-13 text-lg">
         {t('log.add')}
       </button>
       <div className="grid grid-cols-2 gap-2">

@@ -1,9 +1,10 @@
 import { FormError } from '~/components/form/FormError'
+import { Select } from '~/components/form/Select'
 import { Attachments } from '~/features/posts/composer/Attachments'
 import { MediaPicker } from '~/features/posts/composer/MediaPicker'
 import { useComposer } from '~/features/posts/composer/useComposer'
 import { useSession } from '~/features/session/useSession'
-import { VISIBILITIES, type Visibility } from '~/lib/visibility'
+import { VISIBILITIES } from '~/lib/visibility'
 
 const LAYOUTS = {
   row: {
@@ -44,18 +45,13 @@ export function QuickComposer({ layout }: { layout: Layout }) {
       </div>
       <div className={`flex items-center gap-2 ${style.controls}`}>
         <MediaPicker onPick={composer.attach} labelClassName="max-sm:sr-only" />
-        <select
-          aria-label={t('create.who')}
+        <Select
+          label={t('create.who')}
           value={composer.visibility}
-          onChange={(event) => composer.setVisibility(event.target.value as Visibility)}
-          className="h-11 min-w-0 rounded-lg max-sm:flex-1 bg-soft px-3 font-semibold"
-        >
-          {VISIBILITIES.map((key) => (
-            <option key={key} value={key}>
-              {t(`privacy.${key}`)}
-            </option>
-          ))}
-        </select>
+          options={VISIBILITIES.map((key) => [key, t(`privacy.${key}`)] as const)}
+          onChange={composer.setVisibility}
+          className="h-11 min-w-0 rounded-lg max-sm:flex-1 bg-soft px-3 font-semibold hover:bg-line"
+        />
         <button type="submit" aria-busy={composer.pending} disabled={!composer.ready} className="btn btn-main ml-auto max-sm:px-3.5">
           {composer.pending ? t('create.publishing') : t('create.publish')}
         </button>
