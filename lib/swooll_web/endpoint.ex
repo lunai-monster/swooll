@@ -18,6 +18,7 @@ defmodule SwoollWeb.Endpoint do
     plug Phoenix.Ecto.CheckRepoStatus, otp_app: :swooll
   end
 
+  plug SwoollWeb.Plugs.ClientIp
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
