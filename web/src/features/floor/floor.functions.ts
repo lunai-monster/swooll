@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { Reason } from '~/features/posts/manage/reasons'
 import { call } from '~/server/backend.server'
-import { segment, text } from '~/server/input'
-import type { Circle, Remark } from './types'
+import { segment, text, toggle } from '~/server/input'
+import type { Circle, Reaction, Remark, Seen } from './types'
 
 const PAGE = 40
 
@@ -43,12 +43,31 @@ export const closeCircle = createServerFn({ method: 'POST' })
   .handler(({ data: id }) => call<null>(`/circles/${id}`, { method: 'DELETE' }))
 
 export const speak = createServerFn({ method: 'POST' })
-  .validator((data: { id: string; body: string; client_id: string }) => ({
+  .validator((data: { id: string; body: string; client_id: string; media_ids: string[]; reply_to_id?: string }) => ({
     id: segment(data.id),
-    body: text(data.body, 1000),
+    body: text(data.body, 2000),
     client_id: text(data.client_id),
+    media_ids: data.media_ids.slice(0, 10).map((id) => text(id)),
+    ...(data.reply_to_id && { reply_to_id: text(data.reply_to_id) }),
   }))
   .handler(({ data: { id, ...body } }) => call<Remark>(`/circles/${id}/remarks`, { method: 'POST', body }))
+
+export const editRemark = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; body: string }) => ({ id: segment(data.id), body: text(data.body, 2000) }))
+  .handler(({ data }) => call<Remark>(`/remarks/${data.id}`, { method: 'PATCH', body: { body: data.body } }))
+
+export const reactTo = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; emoji: string; active: boolean }) => ({ ...toggle(data), emoji: segment(data.emoji) }))
+  .handler(({ data }) =>
+    call<{ reactions: Reaction[] }>(`/remarks/${data.id}/reactions/${data.emoji}`, { method: data.active ? 'PUT' : 'DELETE' }),
+  )
+
+export const seeCircle = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; remark_id?: string }) => ({
+    id: segment(data.id),
+    body: data.remark_id ? { remark_id: text(data.remark_id) } : {},
+  }))
+  .handler(({ data }) => call<Seen>(`/circles/${data.id}/read`, { method: 'PUT', body: data.body }))
 
 export const deleteRemark = createServerFn({ method: 'POST' })
   .validator(segment)

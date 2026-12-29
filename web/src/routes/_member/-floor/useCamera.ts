@@ -5,17 +5,17 @@ const SLIP = 6
 const PACE = 50
 
 type Point = { x: number; y: number }
-type Options = { goal: Point; ear: Point; glows: Glow[]; onWalk: (point: Point) => void }
+type Options = { goal: Point; ear: Point; glows: Glow[]; zoom: number; clear: boolean; onWalk?: (point: Point) => void }
 
-export function useCamera({ goal, ear, glows, onWalk }: Options) {
+export function useCamera({ goal, ear, glows, zoom, clear, onWalk }: Options) {
   const stage = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const lens = useRef<HTMLDivElement>(null)
-  const latest = useRef({ ear, glows, onWalk })
+  const latest = useRef({ ear, glows, zoom, clear, onWalk })
   const target = useRef(goal)
   useEffect(() => {
-    latest.current = { ear, glows, onWalk }
+    latest.current = { ear, glows, zoom, clear, onWalk }
   })
   useEffect(() => {
     target.current = { x: goal.x, y: goal.y }
@@ -36,8 +36,8 @@ export function useCamera({ goal, ear, glows, onWalk }: Options) {
     let painted = 0
 
     const origin = () => ({
-      x: camera.x - open.offsetLeft - open.offsetWidth / 2,
-      y: camera.y - open.offsetTop - open.offsetHeight / 2,
+      x: camera.x * latest.current.zoom - open.offsetLeft - open.offsetWidth / 2,
+      y: camera.y * latest.current.zoom - open.offsetTop - open.offsetHeight / 2,
     })
     const step = (now: number) => {
       const share = calm ? 1 : 1 - Math.exp(-Math.min(50, now - last) / 150)
@@ -49,11 +49,12 @@ export function useCamera({ goal, ear, glows, onWalk }: Options) {
         camera.x += dx * share
         camera.y += dy * share
       }
-      if (moving || now - painted > PACE) {
+      if (box.clientWidth > 0 && (moving || now - painted > PACE)) {
         painted = now
         const { x, y } = origin()
-        layer.style.transform = `translate(${-x}px, ${-y}px)`
-        draw({ x, y, width: box.clientWidth, height: box.clientHeight, ear: latest.current.ear }, latest.current.glows, now, calm)
+        const { ear, glows, zoom, clear } = latest.current
+        layer.style.transform = `translate(${-x}px, ${-y}px) scale(${zoom})`
+        draw({ x, y, width: box.clientWidth, height: box.clientHeight, ear, zoom, clear }, glows, now, calm)
       }
       frame = requestAnimationFrame(step)
     }
@@ -68,8 +69,8 @@ export function useCamera({ goal, ear, glows, onWalk }: Options) {
       if (!held.moved && Math.hypot(dx, dy) < SLIP) return
       if (!held.moved) box.setPointerCapture(held.id)
       held.moved = true
-      camera.x = held.camera.x - dx
-      camera.y = held.camera.y - dy
+      camera.x = held.camera.x - dx / latest.current.zoom
+      camera.y = held.camera.y - dy / latest.current.zoom
       target.current = { ...camera }
     }
     const up = (event: PointerEvent) => {
@@ -79,14 +80,15 @@ export function useCamera({ goal, ear, glows, onWalk }: Options) {
       if (!walked) return
       const area = box.getBoundingClientRect()
       const { x, y } = origin()
-      latest.current.onWalk({ x: Math.round(x + event.clientX - area.left), y: Math.round(y + event.clientY - area.top) })
+      const { zoom, onWalk } = latest.current
+      onWalk?.({ x: Math.round((x + event.clientX - area.left) / zoom), y: Math.round((y + event.clientY - area.top) / zoom) })
     }
     const cancel = () => {
       held = null
     }
     const wheel = (event: WheelEvent) => {
       event.preventDefault()
-      target.current = { x: target.current.x + event.deltaX, y: target.current.y + event.deltaY }
+      target.current = { x: target.current.x + event.deltaX / latest.current.zoom, y: target.current.y + event.deltaY / latest.current.zoom }
     }
     box.addEventListener('pointerdown', down)
     box.addEventListener('pointermove', drag)

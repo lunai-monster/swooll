@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { floorKey, talkKey } from './keys'
-import type { Circle, Remark, Spoke } from './types'
+import { circlesKey, floorKey, talkKey } from './keys'
+import type { Circle, Reaction, Remark, Seen, Spoke } from './types'
 
 type Talk = { circle: Circle; remarks: Remark[]; older: string | null }
 
@@ -12,7 +12,10 @@ const changeTalk = (client: QueryClient, id: string, apply: (talk: Talk) => Talk
 export const setFloor = (client: QueryClient, circles: Circle[]) => client.setQueryData<Circle[]>(floorKey, circles)
 
 export const addCircle = (client: QueryClient, circle: Circle) =>
-  changeFloor(client, (circles) => [circle, ...circles.filter(({ id }) => id !== circle.id)])
+  changeFloor(client, (circles) => {
+    const known = circles.find(({ id }) => id === circle.id)
+    return [{ ...circle, last_read_id: circle.last_read_id ?? known?.last_read_id ?? null }, ...circles.filter((other) => other !== known)]
+  })
 
 export const dropCircle = (client: QueryClient, id: string) =>
   changeFloor(client, (circles) => circles.filter((circle) => circle.id !== id))
@@ -34,7 +37,34 @@ export const addRemark = (client: QueryClient, remark: Remark) =>
   )
 
 export const dropRemark = (client: QueryClient, circle: string, id: string) =>
-  changeTalk(client, circle, (talk) => ({ ...talk, remarks: talk.remarks.filter((remark) => remark.id !== id) }))
+  changeTalk(client, circle, (talk) => ({
+    ...talk,
+    remarks: talk.remarks
+      .filter((remark) => remark.id !== id)
+      .map((remark) => (remark.reply_to_id === id ? { ...remark, reply_to_id: null, reply_to: null } : remark)),
+  }))
+
+const changeRemark = (client: QueryClient, circle: string, id: string, apply: (remark: Remark) => Remark) =>
+  changeTalk(client, circle, (talk) => ({ ...talk, remarks: talk.remarks.map((remark) => (remark.id === id ? apply(remark) : remark)) }))
+
+export const editRemarkIn = (client: QueryClient, circle: string, id: string, change: Pick<Remark, 'body' | 'edited_at'>) =>
+  changeTalk(client, circle, (talk) => ({
+    ...talk,
+    remarks: talk.remarks.map((remark) => {
+      if (remark.id === id) return { ...remark, ...change }
+      return remark.reply_to?.id === id ? { ...remark, reply_to: { ...remark.reply_to, body: change.body } } : remark
+    }),
+  }))
+
+export const setReactions = (client: QueryClient, circle: string, id: string, apply: (reactions: Reaction[]) => Reaction[]) =>
+  changeRemark(client, circle, id, (remark) => ({ ...remark, reactions: apply(remark.reactions) }))
+
+export function readCircle(client: QueryClient, { circle_id, last_read_id }: Seen) {
+  const mark = (circle: Circle) => (circle.id === circle_id ? { ...circle, last_read_id } : circle)
+  changeFloor(client, (circles) => circles.map(mark))
+  client.setQueriesData<Circle[]>({ queryKey: circlesKey }, (circles) => circles?.map(mark))
+  changeTalk(client, circle_id, (talk) => ({ ...talk, circle: mark(talk.circle) }))
+}
 
 export const addOlder = (client: QueryClient, circle: string, older: Remark[], next: string | null) =>
   changeTalk(client, circle, (talk) => ({ ...talk, remarks: [...older.toReversed(), ...talk.remarks], older: next }))

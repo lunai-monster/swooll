@@ -5,8 +5,10 @@ import { useSession } from '~/features/session/useSession'
 import { plain } from '~/features/text/parse'
 import { HEARING } from './light'
 import { useCamera } from './useCamera'
+import { useHint } from './useHint'
 import type { useFloor } from './useFloor'
 
+const MINI = 0.78
 const CHEERS = ['💪', '🔥', '👏', '😂', '🐐']
 
 type Props = {
@@ -24,10 +26,21 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
   const { seated, crowded } = seat(souls)
   const inside = (id: string) => souls.filter(({ circle_id }) => circle_id === id)
   const near = ({ x, y }: Circle) => Math.hypot(x - spot.x, y - spot.y) < HEARING
+  const hint = useHint()
+  const enter = (circle: Circle) => {
+    hint.learn()
+    onEnter(circle)
+  }
+  const walk = (point: { x: number; y: number }) => {
+    hint.learn()
+    onWalk(point)
+  }
   const camera = useCamera({
     goal,
     ear: spot,
-    onWalk,
+    zoom: chosen ? MINI : 1,
+    clear: chosen === null,
+    ...(chosen ? {} : { onWalk: walk }),
     glows: circles.map((circle) => ({
       id: circle.id,
       x: circle.x,
@@ -41,10 +54,10 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
   })
 
   return (
-    <div ref={camera.stage} className="absolute inset-0 cursor-crosshair touch-none overflow-hidden select-none">
+    <div ref={camera.stage} className={`absolute touch-none overflow-hidden select-none ${chosen ? 'top-20 right-4 h-(--side) w-(--side) cursor-grab rounded-3xl bg-night max-xl:hidden' : 'glide-in inset-0 cursor-crosshair md:left-[calc(var(--list)+2rem)]'}`} style={{ ['--from' as string]: '0' }}>
       <canvas ref={camera.canvas} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
-      <div ref={camera.lens} className="pointer-events-none absolute inset-x-0 top-18 bottom-[54%] max-md:left-10 md:right-[27rem] md:bottom-4" />
-      <div className="absolute inset-0 [clip-path:inset(4.5rem_0_0)]">
+      <div ref={camera.lens} className={`pointer-events-none absolute ${chosen ? 'inset-x-0 top-0 bottom-12' : 'inset-x-0 top-18 bottom-[54%] max-md:left-10 md:bottom-4'}`} />
+      <div className={`absolute inset-0 ${chosen ? '' : '[clip-path:inset(4.5rem_0_0)]'}`}>
         <div ref={camera.world} className="absolute top-0 left-0 size-0 will-change-transform">
           {circles.map((circle) => {
             const people = inside(circle.id).length
@@ -55,7 +68,7 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
                 <button
                   type="button"
                   aria-pressed={circle.id === chosen}
-                  onClick={() => onEnter(circle)}
+                  onClick={() => enter(circle)}
                   onFocus={(event) => event.currentTarget.matches(':focus-visible') && camera.look(circle)}
                   className="press pop absolute -top-22 -left-22 grid size-44 cursor-pointer place-content-center justify-items-center gap-1.5 rounded-full px-5 text-center text-white"
                 >
@@ -70,7 +83,7 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
                 {echo && circle.id !== chosen && near(circle) && (
                   <p key={echo.remark_id} className="echo pointer-events-none absolute bottom-24 left-0 w-max max-w-60 -translate-x-1/2 rounded-2xl bg-white px-3.5 py-2 text-sm/snug text-page">
                     {speaker && <b className="block text-xs font-semibold text-volt">{speaker.name}</b>}
-                    <span className="line-clamp-2 [overflow-wrap:anywhere]">{plain(echo.body)}</span>
+                    <span className="line-clamp-2 [overflow-wrap:anywhere]">{plain(echo.body) || t('chat.media')}</span>
                   </p>
                 )}
               </div>
@@ -104,7 +117,10 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
           ))}
         </div>
       </div>
-      <div className="absolute top-18 left-2 flex gap-1 rounded-2xl bg-card p-1 max-md:flex-col max-md:gap-0 md:top-auto md:bottom-4 md:left-8">
+      {hint.shown && !chosen && (
+        <p className="drop pointer-events-none absolute right-4 bottom-4 max-w-72 rounded-2xl bg-white px-4 py-3 text-sm/snug font-medium text-page max-md:hidden">{t('floor.hint')}</p>
+      )}
+      <div className={`absolute flex rounded-2xl bg-card p-1 ${chosen ? 'bottom-2 left-1/2 -translate-x-1/2' : 'top-18 left-2 max-md:flex-col md:top-auto md:bottom-4 md:left-4 md:gap-1'}`}>
         {CHEERS.map((emoji) => (
           <button
             key={emoji}
