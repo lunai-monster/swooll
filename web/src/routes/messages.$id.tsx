@@ -16,7 +16,7 @@ import { useAction } from '~/lib/useAction'
 import { useRefresh } from '~/lib/useRefresh'
 
 export const Route = createFileRoute('/messages/$id')({
-  loader: ({ context: { queryClient }, params }) => queryClient.ensureQueryData(threadQuery(params.id)),
+  loader: ({ context: { queryClient }, params }) => queryClient.query({ ...threadQuery(params.id), staleTime: 'static' }),
   component: Thread,
 })
 

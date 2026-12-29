@@ -13,7 +13,7 @@ import { useRefresh } from '~/lib/useRefresh'
 
 export const Route = createFileRoute('/activity')({
   beforeLoad: requireAccount,
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(notificationsQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query({ ...notificationsQuery, staleTime: 'static' }),
   head: privateHead('nav.activity'),
   component: Activity,
 })

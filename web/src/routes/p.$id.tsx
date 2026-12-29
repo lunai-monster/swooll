@@ -15,7 +15,7 @@ import { useRefresh } from '~/lib/useRefresh'
 import { PostEntry } from './-post/PostEntry'
 
 export const Route = createFileRoute('/p/$id')({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(postQuery(params.id)),
+  loader: ({ context, params }) => context.queryClient.query({ ...postQuery(params.id), staleTime: 'static' }),
   head: ({ loaderData, match: { context } }) => {
     if (!loaderData) return {}
     const { post } = loaderData

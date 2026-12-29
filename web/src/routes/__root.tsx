@@ -9,7 +9,7 @@ import styles from '~/styles.css?url'
 import { Shell } from './-shell/Shell'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: async ({ context }) => ({ session: await context.queryClient.ensureQueryData(sessionQuery) }),
+  beforeLoad: async ({ context }) => ({ session: await context.queryClient.query({ ...sessionQuery, staleTime: 'static' }) }),
   loader: ({ context }) => context.session,
   head: ({ loaderData }) => {
     const { t } = translator(loaderData?.locale ?? 'en')

@@ -17,7 +17,7 @@ import { useRefresh } from '~/lib/useRefresh'
 
 export const Route = createFileRoute('/gyms/$id')({
   beforeLoad: requireAccount,
-  loader: ({ context: { queryClient }, params }) => queryClient.ensureQueryData(gymQuery(params.id)),
+  loader: ({ context: { queryClient }, params }) => queryClient.query({ ...gymQuery(params.id), staleTime: 'static' }),
   head: privateHead('nav.gyms'),
   component: GymPage,
 })

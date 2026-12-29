@@ -18,7 +18,7 @@ import { FollowButton } from './-profile/FollowButton'
 import { MessageButton } from './-profile/MessageButton'
 
 export const Route = createFileRoute('/@{$username}')({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(profileQuery(params.username)),
+  loader: ({ context, params }) => context.queryClient.query({ ...profileQuery(params.username), staleTime: 'static' }),
   head: ({ loaderData, match: { context } }) => {
     if (!loaderData) return {}
     const { profile } = loaderData

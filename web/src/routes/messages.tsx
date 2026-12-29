@@ -10,7 +10,7 @@ import { ago } from '~/lib/format'
 
 export const Route = createFileRoute('/messages')({
   beforeLoad: requireAccount,
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(conversationsQuery),
+  loader: ({ context: { queryClient } }) => queryClient.query({ ...conversationsQuery, staleTime: 'static' }),
   head: privateHead('nav.messages'),
   component: Messages,
 })

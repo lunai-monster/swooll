@@ -10,7 +10,7 @@ import { useSession } from '~/features/session/useSession'
 
 export const Route = createFileRoute('/gyms/')({
   beforeLoad: requireAccount,
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(gymsQuery('')),
+  loader: ({ context: { queryClient } }) => queryClient.query({ ...gymsQuery(''), staleTime: 'static' }),
   head: privateHead('nav.gyms'),
   component: Gyms,
 })

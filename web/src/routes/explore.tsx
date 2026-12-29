@@ -5,7 +5,7 @@ import { Discover } from './-explore/Discover'
 
 export const Route = createFileRoute('/explore')({
   beforeLoad: requireAccount,
-  loader: ({ context: { queryClient } }) => queryClient.ensureInfiniteQueryData(homeQuery(true)),
+  loader: ({ context: { queryClient } }) => queryClient.infiniteQuery({ ...homeQuery(true), staleTime: 'static' }),
   head: privateHead('nav.explore'),
   component: Discover,
 })

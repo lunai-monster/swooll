@@ -19,7 +19,7 @@ import { useWorkoutChannel } from './-workout/useWorkoutChannel'
 import { WorkoutHeader } from './-workout/WorkoutHeader'
 
 export const Route = createFileRoute('/w/$id')({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(workoutQuery(params.id)),
+  loader: ({ context, params }) => context.queryClient.query({ ...workoutQuery(params.id), staleTime: 'static' }),
   head: ({ loaderData: workout, match: { context } }) => {
     if (!workout) return {}
     const { session } = context

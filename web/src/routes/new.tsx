@@ -7,7 +7,7 @@ import { Train } from './-new/Train'
 
 export const Route = createFileRoute('/new')({
   beforeLoad: requireAccount,
-  loader: ({ context: { queryClient } }) => queryClient.ensureInfiniteQueryData(homeQuery(false)),
+  loader: ({ context: { queryClient } }) => queryClient.infiniteQuery({ ...homeQuery(false), staleTime: 'static' }),
   head: privateHead('nav.new'),
   component: Create,
 })

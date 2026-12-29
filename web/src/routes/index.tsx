@@ -11,7 +11,7 @@ import { Welcome } from './-welcome/Welcome'
 export const Route = createFileRoute('/')({
   loader: async ({ context: { queryClient, session } }) => {
     if (!session.account) return
-    await queryClient.ensureInfiniteQueryData(homeQuery(false))
+    await queryClient.infiniteQuery({ ...homeQuery(false), staleTime: 'static' })
   },
   head: ({ match }) => {
     const { session } = match.context

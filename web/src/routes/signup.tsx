@@ -12,7 +12,7 @@ import { useAuth } from './-auth/useAuth'
 
 export const Route = createFileRoute('/signup')({
   beforeLoad: requireGuest,
-  loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
+  loader: ({ context }) => context.queryClient.query({ ...legalQuery, staleTime: 'static' }),
   head: publicHead('nav.join', '/signup'),
   component: Join,
 })
