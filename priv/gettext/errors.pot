@@ -91,12 +91,13 @@ msgstr ""
 msgid "has the wrong type"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:129
+#: lib/swooll_web/errors.ex:140
 #, elixir-autogen, elixir-format
 msgid "is already taken"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:163
+#: lib/swooll_web/errors.ex:105
+#: lib/swooll_web/errors.ex:174
 #, elixir-autogen, elixir-format
 msgid "is invalid"
 msgstr ""
@@ -111,52 +112,52 @@ msgstr ""
 msgid "must be an ISO 3166-1 country code"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:155
+#: lib/swooll_web/errors.ex:166
 #, elixir-autogen, elixir-format
 msgid "must be at least %{limit}"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:157
+#: lib/swooll_web/errors.ex:168
 #, elixir-autogen, elixir-format
 msgid "must be at most %{limit}"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:154
+#: lib/swooll_web/errors.ex:165
 #, elixir-autogen, elixir-format
 msgid "must be greater than %{limit}"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:156
+#: lib/swooll_web/errors.ex:167
 #, elixir-autogen, elixir-format
 msgid "must be less than %{limit}"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:116
+#: lib/swooll_web/errors.ex:127
 #, elixir-autogen, elixir-format
 msgid "must be one of: %{allowed}"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:136
+#: lib/swooll_web/errors.ex:147
 #, elixir-autogen, elixir-format
 msgid "must have at least %{min} characters"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:166
+#: lib/swooll_web/errors.ex:177
 #, elixir-autogen, elixir-format
 msgid "must have at most %{max} characters"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:112
+#: lib/swooll_web/errors.ex:123
 #, elixir-autogen, elixir-format
 msgid "send weight_kg or weight_lb, not both"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:123
+#: lib/swooll_web/errors.ex:134
 #, elixir-autogen, elixir-format
 msgid "you already have a live workout"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:126
+#: lib/swooll_web/errors.ex:137
 #, elixir-autogen, elixir-format
 msgid "you are already checked in"
 msgstr ""
@@ -181,17 +182,17 @@ msgstr ""
 msgid "This photo or video is in use."
 msgstr ""
 
-#: lib/swooll_web/errors.ex:106
+#: lib/swooll_web/errors.ex:117
 #, elixir-autogen, elixir-format
 msgid "must be one of your processed images"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:145
+#: lib/swooll_web/errors.ex:156
 #, elixir-autogen, elixir-format
 msgid "must have at most %{max} items"
 msgstr ""
 
-#: lib/swooll_web/errors.ex:109
+#: lib/swooll_web/errors.ex:120
 #, elixir-autogen, elixir-format
 msgid "must not have repeated items"
 msgstr ""
@@ -224,4 +225,14 @@ msgstr ""
 #: lib/swooll_web/errors.ex:55
 #, elixir-autogen, elixir-format
 msgid "This report has already been resolved."
+msgstr ""
+
+#: lib/swooll_web/errors.ex:108
+#, elixir-autogen, elixir-format
+msgid "must be accepted"
+msgstr ""
+
+#: lib/swooll_web/errors.ex:112
+#, elixir-autogen, elixir-format
+msgid "you must be at least %{age} years old"
 msgstr ""

@@ -29,6 +29,7 @@ defmodule SwoollWeb.Router do
   scope "/api/v1", SwoollWeb do
     pipe_through :api
     get "/health", HealthController, :show
+    get "/legal", LegalController, :show
   end
 
   scope "/api/v1", SwoollWeb do
@@ -43,6 +44,7 @@ defmodule SwoollWeb.Router do
     pipe_through [:api, :authenticated, :credentials]
     put "/me/password", MeController, :password
     delete "/me", MeController, :delete
+    post "/me/export", ExportController, :create
     put "/me/email", MeController, :change_email
     post "/me/email/code", MeController, :request_confirmation
     put "/me/email/confirmation", MeController, :confirm_email
@@ -70,6 +72,8 @@ defmodule SwoollWeb.Router do
     delete "/auth/session", AuthController, :logout
 
     get "/me", MeController, :show
+    get "/me/export", ExportController, :show
+    put "/me/terms", MeController, :accept_terms
     patch "/me", MeController, :update
     get "/me/blocks", MeController, :blocks
     delete "/me/checkin", MeController, :check_out

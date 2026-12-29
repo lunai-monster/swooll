@@ -2,6 +2,7 @@ defmodule SwoollWeb.Serializer do
   alias Swooll.Accounts.User
   alias Swooll.{Locale, Units}
   alias Swooll.Chat.{Conversation, Message}
+  alias Swooll.Exports.Export
   alias Swooll.Feed.{Comment, Post}
   alias Swooll.Gyms.{Checkin, Gym}
   alias Swooll.Media.Media
@@ -126,6 +127,12 @@ defmodule SwoollWeb.Serializer do
     })
   end
 
+  def render(%Export{} = e) do
+    e
+    |> Map.take([:id, :status, :created_at, :expires_at])
+    |> Map.put(:url, Swooll.Exports.url(e))
+  end
+
   def render(%_{} = other), do: other
   def render(%{} = map), do: Map.new(map, fn {k, v} -> {k, render(v)} end)
   def render(other), do: other
@@ -134,8 +141,12 @@ defmodule SwoollWeb.Serializer do
     do:
       u
       |> render()
-      |> Map.merge(Map.take(u, [:email, :bio, :locale, :unit_system, :created_at]))
-      |> Map.merge(%{email_confirmed: u.email_confirmed_at != nil, role: u.role})
+      |> Map.merge(Map.take(u, [:email, :bio, :locale, :unit_system, :birth_date, :created_at]))
+      |> Map.merge(%{
+        email_confirmed: u.email_confirmed_at != nil,
+        role: u.role,
+        terms_accepted: User.terms_current?(u)
+      })
 
   def profile(%User{} = u, stats) do
     u |> render() |> Map.merge(Map.take(u, [:bio, :created_at])) |> Map.merge(stats)

@@ -102,6 +102,17 @@ defmodule SwoollWeb.Errors do
   defp field(:country, _, _),
     do: {"invalid_country", dgettext("errors", "must be an ISO 3166-1 country code"), %{}}
 
+  defp field(:date, _, _), do: {"invalid", dgettext("errors", "is invalid"), %{}}
+
+  defp field(:acceptance, _, _),
+    do: {"not_accepted", dgettext("errors", "must be accepted"), %{}}
+
+  defp field(:min_age, _, opts) do
+    age = opts[:min_age]
+    message = dgettext("errors", "you must be at least %{age} years old", age: age)
+    {"too_young", message, %{min_age: age}}
+  end
+
   defp field(:media, _, _),
     do: {"media_unavailable", dgettext("errors", "must be one of your processed images"), %{}}
 

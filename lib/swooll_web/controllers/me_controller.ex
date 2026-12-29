@@ -10,6 +10,10 @@ defmodule SwoollWeb.MeController do
     end
   end
 
+  def accept_terms(conn, _params) do
+    with {:ok, user} <- Accounts.accept_terms(me(conn)), do: ok(conn, Serializer.account(user))
+  end
+
   def password(conn, params) do
     with {:ok, revoked} <-
            Accounts.change_password(
