@@ -159,7 +159,7 @@ fun PostScreen(id: String, nav: Navigator) {
                         Text(comment.user.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                         Text(ago(comment.createdAt), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
-                    Text(comment.body)
+                    Text(rich(comment.body))
                 }
                 val mine = comment.user.id == me
                 ContentMenu(

@@ -100,7 +100,7 @@ fun ChatsScreen(nav: Navigator) {
             val title = chat.titleFor(me)
             ListItem(
                 headlineContent = { Text(title, fontWeight = if (chat.unreadCount > 0) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1) },
-                supportingContent = chat.lastMessage?.let { { Text(it.body.ifEmpty { stringResource(R.string.chat_media) }, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+                supportingContent = chat.lastMessage?.let { { Text(rich(it.body.ifEmpty { stringResource(R.string.chat_media) }), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                 leadingContent = { Avatar(title, chat.others(me).singleOrNull()?.avatarUrl, size = 48.dp) },
                 trailingContent = {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -348,7 +348,7 @@ private fun Bubble(
             ) {
                 Column {
                     if (media.isNotEmpty()) MediaPager(media, author.orEmpty(), Modifier.widthIn(max = 260.dp))
-                    if (text.isNotEmpty()) Text(text, Modifier.padding(14.dp, 9.dp), style = MaterialTheme.typography.bodyLarge)
+                    if (text.isNotEmpty()) Text(rich(text), Modifier.padding(14.dp, 9.dp), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             menu?.invoke()

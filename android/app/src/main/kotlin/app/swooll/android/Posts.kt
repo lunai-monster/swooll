@@ -132,7 +132,7 @@ fun PostCard(
             ContentMenu(mine, stringResource(R.string.post_delete_confirm), onDelete, onReport)
         }
         post.body?.takeIf { it.isNotBlank() }?.let {
-            Text(it, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
+            Text(rich(it), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
         }
         if (post.media.isNotEmpty()) MediaPager(post.media, post.user.name, Modifier.padding(top = 8.dp))
         post.workout?.let { workout ->
