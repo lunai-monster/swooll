@@ -78,6 +78,63 @@ defmodule Swooll.FloorTest do
     assert :ok = Floor.close_circle(ana, circle.id)
   end
 
+  test "a reply quotes a remark of the same circle", %{ana: ana, bia: bia} do
+    circle = circle(ana)
+    first = speak(ana, circle, "Oi")
+    assert speak(bia, circle, "Olá", %{"reply_to_id" => first.id}).reply_to.body == "Oi"
+    attrs = %{"body" => "Olá", "reply_to_id" => first.id}
+    assert {:error, :not_found} = Floor.speak(bia, circle(bia).id, attrs)
+    cai = user("cai")
+    {:ok, shared} = Floor.open_circle(cai, %{"title" => "Todos"})
+    quoted = speak(ana, shared, "Citada")
+    speak(bia, shared, "Resposta", %{"reply_to_id" => quoted.id})
+    :ok = Social.block(cai, ana)
+
+    assert {:ok, %{entries: [%{body: "Resposta", reply_to: nil}]}} =
+             Floor.list_remarks(cai, shared.id, %{})
+  end
+
+  test "only the author edits a remark", %{ana: ana, bia: bia} do
+    remark = speak(ana, circle(ana), "Oii")
+    assert {:error, :not_found} = Floor.edit_remark(bia, remark.id, %{"body" => "Oi"})
+    assert {:error, %Ecto.Changeset{}} = Floor.edit_remark(ana, remark.id, %{"body" => " "})
+
+    assert {:ok, %{body: "Oi", edited_at: %DateTime{}}} =
+             Floor.edit_remark(ana, remark.id, %{"body" => "Oi"})
+  end
+
+  test "reactions count each person once", %{ana: ana, bia: bia} do
+    remark = speak(ana, circle(ana))
+    {:ok, _} = Floor.react(ana, remark.id, "🔥", true)
+    {:ok, _} = Floor.react(bia, remark.id, "🔥", true)
+
+    assert {:ok, %{reactions: [%{emoji: "🔥", count: 2, mine: true}]}} =
+             Floor.react(bia, remark.id, "🔥", true)
+
+    assert {:ok, %{reactions: [%{count: 1, mine: false}]}} =
+             Floor.react(bia, remark.id, "🔥", false)
+
+    assert {:error, :bad_request} = Floor.react(bia, remark.id, "x", true)
+    {:ok, %{entries: [listed]}} = Floor.list_remarks(ana, remark.circle_id, %{})
+    assert [%{count: 1, mine: true}] = listed.reactions
+  end
+
+  test "reading catches up with the circle and never goes back", %{ana: ana, bia: bia} do
+    circle = circle(ana)
+    first = speak(ana, circle)
+    second = speak(ana, circle)
+    assert {:ok, %{last_read_id: nil}} = Floor.fetch_circle(bia, circle.id)
+    {:ok, _} = Floor.mark_read(bia, circle.id, second.id)
+    {:ok, _} = Floor.mark_read(bia, circle.id, first.id)
+    {:ok, read} = Floor.fetch_circle(bia, circle.id)
+    assert read.last_read_id == read.activity_id
+    :ok = Floor.delete_remark(ana, second.id)
+    other = user("cai")
+    {:ok, _} = Floor.mark_read(other, circle.id, first.id)
+    {:ok, read} = Floor.fetch_circle(other, circle.id)
+    assert read.last_read_id == read.activity_id
+  end
+
   test "remarks and circles can be reported", %{ana: ana, bia: bia} do
     circle = circle(ana)
     remark = speak(ana, circle, "Feio")

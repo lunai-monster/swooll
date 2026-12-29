@@ -1,13 +1,14 @@
 defmodule Swooll.Floor do
   import Ecto.Query
-  alias Swooll.{Events, Page, RateLimiter, Repo, Social}
-  alias Swooll.Floor.{Circle, Layout, Remark}
+  alias Swooll.{Events, Media, Page, RateLimiter, Repo, Social}
+  alias Swooll.Floor.{Circle, Layout, Reaction, Remark, Visit}
   alias Swooll.Training.Workout
 
   @warm_days 7
   @floor_size 40
   @preview 120
   @preloads [:user, origin: :user]
+  @emojis Reaction.emojis()
 
   def list_floor(user) do
     user
@@ -54,7 +55,11 @@ defmodule Swooll.Floor do
 
   def remove_circle(id) do
     with {:ok, circle} <- Repo.fetch(Circle, id) do
-      Repo.delete_all(from c in Circle, where: c.id == ^circle.id)
+      discard(
+        from(r in Remark, where: r.circle_id == ^circle.id, select: r.id),
+        from(c in Circle, where: c.id == ^circle.id)
+      )
+
       Events.broadcast("floor", "circle.removed", %{id: circle.id})
       Events.broadcast("circle:" <> circle.id, "circle.removed", %{id: circle.id})
     end
@@ -62,14 +67,16 @@ defmodule Swooll.Floor do
 
   def list_remarks(user, circle_id, params) do
     with {:ok, circle} <- fetch_circle(user, circle_id),
-         do: {:ok, user |> remarks(circle.id) |> Page.paginate(params)}
+         do:
+           {:ok,
+            user |> remarks(circle.id) |> Page.paginate(params) |> Page.update(&dress(&1, user))}
   end
 
   def fetch_remark(user, id) do
     Repo.fetch(
       from(r in Remark,
         where: r.user_id not in subquery(Social.hidden_ids(user.id)),
-        preload: :user
+        preload: [:user, :media]
       ),
       id
     )
@@ -78,8 +85,86 @@ defmodule Swooll.Floor do
   def speak(user, circle_id, attrs) do
     with {:ok, circle} <- fetch_circle(user, circle_id),
          changeset = Remark.changeset(%Remark{user_id: user.id, circle_id: circle.id}, attrs),
-         {:ok, remark} <- Ecto.Changeset.apply_action(changeset, :insert) do
-      insert_remark(user, circle, remark)
+         {:ok, remark} <- Ecto.Changeset.apply_action(changeset, :insert),
+         {:ok, reply_to} <- fetch_reply(user, circle, attrs["reply_to_id"]) do
+      insert_remark(user, circle, %{
+        remark
+        | reply_to: reply_to,
+          reply_to_id: reply_to && reply_to.id
+      })
+    end
+  end
+
+  def edit_remark(user, id, attrs) do
+    mine = from r in Remark, where: r.user_id == ^user.id, preload: :media
+
+    with {:ok, remark} <- Repo.fetch(mine, id),
+         changeset = Remark.edit_changeset(remark, attrs),
+         {:ok, edited} <- Ecto.Changeset.apply_action(changeset, :update) do
+      if edited.body != remark.body do
+        change = %{body: edited.body, edited_at: DateTime.utc_now()}
+        Repo.update_all(from(r in Remark, where: r.id == ^id), set: Map.to_list(change))
+        payload = Map.merge(change, %{id: remark.id, user_id: user.id})
+        Events.broadcast("circle:" <> remark.circle_id, "remark.edited", payload)
+      end
+
+      remark = Repo.one!(from r in remarks(user, remark.circle_id), where: r.id == ^remark.id)
+      {:ok, [remark] |> dress(user) |> hd()}
+    end
+  end
+
+  def react(user, id, emoji, active?) when emoji in @emojis do
+    with {:ok, remark} <- fetch_remark(user, id) do
+      row = %{
+        remark_id: remark.id,
+        user_id: user.id,
+        emoji: emoji,
+        created_at: DateTime.utc_now()
+      }
+
+      {changed, _} =
+        if active?,
+          do: Repo.insert_all(Reaction, [row], on_conflict: :nothing),
+          else:
+            Repo.delete_all(
+              from r in Reaction,
+                where: r.remark_id == ^remark.id and r.user_id == ^user.id and r.emoji == ^emoji
+            )
+
+      reactions = Map.get(tally([remark.id], user), remark.id, [])
+
+      if changed == 1 do
+        Events.broadcast("circle:" <> remark.circle_id, "remark.reacted", %{
+          id: remark.id,
+          user_id: user.id,
+          emoji: emoji,
+          active: active?,
+          counts: Enum.map(reactions, &Map.take(&1, [:emoji, :count]))
+        })
+      end
+
+      {:ok, %{id: remark.id, circle_id: remark.circle_id, reactions: reactions}}
+    end
+  end
+
+  def react(_user, _id, _emoji, _active?), do: {:error, :bad_request}
+
+  def mark_read(user, circle_id, remark_id) do
+    with {:ok, circle} <- Repo.fetch(circles(user), circle_id),
+         {:ok, seen} <- seen(circle, remark_id) do
+      row = %{user_id: user.id, circle_id: circle.id, last_read_id: seen}
+
+      Repo.insert_all(Visit, [row],
+        conflict_target: [:user_id, :circle_id],
+        on_conflict:
+          from(v in Visit,
+            update: [
+              set: [last_read_id: fragment("GREATEST(?, EXCLUDED.last_read_id)", v.last_read_id)]
+            ]
+          )
+      )
+
+      {:ok, %{circle_id: circle.id, last_read_id: seen}}
     end
   end
 
@@ -90,7 +175,7 @@ defmodule Swooll.Floor do
     with {:ok, remark} <- Repo.fetch(query, id) do
       {:ok, _} =
         Repo.transact(fn ->
-          {deleted, _} = Repo.delete_all(from r in Remark, where: r.id == ^remark.id)
+          deleted = discard(from(r in Remark, where: r.id == ^remark.id, select: r.id))
           bump(remark.circle_id, inc: [remarks_count: -deleted])
           {:ok, deleted}
         end)
@@ -110,7 +195,11 @@ defmodule Swooll.Floor do
     if author in hidden, do: %{circle | origin: nil}, else: circle
   end
 
-  def veil(circle, _hidden), do: circle
+  def veil(%Remark{reply_to: %Remark{user_id: author}} = remark, hidden) do
+    if author in hidden, do: %{remark | reply_to: nil}, else: remark
+  end
+
+  def veil(other, _hidden), do: other
 
   defp circles(user) do
     from c in Circle,
@@ -122,7 +211,7 @@ defmodule Swooll.Floor do
     from r in Remark,
       where: r.circle_id == ^circle_id,
       where: r.user_id not in subquery(Social.hidden_ids(user.id)),
-      preload: :user
+      preload: [:user, :media, reply_to: :user]
   end
 
   defp matching(query, q) when is_binary(q) do
@@ -147,7 +236,77 @@ defmodule Swooll.Floor do
       |> Repo.all()
       |> Map.new()
 
-    Enum.map(circles, &veil(%{&1 | heat: Map.get(heat, &1.id, 0)}, hidden))
+    read =
+      from(v in Visit,
+        where: v.user_id == ^user.id and v.circle_id in ^ids,
+        select: {v.circle_id, v.last_read_id}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    Enum.map(
+      circles,
+      &veil(%{&1 | heat: Map.get(heat, &1.id, 0), last_read_id: read[&1.id]}, hidden)
+    )
+  end
+
+  defp dress(remarks, user) do
+    hidden = Social.relations(user.id).hidden
+    tally = tally(Enum.map(remarks, & &1.id), user)
+    Enum.map(remarks, &veil(%{&1 | reactions: Map.get(tally, &1.id, [])}, hidden))
+  end
+
+  defp tally(ids, user) do
+    from(r in Reaction,
+      where: r.remark_id in ^ids,
+      group_by: [r.remark_id, r.emoji],
+      order_by: [min(r.created_at), r.emoji],
+      select:
+        {r.remark_id,
+         %{
+           emoji: r.emoji,
+           count: count(),
+           mine: fragment("bool_or(? = ?)", r.user_id, type(^user.id, Ecto.UUID))
+         }}
+    )
+    |> Repo.all()
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+  end
+
+  defp seen(circle, nil), do: {:ok, circle.activity_id}
+
+  defp seen(circle, remark_id) do
+    query = from r in Remark, where: r.circle_id == ^circle.id
+
+    with {:ok, remark} <- Repo.fetch(query, remark_id) do
+      newer? = Repo.exists?(from r in query, where: r.id > ^remark.id)
+      {:ok, if(newer?, do: remark.id, else: max(circle.activity_id, remark.id))}
+    end
+  end
+
+  defp discard(remarks, target \\ nil) do
+    {:ok, deleted} =
+      Repo.transact(fn ->
+        media_ids = Media.ids_of_remarks(remarks)
+        Repo.delete_all(from m in Media.Media, where: m.id in ^media_ids)
+
+        {deleted, _} =
+          Repo.delete_all(target || from(r in Remark, where: r.id in subquery(remarks)))
+
+        Media.purge(media_ids)
+        {:ok, deleted}
+      end)
+
+    deleted
+  end
+
+  defp fetch_reply(_user, _circle, nil), do: {:ok, nil}
+
+  defp fetch_reply(user, circle, id) do
+    case fetch_remark(user, id) do
+      {:ok, %{circle_id: circle_id} = remark} when circle_id == circle.id -> {:ok, remark}
+      _ -> {:error, :not_found}
+    end
   end
 
   defp fetch_origin(_user, nil), do: {:ok, nil}
@@ -185,24 +344,43 @@ defmodule Swooll.Floor do
         user: user
     }
 
-    row = Map.take(remark, [:id, :circle_id, :user_id, :client_id, :body, :created_at])
+    row =
+      Map.take(remark, [
+        :id,
+        :circle_id,
+        :user_id,
+        :client_id,
+        :body,
+        :reply_to_id,
+        :created_at
+      ])
 
-    {:ok, inserted} =
+    result =
       Repo.transact(fn ->
-        {inserted, _} = Repo.insert_all(Remark, [row], on_conflict: :nothing)
-        if inserted == 1, do: warm(circle, remark)
-        {:ok, inserted}
+        with {1, _} <- Repo.insert_all(Remark, [row], on_conflict: :nothing),
+             {:ok, media} <- Media.attach(user, remark.media_ids, {:remark_id, remark.id}) do
+          warm(circle, remark)
+          {:ok, %{remark | media: media}}
+        else
+          {0, _} -> {:error, :already_said}
+          error -> error
+        end
       end)
 
-    if inserted == 1 do
-      announce(circle, remark)
-      {:ok, remark}
-    else
-      {:ok,
-       Repo.one!(
-         from r in remarks(user, circle.id),
-           where: r.client_id == ^remark.client_id and r.user_id == ^user.id
-       )}
+    case result do
+      {:ok, remark} ->
+        announce(circle, remark)
+        {:ok, remark}
+
+      {:error, :already_said} ->
+        said =
+          from r in remarks(user, circle.id),
+            where: r.client_id == ^remark.client_id and r.user_id == ^user.id
+
+        {:ok, [Repo.one!(said)] |> dress(user) |> hd()}
+
+      error ->
+        error
     end
   end
 
@@ -228,7 +406,7 @@ defmodule Swooll.Floor do
       circle_id: circle.id,
       remark_id: remark.id,
       user_id: remark.user_id,
-      body: String.slice(remark.body, 0, @preview)
+      body: String.slice(remark.body || "", 0, @preview)
     })
   end
 

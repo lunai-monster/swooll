@@ -95,6 +95,9 @@ defmodule Swooll.Media do
   def ids_of_message(message_id),
     do: Repo.all(from m in Media, where: m.message_id == ^message_id, select: m.id)
 
+  def ids_of_remarks(remarks),
+    do: Repo.all(from m in Media, where: m.remark_id in subquery(remarks), select: m.id)
+
   def ids_of_user(user_id),
     do: Repo.all(from m in Media, where: m.user_id == ^user_id, select: m.id)
 
@@ -163,7 +166,9 @@ defmodule Swooll.Media do
     count
   end
 
-  defp unattached, do: from(m in Media, where: is_nil(m.post_id) and is_nil(m.message_id))
+  defp unattached do
+    from m in Media, where: is_nil(m.post_id) and is_nil(m.message_id) and is_nil(m.remark_id)
+  end
 
   defp transcode(media, dir) do
     source = Path.join(dir, "source")
@@ -225,7 +230,9 @@ defmodule Swooll.Media do
     avatar? =
       Repo.exists?(from u in User, where: u.id == ^user.id and u.avatar_media_id == ^media.id)
 
-    if media.post_id || media.message_id || avatar?, do: {:error, :media_in_use}, else: :ok
+    if media.post_id || media.message_id || media.remark_id || avatar?,
+      do: {:error, :media_in_use},
+      else: :ok
   end
 
   defp upload_key(id), do: "uploads/#{id}"

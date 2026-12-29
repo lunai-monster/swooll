@@ -2,7 +2,7 @@ defmodule Swooll.MediaTest do
   use Swooll.DataCase
   use Oban.Testing, repo: Swooll.Repo
   import Swooll.Fixtures
-  alias Swooll.{Accounts, Chat, Events, FakeStorage, Feed, Media}
+  alias Swooll.{Accounts, Chat, Events, FakeStorage, Feed, Floor, Media}
   alias Swooll.Media.{ProcessWorker, PurgeWorker}
 
   @gps_marker "SECRET-GPS-POSITION"
@@ -169,6 +169,24 @@ defmodule Swooll.MediaTest do
 
     assert {:ok, %{avatar_media_id: nil}} =
              Accounts.update_profile(bia, %{"avatar_media_id" => nil})
+  end
+
+  test "media stays with a remark until its circle is gone", %{ana: ana} do
+    {:ok, circle} = Floor.open_circle(ana, %{"title" => "Fotos"})
+    photo = photo(ana)
+    attrs = %{"media_ids" => [photo.id], "client_id" => Ecto.UUID.generate()}
+    {:ok, %{body: nil, media: [_]}} = Floor.speak(ana, circle.id, attrs)
+    {:ok, %{media: [%{id: id}]}} = Floor.speak(ana, circle.id, attrs)
+    assert id == photo.id
+    assert {:error, :media_in_use} = Media.delete(ana, photo.id)
+
+    assert {:error, :media_unavailable} =
+             Floor.speak(ana, circle.id, %{"media_ids" => [photo.id]})
+
+    Repo.update_all(Media.Media, set: [updated_at: ~U[2020-01-01 00:00:00.000000Z]])
+    assert Media.delete_orphans() == 0
+    :ok = Floor.close_circle(ana, circle.id)
+    assert_enqueued(worker: PurgeWorker, args: %{media_id: photo.id})
   end
 
   test "media travels in a message, once, and leaves with it", %{ana: ana} do

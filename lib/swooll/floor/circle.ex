@@ -8,6 +8,7 @@ defmodule Swooll.Floor.Circle do
     field :activity_id, Ecto.UUID
     field :remarks_count, :integer, default: 0
     field :heat, :integer, virtual: true, default: 0
+    field :last_read_id, Ecto.UUID, virtual: true
     belongs_to :user, Swooll.Accounts.User
     belongs_to :parent, __MODULE__
     belongs_to :origin, Swooll.Floor.Remark

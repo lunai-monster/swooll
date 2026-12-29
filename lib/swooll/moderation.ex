@@ -92,7 +92,7 @@ defmodule Swooll.Moderation do
 
   defp find_target(user, :remark, id) do
     with {:ok, remark} <- Floor.fetch_remark(user, id),
-         do: {:ok, remark.user_id, %{"body" => remark.body}}
+         do: {:ok, remark.user_id, %{"body" => remark.body, "media" => evidence(remark.media)}}
   end
 
   defp find_target(_user, :user, id) do
