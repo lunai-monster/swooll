@@ -82,6 +82,12 @@ html:has(.list) #top { background: var(--color-page); }
   overflow-wrap: anywhere;
 }
 
+@utility heavy {
+  font-weight: 800;
+  -webkit-text-stroke: 0.01em currentColor;
+  letter-spacing: 0.004em;
+}
+
 @utility tick {
   display: none;
 }

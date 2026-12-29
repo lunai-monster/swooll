@@ -13,7 +13,7 @@ const LOOK: Record<Kind, string> = {
   divider: 'my-3 h-0.5 bg-line',
 }
 const INK = {
-  bold: 'font-extrabold',
+  bold: 'heavy',
   italic: 'italic',
   mark: 'rounded-sm bg-glow/30',
   strike: 'line-through opacity-60',

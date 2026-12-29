@@ -27,7 +27,7 @@ function Spans({ spans, links = true }: { spans: Span[] } & Options) {
       )
     }
     const inner = <Spans spans={span.spans} links={links} />
-    if (span.kind === 'bold') return <strong key={index} className="font-extrabold">{inner}</strong>
+    if (span.kind === 'bold') return <strong key={index} className="heavy">{inner}</strong>
     if (span.kind === 'italic') return <em key={index}>{inner}</em>
     if (span.kind === 'strike') return <s key={index} className="opacity-60">{inner}</s>
     if (span.kind === 'code') return <code key={index} className="rounded-[0.25em] bg-current/12 px-[0.3em] font-sans font-medium">{inner}</code>

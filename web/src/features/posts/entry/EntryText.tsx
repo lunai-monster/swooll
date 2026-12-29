@@ -28,7 +28,7 @@ export function EntryText({ text, size, expanded = false }: { text: string; size
   return (
     <div>
       <div className={cut ? 'max-h-[11rem] overflow-hidden' : undefined}>
-        <RichText blocks={blocks} className={`text-pretty ${SIZES[structured ? 'structured' : size](length)}`} />
+        <RichText blocks={blocks} className={`text-pretty has-[strong]:font-normal ${SIZES[structured ? 'structured' : size](length)}`} />
       </div>
       {cut ? (
         <button type="button" onClick={() => setWhole(true)} className="mt-1 min-h-11 font-semibold underline underline-offset-4">
