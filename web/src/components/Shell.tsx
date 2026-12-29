@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { conversationsQuery, unreadQuery } from '~/lib/queries'
+import { useFeedStyle } from '~/lib/useFeedStyle'
 import { useSession } from '~/lib/session'
 import { useChannel } from '~/lib/useChannel'
 import { Icon } from './Icon'
@@ -59,6 +60,19 @@ function Inbox() {
   )
 }
 
+function FeedSwitch() {
+  const { t, feed } = useSession()
+  const change = useFeedStyle()
+  const home = useMatchRoute()({ to: '/' })
+  if (!home) return null
+  const next = feed === 'stage' ? 'list' : 'stage'
+  return (
+    <button type="button" aria-label={t(`feed.${next}`)} title={t(`feed.${next}`)} onClick={() => change(next)} className={TOOL}>
+      <Icon name={next} />
+    </button>
+  )
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const { account, t } = useSession()
 
@@ -113,7 +127,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="flex items-center md:ml-2">
           {account ? (
-            <Inbox />
+            <>
+              <FeedSwitch />
+              <Inbox />
+            </>
           ) : (
             <label className={TOOL} title={t('nav.language')}>
               <Icon name="globe" />

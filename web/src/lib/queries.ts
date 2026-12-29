@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
 import {
   getConversations,
@@ -14,6 +14,7 @@ import {
   getSession,
   getThread,
   getWorkout,
+  type HomeCursor,
 } from '~/server/functions'
 import type { Result } from './types'
 
@@ -30,10 +31,17 @@ export const sessionQuery = queryOptions({
 })
 
 export const homeQuery = (explore: boolean) =>
-  queryOptions({
+  infiniteQueryOptions({
     queryKey: ['home', explore],
-    queryFn: async () => unwrap(await getHome({ data: explore })),
+    queryFn: async ({ pageParam }) => unwrap(await getHome({ data: { explore, cursor: pageParam } })),
+    initialPageParam: null as HomeCursor,
+    getNextPageParam: (page) => page.cursor,
     refetchInterval: 60_000,
+    select: ({ pages }) => ({
+      posts: [...new Map(pages.flatMap((page) => page.posts).map((post) => [post.id, post])).values()],
+      live: pages[0]?.live ?? [],
+      suggested: pages[0]?.suggested ?? false,
+    }),
   })
 
 export const profileQuery = (username: string) =>

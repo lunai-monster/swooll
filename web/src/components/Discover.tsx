@@ -1,9 +1,10 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 import { homeQuery, peopleQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
 import { Avatar } from './Avatar'
+import { More } from './More'
 import { PostTile } from './Post'
 import { Search } from './Search'
 
@@ -31,7 +32,8 @@ function People({ term }: { term: string }) {
 
 export function Discover() {
   const { t } = useSession()
-  const { data } = useSuspenseQuery(homeQuery(true))
+  const home = useSuspenseInfiniteQuery(homeQuery(true))
+  const { data } = home
   const [term, setTerm] = useState('')
   const wanted = useDeferredValue(term.trim())
   return (
@@ -44,13 +46,16 @@ export function Discover() {
         ) : data.posts.length === 0 ? (
           <p className="text-2xl">{t('home.quiet')}</p>
         ) : (
-          <ul className="grid grid-flow-dense grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-            {data.posts.map((post, index) => (
-              <li key={post.id} className={index % 7 === 0 ? 'col-span-2 row-span-2' : ''}>
-                <PostTile post={post} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="grid grid-flow-dense grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+              {data.posts.map((post, index) => (
+                <li key={post.id} className={index % 7 === 0 ? 'col-span-2 row-span-2' : ''}>
+                  <PostTile post={post} />
+                </li>
+              ))}
+            </ul>
+            <More query={home} />
+          </>
         )}
       </div>
     </div>

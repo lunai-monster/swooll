@@ -21,7 +21,7 @@ import type {
   Workout,
   WorkoutSet,
 } from '~/lib/types'
-import { call, cookieOptions, LOCALE, SESSION } from './backend.server'
+import { call, cookieOptions, FEED, LOCALE, SESSION } from './backend.server'
 
 const text = (value: unknown, limit = 200) => {
   if (typeof value !== 'string' || value.length > limit) throw new Error('invalid input')
@@ -37,13 +37,16 @@ const segment = (value: unknown) => encodeURIComponent(text(value))
 type Toggle = { id: string; active: boolean }
 const toggle = (value: Toggle): Toggle => ({ id: segment(value.id), active: value.active === true })
 
-export type Session = { account: Account | null; locale: Locale; origin: string }
+export type FeedStyle = 'list' | 'stage'
+const feedStyle = (value: unknown): FeedStyle => (value === 'stage' ? 'stage' : 'list')
+
+export type Session = { account: Account | null; locale: Locale; origin: string; feed: FeedStyle }
 
 export const getSession = createServerFn().handler(async (): Promise<Session> => {
   const me = getCookie(SESSION) ? await call<Account>('/me') : null
   const account = me?.ok ? me.data : null
   const locale = matchLocale(getCookie(LOCALE) ?? account?.locale ?? getRequestHeader('accept-language'))
-  return { account, locale, origin: process.env.SITE_URL ?? getRequestUrl().origin }
+  return { account, locale, origin: process.env.SITE_URL ?? getRequestUrl().origin, feed: feedStyle(getCookie(FEED)) }
 })
 
 export const getProfile = createServerFn()
@@ -131,19 +134,33 @@ export const setLocale = createServerFn({ method: 'POST' })
     if (getCookie(SESSION)) await call('/me', { method: 'PATCH', body: { locale } })
   })
 
+export const setFeed = createServerFn({ method: 'POST' })
+  .validator(feedStyle)
+  .handler(({ data }) => {
+    setCookie(FEED, data, cookieOptions)
+  })
+
+export type HomeCursor = { after: string; suggested: boolean } | null
+
 export const getHome = createServerFn()
-  .validator((explore: boolean) => explore === true)
-  .handler(async ({ data: explore }) => {
-    const [posts, live] = await Promise.all([
-      call<Post[]>(explore ? '/explore' : '/feed'),
-      call<Workout[]>('/live'),
+  .validator((data: { explore: boolean; cursor: HomeCursor }) => ({
+    explore: data.explore === true,
+    after: data.cursor ? segment(data.cursor.after) : null,
+    suggested: data.cursor?.suggested === true,
+  }))
+  .handler(async ({ data: { explore, after, suggested } }) => {
+    const page = (path: string) => call<Post[]>(after ? `${path}?cursor=${after}` : path)
+    const [own, live] = await Promise.all([
+      page(explore || suggested ? '/explore' : '/feed'),
+      after ? { ok: true as const, data: [] } : call<Workout[]>('/live'),
     ])
-    if (!posts.ok) return posts
+    if (!own.ok) return own
     if (!live.ok) return live
-    const suggested = !explore && posts.data.length === 0
-    const shown = suggested ? await call<Post[]>('/explore') : posts
-    if (!shown.ok) return shown
-    return { ok: true as const, data: { posts: shown.data, live: live.data, suggested } }
+    const lonely = suggested || (!explore && !after && own.data.length === 0)
+    const posts = lonely && !suggested ? await page('/explore') : own
+    if (!posts.ok) return posts
+    const cursor: HomeCursor = posts.next ? { after: posts.next, suggested: lonely } : null
+    return { ok: true as const, data: { posts: posts.data, live: live.data, suggested: lonely, cursor } }
   })
 
 export const setFollow = createServerFn({ method: 'POST' })

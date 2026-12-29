@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { weight } from '~/lib/format'
@@ -9,6 +9,7 @@ import { useOneByOne } from '~/lib/useOneByOne'
 import { pick, volume } from '~/lib/weight'
 import { Avatar } from './Avatar'
 import { Dither } from './Dither'
+import { More } from './More'
 import { art, Byline, tone } from './Post'
 import { Load } from './Workout'
 
@@ -187,9 +188,10 @@ function PostSlide({ post }: { post: Post }) {
   return <TextSlide post={post} />
 }
 
-export function Feed() {
+export function StageFeed() {
   const { t } = useSession()
-  const { data } = useSuspenseQuery(homeQuery(false))
+  const home = useSuspenseInfiniteQuery(homeQuery(false))
+  const { data } = home
   const { posts, live, suggested } = data
   const list = useOneByOne<HTMLUListElement>()
   const shown = Math.ceil(posts.length / 2)
@@ -218,6 +220,7 @@ export function Feed() {
           <LiveSlide key={workout.id} workout={workout} />
         ))}
       </ul>
+      <More query={home} />
     </>
   )
 }

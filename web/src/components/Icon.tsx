@@ -11,6 +11,9 @@ const PATHS = {
   close: 'M6 6l12 12M18 6 6 18',
   back: 'M19 12H5M11 6l-6 6 6 6',
   gym: 'M3 12h18M6 7v10M9 5v14M15 5v14M18 7v10',
+  list: 'M4 6h16M4 12h16M4 18h16',
+  stage: 'M4.500 7.500h15v9h-15zM8 3.500h8M8 20.500h8',
+  up: 'M12 19V5M6 11l6-6 6 6',
   join: 'M12 5v14M5 12h14',
 }
 

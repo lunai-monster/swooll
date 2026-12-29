@@ -5,6 +5,7 @@ const BASE = process.env.API_URL ?? 'http://localhost:4000'
 
 export const SESSION = 'swooll_session'
 export const LOCALE = 'swooll_locale'
+export const FEED = 'swooll_feed'
 
 export const cookieOptions = {
   httpOnly: true,
@@ -42,7 +43,7 @@ export async function call<T>(path: string, options: Options = {}): Promise<Resu
     }
     const text = await response.text()
     const payload = text ? JSON.parse(text) : { data: null }
-    if (response.ok) return { ok: true, data: payload.data as T }
+    if (response.ok) return { ok: true, data: payload.data as T, next: payload.meta?.next_cursor ?? null }
     return { ok: false, error: payload.error }
   } catch (cause) {
     console.error('backend request failed', path, cause)

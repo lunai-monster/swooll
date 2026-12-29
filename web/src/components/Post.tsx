@@ -47,7 +47,7 @@ function Gallery({ media, name, open }: { media: Media[]; name: string; open: bo
   )
 }
 
-function RespectButton({ post }: { post: Post }) {
+export function RespectButton({ post }: { post: Post }) {
   const { account, t } = useSession()
   const client = useQueryClient()
   const navigate = useNavigate()

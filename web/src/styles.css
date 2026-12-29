@@ -36,7 +36,8 @@
   h1, h2, h3 { text-wrap: balance; }
 }
 
-html:has(.feed) #top { position: fixed; }
+html:has(.feed, .list) #top { position: fixed; }
+html:has(.list) #top { background: var(--color-page); }
 
 @utility display {
   font-weight: 500;

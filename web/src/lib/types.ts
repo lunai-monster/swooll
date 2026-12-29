@@ -80,7 +80,7 @@ export type ApiError = {
   fields?: Record<string, { code: string; message: string }[]>
 }
 
-export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError }
+export type Result<T> = { ok: true; data: T; next?: string | null } | { ok: false; error: ApiError }
 
 export type Gym = { id: string; name: string; city: string; region: string | null; country: string; active_count: number }
 

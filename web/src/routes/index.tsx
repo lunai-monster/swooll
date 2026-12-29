@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { Dither } from '~/components/Dither'
-import { Feed } from '~/components/Feed'
+import { ListFeed } from '~/components/ListFeed'
+import { StageFeed } from '~/components/StageFeed'
 import { Words } from '~/components/Post'
 import { LiveBadge, Load, SetBars } from '~/components/Workout'
 import { weight } from '~/lib/format'
@@ -14,7 +15,7 @@ import { pick } from '~/lib/weight'
 export const Route = createFileRoute('/')({
   loader: async ({ context: { queryClient, session } }) => {
     if (!session.account) return
-    await queryClient.ensureQueryData(homeQuery(false))
+    await queryClient.ensureInfiniteQueryData(homeQuery(false))
   },
   head: ({ match }) => {
     const { session } = match.context
@@ -194,6 +195,6 @@ function Welcome() {
 }
 
 function Home() {
-  const { account } = useSession()
-  return account ? <Feed /> : <Welcome />
+  const { account, feed } = useSession()
+  return account ? feed === 'stage' ? <StageFeed /> : <ListFeed account={account} /> : <Welcome />
 }

@@ -8,7 +8,7 @@ export const Route = createFileRoute('/explore')({
   beforeLoad: ({ context: { session } }) => {
     if (!session.account) throw redirect({ to: '/login' })
   },
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(homeQuery(true)),
+  loader: ({ context: { queryClient } }) => queryClient.ensureInfiniteQueryData(homeQuery(true)),
   head: ({ match: { context } }) => {
     const { t } = translator(context.session.locale)
     return seo(context.session, { title: `${t('nav.explore')} · Swooll`, description: t('meta.description'), hidden: true })

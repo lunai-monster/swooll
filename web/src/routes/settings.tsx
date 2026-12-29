@@ -10,6 +10,7 @@ import { sessionQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
 import type { Account } from '~/lib/types'
 import { upload } from '~/lib/upload'
+import { useFeedStyle } from '~/lib/useFeedStyle'
 import { useAction } from '~/lib/useAction'
 import { confirmEmail, type ProfileChanges, requestCode, signOut, updateMe } from '~/server/functions'
 
@@ -138,7 +139,8 @@ function EmailForm() {
 }
 
 function SettingsPage() {
-  const { t, account } = useSession()
+  const { t, account, feed } = useSession()
+  const changeFeed = useFeedStyle()
   const logout = useAction(async () => {
     await signOut()
     window.location.assign('/')
@@ -152,6 +154,17 @@ function SettingsPage() {
         <ProfileForm account={account} />
         <div className="grid gap-3">
           {!account.email_confirmed && <EmailForm />}
+          <Panel title={t('nav.start')}>
+            <Choice
+              label={t('feed.style')}
+              value={feed}
+              onChange={changeFeed}
+              options={[
+                ['list', t('feed.listShort')],
+                ['stage', t('feed.stageShort')],
+              ]}
+            />
+          </Panel>
           <Panel title={t('nav.language')}>
             <LanguageSelect className={`${INPUT} h-12`} />
           </Panel>

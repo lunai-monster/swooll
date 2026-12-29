@@ -110,7 +110,8 @@
     "deleteSure": "Eliminar para siempre",
     "commentLabel": "Escribe un comentario",
     "send": "Enviar",
-    "loginComment": "Entra para comentar"
+    "loginComment": "Entra para comentar",
+    "expand": "Leer todo"
   },
   "error": {
     "missing": "No encontramos esta página",
@@ -219,5 +220,16 @@
     "one": "Primera dominada con 20 kg. Grité.",
     "two": "5:10 de la mañana. Solo yo y la barra.",
     "three": "Dos años parada. Hoy, la barra vacía."
+  },
+  "feed": {
+    "style": "Estilo del feed",
+    "list": "Ver en lista",
+    "stage": "Ver de uno en uno",
+    "listShort": "Lista",
+    "stageShort": "De uno en uno",
+    "fresh_one": "{{count}} publicación nueva",
+    "fresh_other": "{{count}} publicaciones nuevas",
+    "fresh_many": "{{count}} publicaciones nuevas",
+    "more": "Cargar más"
   }
 }

@@ -110,7 +110,8 @@
     "deleteSure": "Excluir de vez",
     "commentLabel": "Escreva um comentário",
     "send": "Enviar",
-    "loginComment": "Entre para comentar"
+    "loginComment": "Entre para comentar",
+    "expand": "Ler tudo"
   },
   "error": {
     "missing": "Não encontramos esta página",
@@ -219,5 +220,16 @@
     "one": "Primeira barra fixa com 20 kg. Gritei.",
     "two": "5h10 da manhã. Só eu e a barra.",
     "three": "Dois anos parada. Hoje, a barra vazia."
+  },
+  "feed": {
+    "style": "Estilo do feed",
+    "list": "Ver em lista",
+    "stage": "Ver um por vez",
+    "listShort": "Lista",
+    "stageShort": "Um por vez",
+    "fresh_one": "{{count}} post novo",
+    "fresh_other": "{{count}} posts novos",
+    "fresh_many": "{{count}} posts novos",
+    "more": "Carregar mais"
   }
 }

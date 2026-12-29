@@ -110,7 +110,8 @@
     "deleteSure": "Delete for good",
     "commentLabel": "Write a comment",
     "send": "Send",
-    "loginComment": "Log in to comment"
+    "loginComment": "Log in to comment",
+    "expand": "Read more"
   },
   "error": {
     "missing": "We could not find this",
@@ -219,5 +220,16 @@
     "one": "First pull-up with 20 kg. I yelled.",
     "two": "5:10 am. Just me and the bar.",
     "three": "Two years off. Today, the empty bar."
+  },
+  "feed": {
+    "style": "Feed style",
+    "list": "View as a list",
+    "stage": "View one at a time",
+    "listShort": "List",
+    "stageShort": "One at a time",
+    "fresh_one": "{{count}} new post",
+    "fresh_other": "{{count}} new posts",
+    "fresh_many": "{{count}} new posts",
+    "more": "Load more"
   }
 }
