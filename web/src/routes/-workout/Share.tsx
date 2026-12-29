@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { FormError } from '~/components/form/FormError'
 import { homesKey } from '~/features/feed/keys'
-import { createPost } from '~/features/posts/functions'
+import { createPost } from '~/features/posts/posts.functions'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
 import { useRefresh } from '~/lib/useRefresh'

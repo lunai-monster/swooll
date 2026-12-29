@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getLegal, getSession } from './functions'
 import { legalKey, sessionKey } from './keys'
+import { getLegal, getSession } from './session.functions'
 
 export const sessionQuery = queryOptions({
   queryKey: sessionKey,

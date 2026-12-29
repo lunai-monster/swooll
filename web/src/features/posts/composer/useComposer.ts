@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { homesKey } from '~/features/feed/keys'
 import { explainUpload, upload } from '~/features/media/upload'
-import { createPost } from '~/features/posts/functions'
+import { createPost } from '~/features/posts/posts.functions'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'

@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
-import type { Session } from './functions'
+import type { Session } from './session.functions'
 
 export function requireAccount({ context: { session } }: { context: { session: Session } }) {
   if (!session.account) throw redirect({ to: '/login' })

@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getPost } from './functions'
 import { postKey } from './keys'
+import { getPost } from './posts.functions'
 
 export const postQuery = (id: string) =>
   queryOptions({

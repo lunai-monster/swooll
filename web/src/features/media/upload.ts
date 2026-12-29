@@ -1,5 +1,5 @@
 import type { ApiError, Result } from '~/lib/result'
-import { completeUpload, createUpload, getMedia } from './functions'
+import { completeUpload, createUpload, getMedia } from './media.functions'
 import type { Media } from './types'
 
 export const ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime'

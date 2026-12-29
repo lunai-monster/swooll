@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getConversations, getThread } from './functions'
 import { conversationsKey, threadKey } from './keys'
+import { getConversations, getThread } from './messages.functions'
 
 export const conversationsQuery = queryOptions({
   queryKey: conversationsKey,

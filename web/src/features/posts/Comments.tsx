@@ -8,8 +8,8 @@ import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
 import { useRefresh } from '~/lib/useRefresh'
-import { addComment } from './functions'
 import { postKey } from './keys'
+import { addComment } from './posts.functions'
 import type { Comment } from './types'
 
 export function CommentForm({ id }: { id: string }) {

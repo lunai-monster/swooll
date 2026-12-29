@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type FeedStyle, setFeed } from '~/features/session/functions'
 import { sessionQuery } from '~/features/session/queries'
+import { type FeedStyle, setFeed } from '~/features/session/session.functions'
 
 export function useFeedStyle() {
   const client = useQueryClient()

@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getPeople, getProfile } from './functions'
 import { peopleKey, profileKey } from './keys'
+import { getPeople, getProfile } from './people.functions'
 
 export const profileQuery = (username: string) =>
   queryOptions({

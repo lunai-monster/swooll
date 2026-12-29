@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getExercises, getWorkout } from './functions'
 import { exercisesKey, workoutKey } from './keys'
+import { getExercises, getWorkout } from './workouts.functions'
 
 export const workoutQuery = (id: string) =>
   queryOptions({

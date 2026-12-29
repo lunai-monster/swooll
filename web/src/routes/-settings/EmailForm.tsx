@@ -1,6 +1,6 @@
 import { Field } from '~/components/form/Field'
 import { FormError } from '~/components/form/FormError'
-import { confirmEmail, requestCode } from '~/features/session/functions'
+import { confirmEmail, requestCode } from '~/features/session/session.functions'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
 import { useStoreAccount } from './useStoreAccount'

@@ -1,5 +1,5 @@
 import { drawGravity } from '~/components/dither/blackHole'
-import type { FeedStyle } from '~/features/session/functions'
+import type { FeedStyle } from '~/features/session/session.functions'
 import { yieldToClicks } from '~/lib/transitions/yield'
 
 const FINE = 4

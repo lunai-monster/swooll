@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getNotifications } from './functions'
 import { notificationsKey, unreadKey } from './keys'
+import { getNotifications } from './notifications.functions'
 
 export const notificationsQuery = queryOptions({
   queryKey: notificationsKey,

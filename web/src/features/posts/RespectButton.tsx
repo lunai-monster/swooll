@@ -6,8 +6,8 @@ import { profilesKey } from '~/features/people/keys'
 import { useSession } from '~/features/session/useSession'
 import { useToggle } from '~/lib/useToggle'
 import { ACTION } from './action'
-import { setRespect } from './functions'
 import { postKey } from './keys'
+import { setRespect } from './posts.functions'
 import type { Post } from './types'
 
 const SPARKS = Array.from({ length: 16 }, (_, index) => {

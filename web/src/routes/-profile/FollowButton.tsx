@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { homesKey } from '~/features/feed/keys'
-import { setFollow } from '~/features/people/functions'
 import { profileKey } from '~/features/people/keys'
+import { setFollow } from '~/features/people/people.functions'
 import type { Profile } from '~/features/people/types'
 import { useSession } from '~/features/session/useSession'
 import { useToggle } from '~/lib/useToggle'

@@ -1,6 +1,6 @@
 import { infiniteQueryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getHome, type HomeCursor } from './functions'
+import { getHome, type HomeCursor } from './feed.functions'
 import { homeKey } from './keys'
 
 export const homeQuery = (explore: boolean) =>
