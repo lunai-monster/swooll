@@ -1,11 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useRouter } from '@tanstack/react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { LOCALES, type Locale } from '~/lib/locale'
-import { sessionQuery } from '~/lib/queries'
+import { conversationsQuery, unreadQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
-import { setLocale, signOut } from '~/server/functions'
+import { useChannel } from '~/lib/useChannel'
 import { Icon } from './Icon'
+import { LanguageSelect } from './Language'
 
 export function Logo() {
   return (
@@ -23,39 +23,55 @@ const ITEM =
   'relative flex items-center gap-2 font-medium whitespace-nowrap transition-opacity hover:opacity-100 max-md:min-h-14 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:text-xs md:min-h-11 md:opacity-80 aria-[current=page]:opacity-100 aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-current max-md:aria-[current=page]:text-glow max-md:aria-[current=page]:after:inset-x-6 max-md:aria-[current=page]:after:top-0 md:aria-[current=page]:after:bottom-1.5'
 const TOOL = 'relative grid size-11 place-items-center rounded-lg hover:bg-white/15 has-focus-visible:outline-2 has-focus-visible:outline-glow'
 
-export function Shell({ children }: { children: ReactNode }) {
-  const { account, locale, t } = useSession()
-  const router = useRouter()
+function Inbox() {
+  const { t } = useSession()
   const client = useQueryClient()
-  const reload = async () => {
-    await client.resetQueries()
-    await router.invalidate()
-  }
-  const language = useMutation({
-    mutationFn: (value: string) => setLocale({ data: value as Locale }),
-    onSuccess: reload,
-  })
-  const logout = useMutation({
-    mutationFn: () => signOut(),
-    onSuccess: async () => {
-      client.setQueryData(sessionQuery.queryKey, (session) => session && { ...session, account: null })
-      await router.invalidate()
-      await router.navigate({ to: '/' })
-      client.removeQueries({ queryKey: ['home'] })
-      await reload()
+  const { data: unread } = useQuery(unreadQuery)
+  const { data: conversations } = useQuery(conversationsQuery)
+  const waiting = conversations?.some((conversation) => conversation.unread_count > 0)
+  const count = (value: number) => client.setQueryData(unreadQuery.queryKey, value)
+  useChannel('me', {
+    onJoin: (reply) => count(reply.unread_notifications),
+    onEvent: (event, payload) => {
+      if (event.startsWith('notification')) count(payload.unread_count)
+      if (event === 'notification.created') void client.invalidateQueries({ queryKey: ['notifications'] })
+      if (event.startsWith('message') || event.startsWith('conversation'))
+        void client.invalidateQueries({ queryKey: ['conversations'] })
+      if (event.startsWith('post') || event.startsWith('workout') || event.startsWith('relations'))
+        void client.invalidateQueries({ queryKey: ['home'] })
     },
   })
+  return (
+    <>
+      <Link to="/messages" aria-label={t('nav.messages')} title={t('nav.messages')} className={TOOL}>
+        <Icon name="comment" />
+        {waiting && <i className="absolute top-1.5 right-1.5 size-3 rounded-full border-2 border-page bg-glow" />}
+      </Link>
+      <Link to="/activity" aria-label={t('nav.activity')} title={t('nav.activity')} className={TOOL}>
+        <Icon name="bell" />
+        {unread > 0 && (
+          <b className="absolute top-0.5 right-0 min-w-5 rounded-md bg-white px-1 text-center text-xs/5 font-semibold text-page">
+            {Math.min(unread, 99)}
+          </b>
+        )}
+      </Link>
+    </>
+  )
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const { account, t } = useSession()
 
   return (
     <div className="relative min-h-dvh">
       <a href="#content" className="btn btn-main fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">
         {t('nav.skip')}
       </a>
-      <header className="absolute inset-x-0 top-0 z-30 flex h-18 items-center justify-between gap-6 px-4 md:px-8">
+      <header style={{ viewTransitionName: 'header' }} className="absolute inset-x-0 top-0 z-30 flex h-18 items-center justify-between gap-6 px-4 md:px-8">
         <Link to="/" aria-label={t('nav.home')}>
           <Logo />
         </Link>
-        <nav className="flex border-line max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-page md:ml-auto md:gap-8">
+        <nav className="flex border-line max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-page md:ml-auto md:items-center md:gap-8">
           <Link to="/" className={ITEM}>
                 <Icon name="home" className="size-5 md:hidden" />
                 {t('nav.start')}
@@ -65,6 +81,17 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link to="/explore" className={ITEM}>
                 <Icon name="explore" className="size-5 md:hidden" />
                 {t('nav.explore')}
+              </Link>
+              <Link
+                to="/new"
+                className={`${ITEM} md:order-last md:rounded-lg md:bg-white md:px-5 md:font-semibold md:text-page md:opacity-100 md:after:hidden`}
+              >
+                <Icon name="join" className="size-5" />
+                {t('nav.new')}
+              </Link>
+              <Link to="/gyms" className={ITEM}>
+                <Icon name="gym" className="size-5 md:hidden" />
+                {t('nav.gyms')}
               </Link>
               <Link to="/@{$username}" params={{ username: account.username }} className={ITEM}>
                 <Icon name="person" className="size-5 md:hidden" />
@@ -84,26 +111,14 @@ export function Shell({ children }: { children: ReactNode }) {
             </>
           )}
         </nav>
-        <div className="flex md:ml-2">
-          <label className={TOOL} title={t('nav.language')}>
-            <Icon name="globe" />
-            <span className="sr-only">{t('nav.language')}</span>
-            <select
-              value={locale}
-              onChange={(event) => language.mutate(event.target.value)}
-              className="absolute inset-0 w-full cursor-pointer opacity-0"
-            >
-              {Object.entries(LOCALES).map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {account && (
-            <button type="button" aria-label={t('nav.logout')} title={t('nav.logout')} onClick={() => logout.mutate()} className={TOOL}>
-              <Icon name="logout" />
-            </button>
+        <div className="flex items-center md:ml-2">
+          {account ? (
+            <Inbox />
+          ) : (
+            <label className={TOOL} title={t('nav.language')}>
+              <Icon name="globe" />
+              <LanguageSelect className="absolute inset-0 w-full cursor-pointer opacity-0" />
+            </label>
           )}
         </div>
       </header>

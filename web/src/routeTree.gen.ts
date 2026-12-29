@@ -11,9 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
+import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as NewRouteImport } from './routes/new'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as GymsIndexRouteImport } from './routes/gyms.index'
+import { Route as GymsIdRouteImport } from './routes/gyms.$id'
+import { Route as MessagesIndexRouteImport } from './routes/messages.index'
+import { Route as MessagesIdRouteImport } from './routes/messages.$id'
 import { Route as PIdRouteImport } from './routes/p.$id'
 import { Route as WIdRouteImport } from './routes/w.$id'
 
@@ -28,6 +36,11 @@ const AtChar123usernameChar125Route =
     path: '/@{$username}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ActivityRoute = ActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
@@ -38,10 +51,45 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewRoute = NewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
+} as any)
+const GymsIndexRoute = GymsIndexRouteImport.update({
+  id: '/gyms/',
+  path: '/gyms/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GymsIdRoute = GymsIdRouteImport.update({
+  id: '/gyms/$id',
+  path: '/gyms/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesIndexRoute = MessagesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MessagesRoute,
+} as any)
+const MessagesIdRoute = MessagesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => MessagesRoute,
 } as any)
 const PIdRoute = PIdRouteImport.update({
   id: '/p/$id',
@@ -57,69 +105,121 @@ const WIdRoute = WIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
+  '/activity': typeof ActivityRoute
   '/explore': typeof ExploreRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRouteWithChildren
+  '/new': typeof NewRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/gyms/$id': typeof GymsIdRoute
+  '/messages/$id': typeof MessagesIdRoute
   '/p/$id': typeof PIdRoute
   '/w/$id': typeof WIdRoute
+  '/gyms/': typeof GymsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
+  '/activity': typeof ActivityRoute
   '/explore': typeof ExploreRoute
   '/login': typeof LoginRoute
+  '/new': typeof NewRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/gyms/$id': typeof GymsIdRoute
+  '/messages/$id': typeof MessagesIdRoute
   '/p/$id': typeof PIdRoute
   '/w/$id': typeof WIdRoute
+  '/gyms': typeof GymsIndexRoute
+  '/messages': typeof MessagesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
+  '/activity': typeof ActivityRoute
   '/explore': typeof ExploreRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRouteWithChildren
+  '/new': typeof NewRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/gyms/$id': typeof GymsIdRoute
+  '/messages/$id': typeof MessagesIdRoute
   '/p/$id': typeof PIdRoute
   '/w/$id': typeof WIdRoute
+  '/gyms/': typeof GymsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/@{$username}'
+    | '/activity'
     | '/explore'
     | '/login'
+    | '/messages'
+    | '/new'
+    | '/settings'
     | '/signup'
+    | '/gyms/$id'
+    | '/messages/$id'
     | '/p/$id'
     | '/w/$id'
+    | '/gyms/'
+    | '/messages/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/@{$username}'
+    | '/activity'
     | '/explore'
     | '/login'
+    | '/new'
+    | '/settings'
     | '/signup'
+    | '/gyms/$id'
+    | '/messages/$id'
     | '/p/$id'
     | '/w/$id'
+    | '/gyms'
+    | '/messages'
   id:
     | '__root__'
     | '/'
     | '/@{$username}'
+    | '/activity'
     | '/explore'
     | '/login'
+    | '/messages'
+    | '/new'
+    | '/settings'
     | '/signup'
+    | '/gyms/$id'
+    | '/messages/$id'
     | '/p/$id'
     | '/w/$id'
+    | '/gyms/'
+    | '/messages/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
+  ActivityRoute: typeof ActivityRoute
   ExploreRoute: typeof ExploreRoute
   LoginRoute: typeof LoginRoute
+  MessagesRoute: typeof MessagesRouteWithChildren
+  NewRoute: typeof NewRoute
+  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
+  GymsIdRoute: typeof GymsIdRoute
   PIdRoute: typeof PIdRoute
   WIdRoute: typeof WIdRoute
+  GymsIndexRoute: typeof GymsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -138,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activity': {
+      id: '/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof ActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/explore': {
       id: '/explore'
       path: '/explore'
@@ -152,12 +259,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new': {
+      id: '/new'
+      path: '/new'
+      fullPath: '/new'
+      preLoaderRoute: typeof NewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/gyms/': {
+      id: '/gyms/'
+      path: '/gyms'
+      fullPath: '/gyms/'
+      preLoaderRoute: typeof GymsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gyms/$id': {
+      id: '/gyms/$id'
+      path: '/gyms/$id'
+      fullPath: '/gyms/$id'
+      preLoaderRoute: typeof GymsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages/': {
+      id: '/messages/'
+      path: '/'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof MessagesIndexRouteImport
+      parentRoute: typeof MessagesRoute
+    }
+    '/messages/$id': {
+      id: '/messages/$id'
+      path: '/$id'
+      fullPath: '/messages/$id'
+      preLoaderRoute: typeof MessagesIdRouteImport
+      parentRoute: typeof MessagesRoute
     }
     '/p/$id': {
       id: '/p/$id'
@@ -176,14 +332,34 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface MessagesRouteChildren {
+  MessagesIdRoute: typeof MessagesIdRoute
+  MessagesIndexRoute: typeof MessagesIndexRoute
+}
+
+const MessagesRouteChildren: MessagesRouteChildren = {
+  MessagesIdRoute: MessagesIdRoute,
+  MessagesIndexRoute: MessagesIndexRoute,
+}
+
+const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
+  MessagesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
+  ActivityRoute: ActivityRoute,
   ExploreRoute: ExploreRoute,
   LoginRoute: LoginRoute,
+  MessagesRoute: MessagesRouteWithChildren,
+  NewRoute: NewRoute,
+  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
+  GymsIdRoute: GymsIdRoute,
   PIdRoute: PIdRoute,
   WIdRoute: WIdRoute,
+  GymsIndexRoute: GymsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

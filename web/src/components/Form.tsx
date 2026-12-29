@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useSession } from '~/lib/session'
-import type { ApiError } from '~/lib/types'
+import type { ApiError, Visibility } from '~/lib/types'
 import { Dither } from './Dither'
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }
@@ -66,4 +66,44 @@ export function AuthLayout({ title, children }: { title: string; children: React
       </div>
     </section>
   )
+}
+
+export const INPUT =
+  'w-full rounded-lg border border-line bg-soft px-4 text-base transition-colors placeholder:text-mute hover:border-mute'
+
+export function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: T
+  options: readonly (readonly [T, string])[]
+  onChange: (value: T) => void
+}) {
+  return (
+    <div>
+      <p className="mb-2 font-medium">{label}</p>
+      <div role="group" aria-label={label} className="flex gap-1 rounded-lg bg-soft p-1 text-ink">
+        {options.map(([key, name]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={value === key}
+            onClick={() => onChange(key)}
+            className="min-h-10 flex-1 truncate rounded-md px-2 font-semibold text-mute aria-pressed:bg-white aria-pressed:text-page"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function VisibilityChoice({ value, onChange }: { value: Visibility; onChange: (value: Visibility) => void }) {
+  const { t } = useSession()
+  const options = (['public', 'followers', 'private'] as const).map((key) => [key, t(`privacy.${key}`)] as const)
+  return <Choice label={t('create.who')} value={value} options={options} onChange={onChange} />
 }

@@ -110,6 +110,47 @@ function Privacy() {
   )
 }
 
+const SAMPLES = [
+  { kind: 'rays', text: 'tour.one' },
+  { kind: 'ridge', text: 'tour.two' },
+  { kind: 'ripple', text: 'tour.three' },
+] as const
+const FEATURES = ['records', 'plates', 'chat', 'photos'] as const
+
+function Tour() {
+  const { t, unit, locale } = useSession()
+  const last = EXAMPLE.at(-1)!
+  return (
+    <section className="px-4 pt-16 pb-12 md:px-8 md:pt-28">
+      <h2 className="mb-5 text-lg">{t('tour.samples')}</h2>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {SAMPLES.map(({ kind, text }) => (
+          <li key={kind} className="@container relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-card">
+            <Dither kind={kind} seed={text} level={0.5} clear="bottom" moving className="absolute inset-0 -z-10" />
+            <p className="p-[6cqw] text-[8cqw] leading-[1.05] font-medium tracking-[-0.04em]">{t(text)}</p>
+          </li>
+        ))}
+        <li className="@container relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-card">
+          <Dither kind="vortex" seed="sample" level={0.6} clear="bottom" moving className="absolute inset-0 -z-10" />
+          <p className="px-[6cqw] text-[6cqw] font-medium">{t('live.squat')}</p>
+          <p className="led px-[6cqw] pb-[6cqw] text-[24cqw]">
+            <Load value={weight(pick(last, unit), unit, locale)} />
+          </p>
+        </li>
+      </ul>
+      <h2 className="display mt-20 mb-10 max-w-[12ch] text-[clamp(3.200rem,8.500vw,8.500rem)] md:mt-32">{t('tour.title')}</h2>
+      <dl className="divide-y divide-line border-y border-line">
+        {FEATURES.map((key) => (
+          <div key={key} className="grid items-baseline gap-x-10 gap-y-2 py-7 md:grid-cols-[3fr_2fr]">
+            <dt className="text-3xl/tight font-medium tracking-[-0.04em] md:text-5xl">{t(`tour.${key}`)}</dt>
+            <dd className="max-w-[44ch] text-lg/snug text-mute">{t(`tour.${key}Body`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 function Welcome() {
   const { t, unit } = useSession()
   return (
@@ -150,6 +191,7 @@ function Welcome() {
           </div>
         </section>
       </div>
+      <Tour />
     </>
   )
 }

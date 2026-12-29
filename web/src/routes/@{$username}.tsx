@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { Dither } from '~/components/Dither'
+import { FormError } from '~/components/Form'
+import { Icon } from '~/components/Icon'
 import { PostTile } from '~/components/Post'
 import { Figure, Load, WorkoutTile } from '~/components/Workout'
 import { month, number, weight } from '~/lib/format'
@@ -12,7 +14,8 @@ import { seo } from '~/lib/seo'
 import { useSession } from '~/lib/session'
 import type { Profile } from '~/lib/types'
 import { pick } from '~/lib/weight'
-import { setFollow } from '~/server/functions'
+import { useAction } from '~/lib/useAction'
+import { openConversation, setFollow } from '~/server/functions'
 
 export const Route = createFileRoute('/@{$username}')({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(profileQuery(params.username)),
@@ -44,7 +47,12 @@ function FollowButton({ profile }: { profile: Profile }) {
         client.invalidateQueries({ queryKey: ['home'] }),
       ]),
   })
-  if (account?.id === profile.id) return null
+  if (account?.id === profile.id)
+    return (
+      <Link to="/settings" className="btn btn-white">
+        {t('settings.edit')}
+      </Link>
+    )
   const active = follow.isPending ? follow.variables : profile.followed_by_me
   return (
     <button
@@ -59,10 +67,36 @@ function FollowButton({ profile }: { profile: Profile }) {
   )
 }
 
+function MessageButton({ username }: { username: string }) {
+  const { t } = useSession()
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  const open = useAction(
+    () => openConversation({ data: username }),
+    async (conversation) => {
+      await client.invalidateQueries({ queryKey: ['conversations'] })
+      await navigate({ to: '/messages/$id', params: { id: conversation.id } })
+    },
+  )
+  return (
+    <>
+      <button type="button" disabled={open.pending} onClick={() => open.run()} className="btn bg-page/80 hover:bg-page">
+        <Icon name="comment" className="size-5" />
+        {t('profile.message')}
+      </button>
+      {open.error && (
+        <div className="rounded-lg bg-page">
+          <FormError error={open.error} />
+        </div>
+      )}
+    </>
+  )
+}
+
 function ProfilePage() {
   const { username } = Route.useParams()
   const { data } = useSuspenseQuery(profileQuery(username))
-  const { t, locale, unit } = useSession()
+  const { t, locale, unit, account } = useSession()
   const { profile, posts, workouts } = data
   const records = [...data.records].sort((a, b) => b.weight_kg - a.weight_kg)
   const [tab, setTab] = useState<'posts' | 'workouts'>(posts.length || !workouts.length ? 'posts' : 'workouts')
@@ -80,6 +114,7 @@ function ProfilePage() {
             />
             <Figure value={number(profile.following_count, locale)} label={t('profile.followingCount')} />
             <FollowButton profile={profile} />
+            {account && account.id !== profile.id && <MessageButton username={profile.username} />}
           </div>
           <h1
             className={`display mt-8 -ml-[0.04em] break-words ${profile.name.length > 16 ? 'text-[clamp(3rem,8vw,7.500rem)]' : 'text-[clamp(4rem,13vw,12.500rem)]'}`}

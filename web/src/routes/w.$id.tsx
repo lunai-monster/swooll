@@ -1,7 +1,9 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
 import { Dither } from '~/components/Dither'
+import { FormError } from '~/components/Form'
+import { Logger } from '~/components/Logger'
 import { Figure, LiveBadge, Load, Loadout, PrBadge, SetBars } from '~/components/Workout'
 import { clock, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
@@ -9,9 +11,11 @@ import { workoutQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'
 import { useSession } from '~/lib/session'
 import type { WorkoutSet } from '~/lib/types'
+import { useAction } from '~/lib/useAction'
 import { useNow } from '~/lib/useNow'
 import { useWorkoutChannel } from '~/lib/useWorkoutChannel'
 import { pick, volume } from '~/lib/weight'
+import { createPost } from '~/server/functions'
 
 const CHEERS = ['💪', '🔥', '👏', '🚀', '🐐']
 
@@ -41,6 +45,27 @@ function groupByExercise(sets: WorkoutSet[]) {
   return [...groups.values()]
 }
 
+function Share({ id }: { id: string }) {
+  const { t } = useSession()
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  const share = useAction(
+    () => createPost({ data: { body: '', visibility: 'public', media_ids: [], workout_id: id } }),
+    async (post) => {
+      await client.invalidateQueries({ queryKey: ['home'] })
+      await navigate({ to: '/p/$id', params: { id: post.id } })
+    },
+  )
+  return (
+    <div className="grid gap-3">
+      <FormError error={share.error} />
+      <button type="button" disabled={share.pending} onClick={() => share.run()} className="btn btn-main min-h-13 text-lg">
+        {t('log.share')}
+      </button>
+    </div>
+  )
+}
+
 function WorkoutPage() {
   const { id } = Route.useParams()
   const { account, t, locale, unit } = useSession()
@@ -54,6 +79,8 @@ function WorkoutPage() {
   const best = sets.reduce<WorkoutSet | undefined>((top, set) => (top && top.weight_kg >= set.weight_kg ? top : set), undefined)
   const shown = workout.live ? sets.at(-1) : best
   const elapsed = (workout.finished_at ? Date.parse(workout.finished_at) : now) - Date.parse(workout.started_at)
+  const mine = account?.id === workout.user.id
+  const logging = mine && workout.live
   const rest = channel.restEndsAt ? channel.restEndsAt - now : 0
 
   return (
@@ -62,9 +89,10 @@ function WorkoutPage() {
         kind="vortex"
         seed={workout.id}
         level={0.2 + (shown?.weight_kg ?? 0) / 220}
-        at={[0.77, 0.38]}
+        at={[0.77, logging ? 0.24 : 0.38]}
         clear="half top"
         moving={workout.live}
+        name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -89,7 +117,7 @@ function WorkoutPage() {
         )}
       </header>
 
-      <section aria-live="polite" className="max-md:mt-32">
+      <section aria-live="polite" className={logging ? 'max-md:mt-44' : 'max-md:mt-32'}>
         {shown ? (
           <>
             <p className="flex flex-wrap items-center gap-3 text-xl">
@@ -122,7 +150,7 @@ function WorkoutPage() {
             </div>
           ))}
         </div>
-        <div className="relative grid gap-5 rounded-card bg-page p-5">
+        <div className={`relative grid gap-5 rounded-card bg-page p-5 ${logging ? 'lg:-mt-72' : ''}`}>
           <div className="flex flex-wrap justify-between gap-x-6 gap-y-4">
             <Figure value={clock(elapsed)} label={t('workout.time')} />
             <Figure value={weight(volume(workout, unit), unit, locale)} label={t('workout.lifted')} />
@@ -133,8 +161,10 @@ function WorkoutPage() {
               {t('workout.rest')} {clock(rest)}
             </p>
           )}
+          {logging && <Logger workout={workout} rest={channel.rest} />}
+          {mine && !workout.live && sets.length > 0 && <Share id={workout.id} />}
           {workout.live &&
-            account?.id !== workout.user.id &&
+            !mine &&
             (account ? (
               <div role="group" aria-label={t('workout.cheer')} className="grid grid-cols-5 gap-2">
                 {CHEERS.map((emoji) => (

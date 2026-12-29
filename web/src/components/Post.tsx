@@ -1,13 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { ago } from '~/lib/format'
 import { useSession } from '~/lib/session'
 import type { Media, Post } from '~/lib/types'
-import { setRespect } from '~/server/functions'
+import { useAction } from '~/lib/useAction'
+import { deletePost, setRespect } from '~/server/functions'
 import { Avatar } from './Avatar'
 import { Dither } from './Dither'
 import { Icon } from './Icon'
 import { WorkoutTile } from './Workout'
+
+const art = (post: Post) => ({ viewTransitionName: `post-${post.id}` })
 
 function Gallery({ media, name, open }: { media: Media[]; name: string; open: boolean }) {
   const { t } = useSession()
@@ -80,11 +84,39 @@ function RespectButton({ post }: { post: Post }) {
   )
 }
 
+function DeleteButton({ post }: { post: Post }) {
+  const { t, account } = useSession()
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  const [sure, setSure] = useState(false)
+  const remove = useAction(
+    () => deletePost({ data: post.id }),
+    async () => {
+      await navigate({ to: '/@{$username}', params: { username: account!.username } })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['home'] }),
+        client.invalidateQueries({ queryKey: ['profile'] }),
+      ])
+    },
+  )
+  return (
+    <button
+      type="button"
+      disabled={remove.pending}
+      onClick={() => (sure ? remove.run() : setSure(true))}
+      onBlur={() => setSure(false)}
+      className={`btn self-start ${sure ? 'bg-danger text-page' : 'btn-soft'}`}
+    >
+      {sure ? t('post.deleteSure') : t('post.delete')}
+    </button>
+  )
+}
+
 const short = (post: Post) => !post.workout && !post.media.some((item) => item.url) && (post.body?.length ?? 0) <= 160
 
 function Words({ post, className }: { post: Post; className: string }) {
   return (
-    <div className={`@container relative isolate flex flex-col justify-end overflow-hidden rounded-card ${className}`}>
+    <div style={art(post)} className={`@container relative isolate flex flex-col justify-end overflow-hidden rounded-card ${className}`}>
       <Dither seed={post.id} level={0.45} clear="bottom" className="absolute inset-0 -z-10" />
       <p className="line-clamp-6 p-[6cqw] text-[max(0.85rem,8.500cqw)] leading-[1.02] font-medium tracking-[-0.045em] break-words">
         {post.body}
@@ -102,7 +134,7 @@ export function PostTile({ post }: { post: Post }) {
   return (
     <Link to="/p/$id" params={{ id: post.id }} className="block">
       {image ? (
-        <img src={image} alt={label} className="aspect-square w-full rounded-card object-cover" />
+        <img style={art(post)} src={image} alt={label} className="aspect-square w-full rounded-card object-cover" />
       ) : cover ? (
         <video src={cover.url!} preload="metadata" muted playsInline aria-label={label} className="aspect-square w-full rounded-card bg-black object-cover" />
       ) : (
@@ -113,12 +145,16 @@ export function PostTile({ post }: { post: Post }) {
 }
 
 export function PostCard({ post, open = false }: { post: Post; open?: boolean }) {
-  const { t, locale } = useSession()
+  const { t, locale, account } = useSession()
   const tile = short(post)
   return (
     <article className="flex flex-col gap-3">
       <div className="grid gap-1 overflow-hidden rounded-card">
-        <Gallery media={post.media} name={post.user.name} open={open} />
+        {post.media.some((item) => item.url) && (
+          <div style={art(post)}>
+            <Gallery media={post.media} name={post.user.name} open={open} />
+          </div>
+        )}
         {post.workout && <WorkoutTile workout={post.workout} />}
         {tile && <Words post={post} className="aspect-square" />}
       </div>
@@ -146,6 +182,7 @@ export function PostCard({ post, open = false }: { post: Post; open?: boolean })
       {post.body && !tile && (
         <p className={`max-w-[60ch] leading-relaxed whitespace-pre-line break-words ${open ? 'text-lg' : 'line-clamp-4'}`}>{post.body}</p>
       )}
+      {open && account?.id === post.user.id && <DeleteButton post={post} />}
     </article>
   )
 }
