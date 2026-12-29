@@ -144,6 +144,8 @@ defmodule SwoollWeb.Router do
     put "/circles/:id/read", CircleController, :read
     patch "/remarks/:id", CircleController, :edit_remark
     delete "/remarks/:id", CircleController, :delete_remark
+    put "/remarks/:id/vote", CircleController, :vote
+    delete "/remarks/:id/vote", CircleController, :unvote
     put "/remarks/:id/reactions/:emoji", CircleController, :react
     delete "/remarks/:id/reactions/:emoji", CircleController, :unreact
 

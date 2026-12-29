@@ -36,6 +36,18 @@ defmodule SwoollWeb.CircleController do
   def react(conn, %{"id" => id, "emoji" => emoji}), do: set_reaction(conn, id, emoji, true)
   def unreact(conn, %{"id" => id, "emoji" => emoji}), do: set_reaction(conn, id, emoji, false)
 
+  def vote(conn, %{"id" => id, "choice" => choice}) when is_integer(choice),
+    do: set_vote(conn, id, choice)
+
+  def vote(_conn, _params), do: {:error, :bad_request}
+  def unvote(conn, %{"id" => id}), do: set_vote(conn, id, nil)
+
+  defp set_vote(conn, id, choice) do
+    with :ok <- RateLimiter.hit({:reaction, me(conn).id}, 40, 10_000),
+         {:ok, remark} <- Floor.vote(me(conn), id, choice),
+         do: ok(conn, %{id: remark.id, poll: SwoollWeb.Serializer.poll(remark)})
+  end
+
   def read(conn, %{"id" => id} = params) do
     with {:ok, visit} <- Floor.mark_read(me(conn), id, params["remark_id"]), do: ok(conn, visit)
   end

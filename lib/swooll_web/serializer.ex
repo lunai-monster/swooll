@@ -134,13 +134,24 @@ defmodule SwoollWeb.Serializer do
       user: render(r.user),
       media: render(r.media),
       reply_to_id: r.reply_to_id,
-      reply_to: quoted(r.reply_to)
+      reply_to: quoted(r.reply_to),
+      workout: shared(r.workout),
+      poll: poll(r)
     })
   end
 
   def render(%Notification{} = n) do
     n
-    |> Map.take([:id, :kind, :post_id, :comment_id, :read_at, :created_at])
+    |> Map.take([
+      :id,
+      :kind,
+      :post_id,
+      :comment_id,
+      :circle_id,
+      :remark_id,
+      :read_at,
+      :created_at
+    ])
     |> Map.put(:actor, render(n.actor))
   end
 
@@ -193,6 +204,14 @@ defmodule SwoollWeb.Serializer do
 
   def receipt(%Report{} = r),
     do: Map.take(r, [:id, :target_kind, :target_id, :reason, :details, :status, :created_at])
+
+  defp shared(%Workout{} = w), do: render(w)
+  defp shared(_), do: nil
+
+  def poll(%Remark{choices: []}), do: nil
+
+  def poll(%Remark{} = r),
+    do: %{choices: r.choices, counts: Remark.counts(r), mine: r.votes.mine}
 
   defp quoted(%Remark{} = r),
     do: r |> Map.take([:id, :circle_id, :body]) |> Map.put(:user, render(r.user))
