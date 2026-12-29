@@ -265,6 +265,13 @@
     "mark": "Highlight",
     "title": "Title",
     "bullets": "List",
-    "quote": "Quote"
+    "quote": "Quote",
+    "paragraph": "Text",
+    "heading": "Heading",
+    "number": "Numbered list",
+    "todo": "Checklist",
+    "divider": "Divider",
+    "hint": "Write, or type / to insert",
+    "menu": "Insert"
   }
 }

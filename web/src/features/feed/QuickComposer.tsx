@@ -19,7 +19,6 @@ export function QuickComposer() {
         label={t('create.body')}
         value={composer.body}
         onChange={composer.setBody}
-        rows={1}
         limit={2000}
         open={composer.open}
         className="w-full py-2 text-xl/normal prose"

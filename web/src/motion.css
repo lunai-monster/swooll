@@ -44,7 +44,6 @@
 @keyframes bob { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
 @utility lit { animation: lit 520ms ease-out; }
 @utility rung { animation: rung 700ms calc(var(--i, 0) * 70ms) var(--ease-snap) backwards; }
-@utility faux-bold { -webkit-text-stroke: 0.04em currentColor; }
 @keyframes lit { from { opacity: 0.2; } }
 @keyframes rung { from { scale: 0 1; } }
 @utility tick-up { display: inline-block; animation: tick-up 360ms var(--ease-glide); }

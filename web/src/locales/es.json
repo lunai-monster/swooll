@@ -265,6 +265,13 @@
     "mark": "Resaltado",
     "title": "Título",
     "bullets": "Lista",
-    "quote": "Cita"
+    "quote": "Cita",
+    "paragraph": "Texto",
+    "heading": "Subtítulo",
+    "number": "Lista numerada",
+    "todo": "Lista de tareas",
+    "divider": "Divisor",
+    "hint": "Escribe, o pulsa / para insertar",
+    "menu": "Insertar"
   }
 }

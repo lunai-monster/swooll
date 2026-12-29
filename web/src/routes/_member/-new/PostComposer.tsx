@@ -21,10 +21,9 @@ export function PostComposer() {
         label={t('create.body')}
         value={composer.body}
         onChange={composer.setBody}
-        rows={6}
         limit={2000}
         open
-        className={`${INPUT} py-3.5 text-xl/snug`}
+        className={`${INPUT} min-h-44 py-3.5 text-xl/snug`}
       />
       {composer.body.length > 1800 && <p className="text-sm text-mute tabular-nums">{composer.body.length} / 2000</p>}
       <Attachments attachments={composer.attachments} onRemove={composer.detach} />
