@@ -117,11 +117,9 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await page.getByLabel('Escreva um comentário').fill('Que série bonita!')
   await page.getByRole('button', { name: 'Enviar' }).click()
   await expect(page.getByText('Que série bonita!')).toBeVisible()
-  expect((await api('GET', '/notifications', lifter.token)).map((item: { kind: string }) => item.kind)).toEqual([
-    'comment',
-    'respect',
-    'follow',
-  ])
+  await expect
+    .poll(async () => (await api('GET', '/notifications', lifter.token)).map((item: { kind: string }) => item.kind))
+    .toEqual(['comment', 'respect', 'follow'])
 
   await page.getByRole('link', { name: 'Início', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Treinando agora' })).toBeVisible()
