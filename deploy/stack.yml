@@ -85,6 +85,29 @@ services:
         reservations:
           memory: 384M
 
+  web:
+    image: ${WEB_IMAGE:?}
+    environment:
+      API_URL: http://api:4000
+      SITE_URL: https://${DOMAIN:?}
+    networks:
+      - edge
+    deploy:
+      replicas: ${WEB_REPLICAS:-2}
+      update_config:
+        order: start-first
+        parallelism: 1
+        delay: 10s
+        monitor: 45s
+        failure_action: rollback
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          cpus: "1"
+          memory: 384M
+
   db:
     image: postgres:18.7-alpine
     environment:

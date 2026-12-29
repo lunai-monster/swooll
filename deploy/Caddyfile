@@ -1,11 +1,29 @@
+(upstream) {
+	dynamic a tasks.{args[0]} {args[1]} {
+		refresh 5s
+	}
+	lb_policy least_conn
+	lb_try_duration 5s
+	fail_duration 10s
+}
+
 {$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy {
-		dynamic a tasks.api 4000 {
-			refresh 5s
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	@backend path /api/* /socket/*
+	handle @backend {
+		reverse_proxy {
+			import upstream api 4000
 		}
-		lb_policy least_conn
-		lb_try_duration 5s
-		fail_duration 10s
+	}
+	handle {
+		reverse_proxy {
+			import upstream web 3000
+		}
 	}
 }

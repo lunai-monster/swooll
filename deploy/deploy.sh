@@ -11,10 +11,14 @@ if [ -n "$(git status --porcelain -- ..)" ]; then
   exit 1
 fi
 
-IMAGE="$IMAGE_REPOSITORY:$(git rev-parse --short=12 HEAD)"
+TAG="$(git rev-parse --short=12 HEAD)"
+IMAGE="$IMAGE_REPOSITORY:$TAG"
+WEB_IMAGE="$IMAGE_REPOSITORY-web:$TAG"
 CADDYFILE_HASH="$(sha256sum Caddyfile | cut -c1-12)"
-export IMAGE CADDYFILE_HASH
+export IMAGE WEB_IMAGE CADDYFILE_HASH
 
 docker build --tag "$IMAGE" ..
+docker build --tag "$WEB_IMAGE" ../web
 docker push "$IMAGE"
+docker push "$WEB_IMAGE"
 docker stack deploy --compose-file stack.yml --with-registry-auth --prune --detach=false swooll
