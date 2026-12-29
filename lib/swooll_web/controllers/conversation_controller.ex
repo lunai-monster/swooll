@@ -27,6 +27,10 @@ defmodule SwoollWeb.ConversationController do
          do: created(conn, message)
   end
 
+  def delete_message(conn, %{"id" => id}) do
+    with :ok <- Chat.delete_message(me(conn), id), do: no_content(conn)
+  end
+
   def read(conn, %{"id" => id} = params) do
     with :ok <- Chat.mark_read(me(conn), id, params["message_id"]), do: no_content(conn)
   end

@@ -95,7 +95,7 @@ defmodule SwoollWeb.Serializer do
   def render(%Message{} = m) do
     m
     |> Map.take([:id, :conversation_id, :client_id, :body, :created_at])
-    |> Map.put(:user, render(m.user))
+    |> Map.merge(%{user: render(m.user), media: render(m.media)})
   end
 
   def render(%Notification{} = n) do

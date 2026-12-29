@@ -122,6 +122,7 @@ defmodule SwoollWeb.Router do
     delete "/conversations/:id/membership", ConversationController, :leave
     get "/conversations/:id/messages", ConversationController, :messages
     post "/conversations/:id/messages", ConversationController, :send_message
+    delete "/messages/:id", ConversationController, :delete_message
     put "/conversations/:id/read", ConversationController, :read
   end
 end
