@@ -49,7 +49,7 @@ export function Discussion({ circle, here, people, echo, onEnter }: Props) {
               {t('floor.remarks', { count: circle.remarks_count })} · {ago(spokenAt(circle), locale)}
             </span>
             {people.length > 0 && (
-              <span role="img" aria-label={t('floor.people', { count: people.length })} className="flex -space-x-2">
+              <span role="img" aria-label={t('floor.people', { count: people.length })} className="flex -space-x-1">
                 {people.slice(0, FACES).map(({ user }) => (
                   <Avatar key={user.id} person={user} className="pop size-6 text-[0.688rem] outline-2 outline-page" />
                 ))}

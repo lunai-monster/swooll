@@ -68,7 +68,7 @@ export function Topics({ circles, souls, echoes, chosen, topic, onLeave }: Props
                 </span>
               </span>
               {here.length > 0 && (
-                <span role="img" aria-label={t('floor.people', { count: here.length })} className="flex shrink-0 -space-x-2 max-md:hidden">
+                <span role="img" aria-label={t('floor.people', { count: here.length })} className="flex shrink-0 -space-x-1 max-md:hidden">
                   {here.slice(0, FACES).map(({ user }) => (
                     <Avatar key={user.id} person={user} className="pop size-6 text-[0.688rem] outline-2 outline-page group-aria-[current]:outline-card" />
                   ))}

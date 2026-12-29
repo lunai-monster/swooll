@@ -86,7 +86,7 @@ export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place
     />
   )
   const frame = (children: ReactNode) => (
-    <section className="relative h-[calc(100dvh-3.5rem)] overflow-clip [--list:18rem] [--side:19rem] md:h-dvh 2xl:[--list:21rem] 2xl:[--side:24rem]">
+    <section className="relative h-[calc(100dvh-3.5rem)] overflow-clip [--list:18rem] [--side:19rem] md:h-dvh 2xl:[--list:21rem] 2xl:[--side:24rem] min-[112rem]:[--list:24rem] min-[112rem]:[--side:28rem]">
       <h1 className="sr-only">{t('nav.floor')}</h1>
       {children}
     </section>
@@ -99,7 +99,7 @@ export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place
   if (forum)
     return frame(
       <>
-        <aside className="absolute flex flex-col max-md:inset-x-0 max-md:top-18 md:top-18 md:bottom-4 md:left-4 md:w-(--list)">
+        <aside className="absolute flex flex-col max-md:inset-x-0 max-md:top-18 md:top-20 md:bottom-4 md:left-4 md:w-(--list)">
           <Topics circles={floor.circles} souls={souls} echoes={floor.echoes} chosen={chosen} topic={topic} onLeave={stand} />
         </aside>
         <div className={`${PANEL} top-42 rounded-t-2xl md:left-[calc(var(--list)+1rem)]`}>

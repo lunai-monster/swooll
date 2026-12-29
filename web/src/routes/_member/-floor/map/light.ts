@@ -4,7 +4,7 @@ const CELL = 4
 const GRID = 10
 const WAVE = 1100
 const DISC = 88
-const CLEAR = 13
+const CLEAR = 18
 const FADE = 9
 export const HEARING = 640
 
@@ -99,7 +99,7 @@ export function mountLight(canvas: HTMLCanvasElement) {
           const place = row * columns + column
           const base = live ? LIT : COLD
           if (far < disc) {
-            if (tones[place]! < base) tones[place] = base
+            tones[place] = base
             continue
           }
           const grain = (BAYER[((row + top) & 7) * 8 + ((column + left) & 7)]! + 0.5) / 64

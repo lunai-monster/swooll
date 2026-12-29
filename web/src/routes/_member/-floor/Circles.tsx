@@ -90,7 +90,7 @@ export function Circles({ circles, souls, echoes, chosen, onEnter, onNew }: Prop
                   </span>
                 </span>
                 {unread && <span className="sr-only">{t('floor.unread')}</span>}
-                <span className="flex shrink-0 -space-x-2" role={people.length > 0 ? 'img' : undefined} aria-label={people.length > 0 ? t('floor.people', { count: people.length }) : undefined}>
+                <span className="flex shrink-0 -space-x-1" role={people.length > 0 ? 'img' : undefined} aria-label={people.length > 0 ? t('floor.people', { count: people.length }) : undefined}>
                   {people.slice(0, 3).map(({ user }) => (
                     <Avatar key={user.id} person={user} className={`pop size-6 text-[0.688rem] outline-2 ${here ? 'outline-volt' : 'outline-page max-md:outline-card'}`} />
                   ))}
