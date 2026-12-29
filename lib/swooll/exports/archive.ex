@@ -3,6 +3,7 @@ defmodule Swooll.Exports.Archive do
   alias Swooll.Accounts.{Session, User}
   alias Swooll.Chat.{Message, Participant}
   alias Swooll.Feed.{Comment, Post, Respect}
+  alias Swooll.Floor.{Circle, Remark}
   alias Swooll.Gyms.{Checkin, Gym}
   alias Swooll.Media
   alias Swooll.Moderation.Report
@@ -27,6 +28,8 @@ defmodule Swooll.Exports.Archive do
       checkins: owned(Checkin, user, [:gym_id, :visibility, :created_at, :ended_at]),
       conversations: conversations(user),
       messages: owned(Message, user, [:id, :conversation_id, :body, :created_at]),
+      circles: owned(Circle, user, [:id, :title, :created_at]),
+      remarks: owned(Remark, user, [:id, :circle_id, :body, :created_at]),
       notifications: owned(Notification, user, [:kind, :post_id, :read_at, :created_at]),
       reports: reports(user),
       media: media(user, link_ttl)
