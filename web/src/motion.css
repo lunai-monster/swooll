@@ -1,0 +1,109 @@
+@theme static {
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --ease-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-snap: cubic-bezier(0.3, 1.12, 0.4, 1);
+}
+
+@utility press {
+  transition: scale 600ms var(--ease-spring), background-color 180ms, color 180ms, opacity 180ms;
+  &:active:not(:disabled) { scale: 0.93; transition-duration: 90ms, 180ms, 180ms, 180ms; }
+}
+
+@utility sheen {
+  contain: paint;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    translate: -100%;
+    background: var(--sheen, transparent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16'%3E%3Cpath d='M8 0h4v4h-4zM16 0h4v4h-4zM24 0h4v4h-4zM32 0h4v4h-4zM36 0h4v4h-4zM40 0h4v4h-4zM44 0h4v4h-4zM48 0h4v4h-4zM52 0h4v4h-4zM56 0h4v4h-4zM60 0h4v4h-4zM64 0h4v4h-4zM68 0h4v4h-4zM72 0h4v4h-4zM80 0h4v4h-4zM20 4h4v4h-4zM28 4h4v4h-4zM36 4h4v4h-4zM44 4h4v4h-4zM48 4h4v4h-4zM52 4h4v4h-4zM60 4h4v4h-4zM68 4h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4zM28 8h4v4h-4zM32 8h4v4h-4zM36 8h4v4h-4zM40 8h4v4h-4zM44 8h4v4h-4zM48 8h4v4h-4zM52 8h4v4h-4zM56 8h4v4h-4zM60 8h4v4h-4zM64 8h4v4h-4zM72 8h4v4h-4zM80 8h4v4h-4zM88 8h4v4h-4zM28 12h4v4h-4zM36 12h4v4h-4zM40 12h4v4h-4zM44 12h4v4h-4zM48 12h4v4h-4zM52 12h4v4h-4zM60 12h4v4h-4zM68 12h4v4h-4zM76 12h4v4h-4z'/%3E%3C/svg%3E") 50% 0 / 96px 16px repeat-y;
+    pointer-events: none;
+  }
+  &[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16'%3E%3Cpath d='M8 0h4v4h-4zM16 0h4v4h-4zM24 0h4v4h-4zM32 0h4v4h-4zM36 0h4v4h-4zM40 0h4v4h-4zM44 0h4v4h-4zM48 0h4v4h-4zM52 0h4v4h-4zM56 0h4v4h-4zM60 0h4v4h-4zM64 0h4v4h-4zM68 0h4v4h-4zM72 0h4v4h-4zM80 0h4v4h-4zM20 4h4v4h-4zM28 4h4v4h-4zM36 4h4v4h-4zM44 4h4v4h-4zM48 4h4v4h-4zM52 4h4v4h-4zM60 4h4v4h-4zM68 4h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4zM28 8h4v4h-4zM32 8h4v4h-4zM36 8h4v4h-4zM40 8h4v4h-4zM44 8h4v4h-4zM48 8h4v4h-4zM52 8h4v4h-4zM56 8h4v4h-4zM60 8h4v4h-4zM64 8h4v4h-4zM72 8h4v4h-4zM80 8h4v4h-4zM88 8h4v4h-4zM28 12h4v4h-4zM36 12h4v4h-4zM40 12h4v4h-4zM44 12h4v4h-4zM48 12h4v4h-4zM52 12h4v4h-4zM60 12h4v4h-4zM68 12h4v4h-4zM76 12h4v4h-4z'/%3E%3C/svg%3E") 50% 0 / 96px 16px no-repeat;
+    animation: sweep 900ms linear infinite;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled)::before { translate: 100%; transition: translate 700ms var(--ease-glide); }
+  }
+}
+
+@utility pop { animation: pop 520ms var(--ease-spring) backwards; }
+@utility shake { animation: shake 420ms ease-out; }
+@utility drop { animation: drop 320ms var(--ease-glide) backwards; }
+@utility punch { animation: punch 560ms var(--ease-spring); }
+@utility ring { animation: swing 800ms ease-out; transform-origin: 50% 15%; }
+@utility tick-up { display: inline-block; animation: tick-up 360ms var(--ease-glide); }
+@utility tick-down { display: inline-block; animation: tick-down 360ms var(--ease-glide); }
+@utility stretch { &::after { animation: stretch 460ms var(--ease-glide); } }
+
+@utility unfold {
+  transform-origin: calc(100% - 1.5rem) 0;
+  opacity: 0;
+  scale: 0.86;
+  translate: 0 -0.5rem;
+  transition: opacity 160ms, scale 200ms ease-in, translate 200ms ease-in, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+    translate: 0;
+    transition-duration: 160ms, 560ms, 560ms, 200ms, 200ms;
+    transition-timing-function: ease, var(--ease-spring), var(--ease-spring);
+    @starting-style { opacity: 0; scale: 0.86; translate: 0 -0.5rem; }
+    & > * { animation: drop 360ms calc(var(--i, 0) * 45ms + 40ms) var(--ease-glide) backwards; }
+  }
+}
+
+.logo { transition: rotate 900ms var(--ease-spring), scale 600ms var(--ease-spring); }
+.logo-pixels { animation: develop 420ms calc(var(--level) * 110ms + 120ms) steps(3) backwards; }
+a:active > .logo { scale: 0.9; }
+@media (hover: hover) {
+  a:hover > .logo { rotate: 180deg; }
+  a:hover > .logo .logo-pixels { animation-name: develop-again; }
+}
+
+@keyframes develop { from { opacity: 0; } }
+@keyframes develop-again { from { opacity: 0; } }
+@keyframes sweep { from { translate: -60%; } to { translate: 60%; } }
+@keyframes pop { from { scale: 0; } }
+@keyframes shake { 20% { translate: -7px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 2px; } }
+@keyframes drop { from { opacity: 0; translate: 0 -0.5rem; } }
+@keyframes punch { from { scale: 0.5; rotate: -24deg; } }
+@keyframes swing { 15% { rotate: 18deg; } 35% { rotate: -14deg; } 55% { rotate: 9deg; } 75% { rotate: -5deg; } }
+@keyframes tick-up { from { opacity: 0; translate: 0 0.7em; } }
+@keyframes tick-down { from { opacity: 0; translate: 0 -0.7em; } }
+@keyframes stretch { from { scale: 0 1; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes focus { from { outline-offset: 9px; outline-color: transparent; } }
+
+@layer base {
+  :focus-visible { animation: focus 260ms var(--ease-glide); }
+  [type='checkbox'] { transition: scale 500ms var(--ease-spring); }
+  [type='checkbox']:active { scale: 0.8; transition-duration: 90ms; }
+  a.panel, [data-face] { transition: scale 600ms var(--ease-spring), background-color 180ms; }
+  a.panel:active { scale: 0.975; transition-duration: 90ms, 180ms; }
+  [data-icon] { transition: rotate 600ms var(--ease-spring), translate 600ms var(--ease-spring), scale 600ms var(--ease-spring); }
+  [data-icon='check'] path { stroke-dasharray: 1; animation: draw 340ms 80ms var(--ease-glide) backwards; }
+
+  @media (hover: hover) {
+    a:hover [data-face] { scale: 1.08; }
+    :is(a, button, label):hover > [data-icon] {
+      &:is([data-icon='home'], [data-icon='up'], [data-icon='gym']) { translate: 0 -2px; }
+      &:is([data-icon='login'], [data-icon='logout']) { translate: 3px; }
+      &[data-icon='back'] { translate: -3px; }
+      &:is([data-icon='close'], [data-icon='join']) { rotate: 90deg; }
+      &[data-icon='explore'] { rotate: 45deg; }
+      &[data-icon='globe'] { rotate: 20deg; }
+      &[data-icon='comment'] { rotate: -10deg; scale: 1.1; }
+      &:is([data-icon='photo'], [data-icon='person'], [data-icon='list'], [data-icon='line'], [data-icon='stage'], [data-icon='fist']) { scale: 1.14; }
+      &[data-icon='bell'] { animation: swing 800ms ease-out; transform-origin: 50% 15%; }
+    }
+  }
+}
