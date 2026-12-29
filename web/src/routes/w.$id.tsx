@@ -57,7 +57,7 @@ function WorkoutPage() {
 
   return (
     <article data-morph={`workout-${workout.id}`} data-hero className="relative isolate flex flex-1 flex-col justify-between gap-10 overflow-hidden px-4 pt-22 pb-6 md:px-8 md:pb-8">
-      <Dither
+      <Dither frame="page"
         kind="vortex"
         seed={workout.id}
         level={0.2 + (shown?.weight_kg ?? 0) / 220}

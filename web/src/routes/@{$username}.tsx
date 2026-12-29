@@ -44,7 +44,7 @@ function ProfilePage() {
   return (
     <>
       <section className="relative isolate grid items-end gap-x-12 gap-y-10 overflow-hidden px-4 pt-24 pb-8 md:min-h-[min(32rem,60dvh)] md:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Dither kind="ridge" seed={profile.id} level={0.75} clear="left bottom top" bright moving className="absolute inset-0 -z-10" />
+        <Dither frame="banner" kind="ridge" seed={profile.id} level={0.75} clear="left bottom top" bright moving className="absolute inset-0 -z-10" />
         <div className="min-w-0">
           {profile.avatar_url && <Avatar person={profile} className="mb-6 size-28" />}
           <div className="flex flex-wrap items-center gap-x-10 gap-y-5">

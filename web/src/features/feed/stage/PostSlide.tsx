@@ -90,7 +90,7 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
   const heaviest = Math.max(0, ...workout.sets.map((set) => set.weight_kg))
   return (
     <Slide morph={`workout-${workout.id}`}>
-      <Dither
+      <Dither frame="screen"
         kind="vortex"
         seed={workout.id}
         level={heaviest / 200}

@@ -1,5 +1,7 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { drawGravity } from './blackHole'
+import { CELL, type Frame, gravityOf } from './scene'
+import { Still, takeOver } from './Still'
 
 type Props = {
   code: number
@@ -9,15 +11,15 @@ type Props = {
   moving: boolean
   pulse?: number
   nova?: boolean
+  frame?: Frame
   className: string
   fallback: ReactNode
 }
 
-const CELL = 3
 let pace = 40
 let late = 0
 
-export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = false, className, fallback }: Props) {
+export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = false, frame: still, className, fallback }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const wanted = useRef({ mass: level, nova: nova ? 1 : 0 })
@@ -26,7 +28,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
   const [flat, setFlat] = useState(false)
   const [ax, ay] = at ?? []
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (flat) return
     const frameBox = box.current!
     const zone = frameBox.parentElement!
@@ -39,24 +41,26 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
     let visible = false
     let frame = 0
     let last = 0
+    let clock = 0
+    let fresh = true
 
     const paint = () => {
       const { width, height } = target
-      const tall = height > width
-      const center: readonly [number, number] =
-        tall && clear.includes('low') ? [0.68, 0.4] : tall && clear.includes('half') ? [0.7, 0.2] : ax === undefined || ay === undefined ? [0.62, 0.36] : [ax, ay]
+      const { center, phase, roll, tilt } = gravityOf(code, clear, height > width, ax === undefined || ay === undefined ? undefined : [ax, ay])
       const drawn = drawGravity(context, {
         center,
         look: [look.x, look.y],
-        time: calm ? 0 : last / 1000 + (code % 100),
+        time: phase + clock,
         mass: Math.min(1.1, shown.mass),
         nova: shown.nova,
-        roll: ((code % 100) / 100 - 0.5) * 0.9,
-        tilt: 0.2 + ((code >> 4) % 20) / 100,
+        roll,
+        tilt,
         pulse: beat.current,
         clear,
       })
-      if (!drawn) setFlat(true)
+      if (!drawn) return setFlat(true)
+      if (fresh) takeOver(target)
+      fresh = false
     }
     const fit = () => {
       const columns = Math.ceil(frameBox.clientWidth / CELL)
@@ -80,7 +84,8 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
       if (now - last > pace) {
         late = now - last > 110 && now - last < 1000 ? late + 1 : Math.max(0, late - 1)
         if (late > 12) pace = 180
-        const passed = Math.min(0.1, (now - last) / 1000)
+        const passed = last ? Math.min(0.1, (now - last) / 1000) : 0
+        if (last && !calm) clock += Math.min(0.25, (now - last) / 1000)
         last = now
         const ease = calm ? 1 : 0.12
         shown.mass += (wanted.current.mass - shown.mass) * ease
@@ -147,6 +152,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
   if (flat) return fallback
   return (
     <div ref={box} aria-hidden="true" className={`overflow-hidden bg-page ${className}`}>
+      <Still kind="vortex" code={code} level={level} clear={clear} at={at} nova={nova} frame={still} />
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>
   )

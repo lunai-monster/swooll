@@ -29,7 +29,7 @@ export function Train() {
   )
   return (
     <section className="relative isolate flex flex-col justify-end gap-7 overflow-hidden px-4 pt-72 pb-8 md:px-8 lg:min-h-dvh">
-      <Dither kind="rays" seed="train" level={0.7} at={[0.7, 0.34]} bright moving clear="bottom top" className="absolute inset-0 -z-10" />
+      <Dither frame="half" kind="rays" seed="train" level={0.7} at={[0.7, 0.34]} bright moving clear="bottom top" className="absolute inset-0 -z-10" />
       <div>
         <h2 className="display text-hero">{t('create.train')}</h2>
         <p className="mt-4 max-w-[38ch] text-lg/snug">

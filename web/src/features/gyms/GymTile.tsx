@@ -13,7 +13,7 @@ export function GymTile({ gym, className = '' }: { gym: Gym; className?: string 
       data-morph={`gym-${gym.id}`}
       className={`relative isolate flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-3xl bg-card p-5 md:p-6 ${className}`}
     >
-      <Dither
+      <Dither frame="gym"
         kind="ripple"
         seed={gym.id}
         level={gym.active_count / 8}

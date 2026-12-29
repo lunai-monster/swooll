@@ -50,7 +50,7 @@ export function Live({ live, variant }: { live: Workout[]; variant: keyof typeof
                 data-morph={`workout-${workout.id}`}
                 className={`relative isolate flex flex-col justify-between overflow-hidden panel min-h-40 p-4 ${style.card}`}
               >
-                <Dither
+                <Dither frame={variant}
                   kind="vortex"
                   seed={workout.id}
                   level={(last?.weight_kg ?? 0) / 200}

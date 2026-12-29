@@ -31,7 +31,7 @@ export function Story({ sets }: { sets: Row[] }) {
   return (
     <section ref={box} className="relative h-[420dvh]">
       <div className="sticky top-0 isolate flex h-dvh flex-col justify-between overflow-hidden px-4 pt-24 pb-20 md:px-8 md:pb-10">
-        <Dither
+        <Dither frame="screen"
           kind="vortex"
           seed="story"
           level={0.08 + ((step + 1) / sets.length) * 0.92}

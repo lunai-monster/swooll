@@ -4,7 +4,7 @@ import { Pattern, type Props } from './Pattern'
 
 export function Dither({ pulse, nova, ...props }: Props) {
   if (props.kind !== 'vortex') return <Pattern {...props} />
-  const { seed = '', level = 0.5, clear = '', at, moving = false, className = '' } = props
+  const { frame, seed = '', level = 0.5, clear = '', at, moving = false, className = '' } = props
   return (
     <Gravity
       code={hash(seed)}
@@ -14,7 +14,7 @@ export function Dither({ pulse, nova, ...props }: Props) {
       moving={moving}
       pulse={pulse}
       nova={nova}
-     
+      frame={frame}
       className={className}
       fallback={<Pattern {...props} />}
     />

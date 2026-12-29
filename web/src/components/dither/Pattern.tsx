@@ -1,11 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { hash } from '~/lib/hash'
 import { compose, type Field, type Kind, KINDS } from './field'
 import { develop } from './photo'
+import type { Frame, Photo } from './scene'
+import { Still, takeOver } from './Still'
 import { BAYER, BRIGHT, NIGHT } from './tones'
 
 export type Props = {
   src?: string
+  still?: Photo
+  frame?: Frame
   focus?: string
   kind?: Kind
   seed?: string
@@ -21,6 +25,8 @@ export type Props = {
 
 export function Pattern({
   src,
+  still,
+  frame: size,
   focus = '50% 50%',
   kind,
   seed = '',
@@ -29,7 +35,6 @@ export function Pattern({
   at,
   bright = false,
   moving = false,
- 
   className = '',
 }: Omit<Props, 'pulse' | 'nova'>) {
   const box = useRef<HTMLDivElement>(null)
@@ -38,7 +43,7 @@ export function Pattern({
   const wake = useRef(() => {})
   const [ax, ay] = at ?? []
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const frameBox = box.current!
     const zone = frameBox.parentElement!
     const target = canvas.current!
@@ -57,17 +62,18 @@ export function Pattern({
     let visible = false
     let frame = 0
     let last = 0
+    let clock = 0
+    let fresh = true
     let pointer: { x: number; y: number } | null = null
     let warmth = 0
 
     const paint = () => {
       if (!pixels || (src ? !photo : !field)) return
       const { width, height, data } = pixels
-      const time = calm ? 0 : last / 900
       for (let i = 0; i < width * height; i++) {
         const x = i % width
         const y = (i / width) | 0
-        let value = photo ? photo[i]! : field!.base[i]! + field!.gain[i]! * Math.sin(field!.phase[i]! - time)
+        let value = photo ? photo[i]! : field!.base[i]! + field!.gain[i]! * Math.sin(field!.phase[i]! - clock)
         if (pointer && warmth > 0.01) {
           const dx = x - pointer.x
           const dy = y - pointer.y
@@ -82,6 +88,8 @@ export function Pattern({
         data[i * 4 + 3] = 255
       }
       context.putImageData(pixels, 0, 0)
+      if (fresh) takeOver(target)
+      fresh = false
     }
 
     const build = () => {
@@ -108,6 +116,7 @@ export function Pattern({
       frame = 0
       const growing = Math.abs(wanted.current - shown) > 0.004
       if (now - last > 66) {
+        if (last && !calm) clock += Math.min(250, now - last) / 900
         last = now
         if (growing) {
           shown = calm ? wanted.current : shown + (wanted.current - shown) * 0.22
@@ -169,6 +178,7 @@ export function Pattern({
 
   return (
     <div ref={box} aria-hidden="true" className={`overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
+      <Still kind={kind} code={hash(seed)} level={level} clear={clear} at={at} bright={bright} frame={size} photo={still} focus={focus} />
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>
   )

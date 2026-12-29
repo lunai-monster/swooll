@@ -15,7 +15,7 @@ export function LiveSlide({ workout }: { workout: Workout }) {
   const last = latestSet(workout.sets)
   return (
     <Slide morph={`workout-${workout.id}`}>
-      <Dither
+      <Dither frame="screen"
         kind="vortex"
         seed={workout.id}
         level={(last?.weight_kg ?? 0) / 200}

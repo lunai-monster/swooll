@@ -16,7 +16,7 @@ export function EntryWorkout({ workout }: { workout: Workout }) {
   return (
     <Link to="/w/$id" params={{ id: workout.id }} data-morph={`workout-${workout.id}`} className="block bg-page">
       <span className="relative isolate flex h-88 flex-col justify-end overflow-hidden px-5 pb-6 @xl:h-104 md:px-7">
-        <Dither
+        <Dither frame="entry"
           kind="vortex"
           seed={workout.id}
           level={0.3 + (best?.weight_kg ?? 0) / 260}

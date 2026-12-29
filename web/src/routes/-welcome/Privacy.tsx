@@ -10,7 +10,7 @@ export function Privacy() {
   const [level, setLevel] = useState<Visibility>('followers')
   return (
     <section className="relative isolate flex min-h-120 flex-col justify-between overflow-hidden panel p-6 md:p-8 lg:col-span-5">
-      <Dither kind="ripple" seed="privacy" level={REACH[level]} at={[0.5, 0.5]} clear="bottom top" moving className="absolute inset-0 -z-10" />
+      <Dither frame="panel" kind="ripple" seed="privacy" level={REACH[level]} at={[0.5, 0.5]} clear="bottom top" moving className="absolute inset-0 -z-10" />
       <h2 className="display max-w-[10ch] text-5xl">{t('privacy.title')}</h2>
       <div>
         <p className="mb-4 min-h-12 max-w-[36ch] text-lg/snug" aria-live="polite">

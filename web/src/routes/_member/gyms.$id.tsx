@@ -37,7 +37,7 @@ function GymPage() {
   return (
     <div className="flex flex-1 flex-col">
       <section data-morph={`gym-${gym.id}`} data-hero className="relative isolate flex min-h-[min(34rem,62dvh)] flex-col justify-end gap-8 overflow-hidden px-4 pt-24 pb-8 md:px-8">
-        <Dither
+        <Dither frame="banner"
           kind="ripple"
           seed={gym.id}
           level={0.25 + gym.active_count / 8}

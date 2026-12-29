@@ -151,6 +151,8 @@ html:has(.list) #top { background: var(--color-page); }
   &:hover { background: var(--color-line); }
 }
 
+[data-still] img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+
 @keyframes rise { to { transform: translateY(-16rem) rotate(var(--turn)); opacity: 0; } }
 @keyframes land { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes grow { from { transform: scaleY(0); } }

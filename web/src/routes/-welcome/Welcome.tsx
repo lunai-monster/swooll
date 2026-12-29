@@ -12,7 +12,7 @@ export function Welcome() {
   return (
     <>
       <section className="relative isolate flex min-h-dvh flex-col justify-end gap-10 overflow-hidden px-4 pt-[42dvh] pb-8 md:px-8 md:pt-24">
-        <Dither kind="vortex" seed="hero" level={0.95} at={[0.66, 0.4]} clear="half bottom" moving className="absolute inset-0 -z-10" />
+        <Dither frame="page" kind="vortex" seed="hero" level={0.95} at={[0.66, 0.4]} clear="half bottom" moving className="absolute inset-0 -z-10" />
         <div className="grid items-end gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
             <h1 className="display max-w-[8ch] text-hero">{t('hero.title')}</h1>
@@ -30,14 +30,14 @@ export function Welcome() {
       <div className="grid gap-3 px-4 pt-3 md:px-8 lg:grid-cols-12">
         <Privacy />
         <section className="panel relative isolate flex min-h-120 flex-col justify-between gap-8 overflow-hidden p-6 md:p-8 lg:col-span-7">
-          <Dither kind="ridge" seed="gym" level={0.6} clear="top bottom" bright moving className="absolute inset-0 -z-10" />
+          <Dither frame="panel" kind="ridge" seed="gym" level={0.6} clear="top bottom" bright moving className="absolute inset-0 -z-10" />
           <h2 className="display max-w-[12ch] text-section">{t('gym.title')}</h2>
           <p className="max-w-[40ch] text-xl/snug">{t('gym.body')}</p>
         </section>
       </div>
       <Tour />
       <section className="relative isolate flex min-h-dvh flex-col items-start justify-end gap-8 overflow-hidden px-4 pt-[50dvh] pb-24 md:px-8 md:pb-12">
-        <Dither
+        <Dither still="end"
           src="/photos/lifter.webp"
           focus="50% 0%"
           clear="left bottom top"
