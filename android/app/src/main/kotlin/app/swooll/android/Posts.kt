@@ -197,7 +197,7 @@ fun WorkoutSummary(workout: Workout, unit: WeightUnit, modifier: Modifier = Modi
 }
 
 @Composable
-private fun MediaPager(media: List<Media>, author: String, modifier: Modifier = Modifier) {
+fun MediaPager(media: List<Media>, author: String, modifier: Modifier = Modifier) {
     val state = rememberPagerState { media.size }
     var playing by remember { mutableStateOf<String?>(null) }
     val first = media.first()

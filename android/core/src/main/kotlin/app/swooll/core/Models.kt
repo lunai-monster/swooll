@@ -31,6 +31,8 @@ data class Account(
     val locale: String? = null,
     val unitSystem: String = "metric",
     val role: String = "member",
+    val birthDate: String? = null,
+    val termsAccepted: Boolean = true,
 ) {
     val unit: WeightUnit get() = if (unitSystem == "imperial") WeightUnit.Lb else WeightUnit.Kg
 }
@@ -183,10 +185,17 @@ data class Message(
     val id: String,
     val conversationId: String,
     val clientId: String? = null,
-    val body: String,
+    val body: String = "",
+    val media: List<Media> = emptyList(),
     val user: User,
     val createdAt: String,
 )
+
+@Serializable
+data class Export(val id: String, val status: String, val expiresAt: String, val url: String? = null)
+
+@Serializable
+data class Legal(val minAge: Int, val termsVersion: String, val termsUrl: String? = null, val privacyUrl: String? = null)
 
 @Serializable
 data class Conversation(

@@ -29,6 +29,13 @@
     <string name="auth_reset_sent">Se houver uma conta com este e-mail, um código está a caminho.</string>
     <string name="auth_reset">Trocar senha</string>
     <string name="auth_reset_done">Senha trocada. Entre com a nova.</string>
+    <string name="ok">OK</string>
+    <string name="auth_birth">Data de nascimento</string>
+    <string name="auth_terms">Li e aceito os termos de uso e a política de privacidade</string>
+    <string name="auth_terms_link">Termos de uso</string>
+    <string name="auth_privacy_link">Política de privacidade</string>
+    <string name="chat_media">Foto ou vídeo</string>
+    <string name="chat_delete">Apagar esta mensagem para todos?</string>
     <string name="auth_code">Código de 6 dígitos</string>
     <string name="show_password">Mostrar senha</string>
     <string name="hide_password">Ocultar senha</string>

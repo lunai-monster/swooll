@@ -30,6 +30,13 @@
     <string name="auth_reset_sent">If there is an account with this email, a code is on its way.</string>
     <string name="auth_reset">Change password</string>
     <string name="auth_reset_done">Password changed. Log in with the new one.</string>
+    <string name="ok">OK</string>
+    <string name="auth_birth">Date of birth</string>
+    <string name="auth_terms">I accept the terms of use and the privacy policy</string>
+    <string name="auth_terms_link">Terms of use</string>
+    <string name="auth_privacy_link">Privacy policy</string>
+    <string name="chat_media">Photo or video</string>
+    <string name="chat_delete">Delete this message for everyone?</string>
     <string name="auth_code">6-digit code</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>

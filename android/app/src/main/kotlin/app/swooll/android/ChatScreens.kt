@@ -45,6 +45,7 @@ import androidx.lifecycle.viewModelScope
 import app.swooll.core.ApiException
 import app.swooll.core.Conversation
 import app.swooll.core.LiveEvent
+import app.swooll.core.Media
 import app.swooll.core.Message
 import app.swooll.core.User
 import app.swooll.core.body
@@ -67,6 +68,7 @@ class ChatsModel(app: SwoollApp) : ScreenModel(app) {
             when (event.name) {
                 "conversation.created" -> chats.prepend(event.payload.decode("conversation"))
                 "conversation.read" -> event.payload.text("conversation_id")?.let { id -> chats.update(id) { it.copy(unreadCount = 0) } }
+                "message.deleted" -> if (chats.loaded) chats.refresh()
                 "conversation.updated" -> updated(event.payload.text("conversation_id"), event.payload.decode("last_message"))
             }
         }
@@ -98,7 +100,7 @@ fun ChatsScreen(nav: Navigator) {
             val title = chat.titleFor(me)
             ListItem(
                 headlineContent = { Text(title, fontWeight = if (chat.unreadCount > 0) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1) },
-                supportingContent = chat.lastMessage?.let { { Text(it.body, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+                supportingContent = chat.lastMessage?.let { { Text(it.body.ifEmpty { stringResource(R.string.chat_media) }, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                 leadingContent = { Avatar(title, chat.others(me).singleOrNull()?.avatarUrl, size = 48.dp) },
                 trailingContent = {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -241,6 +243,13 @@ class ChatModel(app: SwoollApp, private val id: String) : ScreenModel(app) {
         }
     }
 
+    fun delete(message: Message) {
+        quietly {
+            api.deleteMessage(message.id)
+            messages.remove(message.id)
+        }
+    }
+
     fun markRead() {
         val newest = messages.items.firstOrNull() ?: return
         val mine = chat?.participants?.firstOrNull { it.id == session.account?.id } ?: return
@@ -311,7 +320,8 @@ fun ChatScreen(id: String, title: String, nav: Navigator) {
                 Bubble(
                     message.body, mine, message.user.name.takeIf { group && !mine },
                     if (message.id == lastRead) stringResource(R.string.chat_read) else null,
-                    menu = if (mine) null else ({ ContentMenu(false, "", {}, { model.report("message", message.id, it) }) }),
+                    menu = { ContentMenu(mine, stringResource(R.string.chat_delete), { model.delete(message) }, { model.report("message", message.id, it) }) },
+                    media = message.media,
                 )
             }
             item(key = "footer") {
@@ -325,6 +335,7 @@ fun ChatScreen(id: String, title: String, nav: Navigator) {
 @Composable
 private fun Bubble(
     text: String, mine: Boolean, author: String?, status: String?, onClick: (() -> Unit)? = null, menu: (@Composable () -> Unit)? = null,
+    media: List<Media> = emptyList(),
 ) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
@@ -334,7 +345,12 @@ private fun Bubble(
                 color = if (mine) colors.primaryContainer else colors.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.widthIn(max = 300.dp).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-            ) { Text(text, Modifier.padding(14.dp, 9.dp), style = MaterialTheme.typography.bodyLarge) }
+            ) {
+                Column {
+                    if (media.isNotEmpty()) MediaPager(media, author.orEmpty(), Modifier.widthIn(max = 260.dp))
+                    if (text.isNotEmpty()) Text(text, Modifier.padding(14.dp, 9.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
             menu?.invoke()
         }
         if (status != null) Text(status, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)

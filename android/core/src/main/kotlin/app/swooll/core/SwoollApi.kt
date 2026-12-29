@@ -22,11 +22,15 @@ fun body(vararg fields: Pair<String, Any?>): JsonObject = buildJsonObject {
 }
 
 class SwoollApi(private val http: Http) {
-    suspend fun register(username: String, name: String, email: String, password: String, unitSystem: String) =
+    suspend fun register(username: String, name: String, email: String, password: String, unitSystem: String, birthDate: String) =
         one<SessionGrant>(
             "POST", "auth/register",
-            body("username" to username, "name" to name, "email" to email, "password" to password, "unit_system" to unitSystem),
+            body("username" to username, "name" to name, "email" to email, "password" to password, "unit_system" to unitSystem, "birth_date" to birthDate, "accept_terms" to true),
         )
+
+    suspend fun legal() = one<Legal>("GET", "legal")
+    suspend fun requestExport(password: String) = one<Export>("POST", "me/export", body("current_password" to password))
+    suspend fun export() = one<Export>("GET", "me/export")
 
     suspend fun login(login: String, password: String) =
         one<SessionGrant>("POST", "auth/login", body("login" to login, "password" to password))
@@ -118,6 +122,8 @@ class SwoollApi(private val http: Http) {
     suspend fun messages(id: String, cursor: String?) = page<Message>("conversations/$id/messages", "cursor" to cursor)
     suspend fun sendMessage(id: String, text: String, clientId: String) =
         one<Message>("POST", "conversations/$id/messages", body("body" to text, "client_id" to clientId))
+
+    suspend fun deleteMessage(id: String) = none("DELETE", "messages/$id")
 
     suspend fun markRead(id: String, messageId: String) =
         none("PUT", "conversations/$id/read", body("message_id" to messageId))
