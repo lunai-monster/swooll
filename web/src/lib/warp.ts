@@ -1,9 +1,10 @@
 import type { FeedStyle } from '~/server/functions'
 import { drawGravity } from './gravity'
+import { yieldToClicks } from './yield'
 
 const CELL = 4
-const RELEASE = 640
-const END = 1500
+const RELEASE = 600
+const END = 1420
 const PIECES = 'main article, main aside > *, main [data-piece], main .feed > li'
 const SPARKS = ['#3cc3ff', '#e6f4ff', '#2048e8']
 
@@ -78,7 +79,7 @@ function singularity() {
       mass: 0.15 + 0.95 * smooth(fall),
       roll: -0.35 + (passed / END) * 0.7,
       tilt: 0.24,
-      pulse: burst > 0 ? burst * 1.5 : -1,
+      pulse: burst > 0 ? 0.35 + burst * 1.5 : -1,
       nova: 0,
       clear: '',
     })
@@ -88,6 +89,7 @@ function singularity() {
       if (inward === 0 || (inward === 1 && burst <= 0)) continue
       const out = burst > 0 ? 1 - (1 - Math.min(1, burst * speck.speed * 1.3)) ** 3 : 0
       const far = burst > 0 ? out * reach * 1.15 : speck.far * (1 - inward ** 2)
+      if (burst <= 0 && far < height * 0.17) continue
       const angle = speck.angle + (burst > 0 ? 3.4 + out * 0.5 : inward ** 2 * 3.4)
       context.fillStyle = speck.color
       const tail = burst > 0 ? 3 : 4
@@ -175,12 +177,18 @@ export async function warp(style: FeedStyle, change: () => void) {
     fresh = gather('rise')
     document.body.append(hole.canvas)
   })
+  yieldToClicks(transition)
   try {
     await transition.ready
     hole.start()
-    play('group', 'singularity', [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.46 }, { opacity: 0, offset: 0.82 }, { opacity: 0 }], {
-      duration: END,
-    })
+    play('image-pair', 'singularity', [{ opacity: 0 }, { opacity: 1 }], { duration: 160 })
+    play('new', 'singularity', [
+        { transform: 'none', opacity: 1, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)' },
+        { transform: 'scale(2.4)', opacity: 1, offset: 0.6, easing: 'linear' },
+        { transform: 'scale(3.6)', opacity: 0 },
+      ],
+      { duration: 460, delay: RELEASE - 60 },
+    )
     play('old', 'root', [{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
     play('new', 'root', [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: RELEASE })
     old.forEach(swallow)
