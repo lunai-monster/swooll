@@ -84,7 +84,7 @@ export function Stage({ floor, circles, chosen, goal, onEnter, onWalk }: Props) 
                 {echo && circle.id !== chosen && near(circle) && (
                   <p key={echo.remark_id} className="echo pointer-events-none absolute bottom-24 left-0 w-max max-w-60 -translate-x-1/2 rounded-2xl bg-white px-3.5 py-2 text-sm/snug text-page">
                     {speaker && <b className="block text-xs font-semibold text-volt">{speaker.name}</b>}
-                    <span className="line-clamp-2 [overflow-wrap:anywhere]">{plain(echo.body) || t('chat.media')}</span>
+                    <span className="line-clamp-2 [overflow-wrap:anywhere]">{plain(echo.body) || t('floor.attached')}</span>
                   </p>
                 )}
               </div>

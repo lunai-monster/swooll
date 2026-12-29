@@ -224,7 +224,9 @@
     "follow": "empezó a seguirte",
     "respect": "respetó tu publicación",
     "comment": "comentó tu publicación",
-    "empty": "Nada todavía. Respetos, comentarios y nuevos seguidores aparecen aquí."
+    "empty": "Nada todavía. Respetos, comentarios y nuevos seguidores aparecen aquí.",
+    "remark_reply": "te respondió en las Ruedas",
+    "remark_mention": "te mencionó en las Ruedas"
   },
   "settings": {
     "edit": "Editar perfil",
@@ -411,6 +413,27 @@
       "recovery": "¿Cómo dormiste anoche?",
       "progress": "¿Qué haces hoy que no hacías hace un año?",
       "gear": "¿Qué nunca falta en tu mochila?"
-    }
+    },
+    "add": "Añadir",
+    "media": "Foto o vídeo",
+    "poll": "Encuesta",
+    "unpoll": "Cancelar encuesta",
+    "choice": "Opción {{number}}",
+    "another": "Una opción más",
+    "question": "Haz la pregunta",
+    "votes_one": "{{count}} voto",
+    "votes_many": "{{count}} votos",
+    "votes_other": "{{count}} votos",
+    "votes_zero": "Nadie ha votado aún",
+    "workout": "Entrenamiento",
+    "unshare": "Quitar entrenamiento",
+    "noWorkouts": "Solo se comparten entrenamientos públicos y aún no tienes ninguno.",
+    "find": "Buscar en esta conversación",
+    "unfind": "Cerrar búsqueda",
+    "unfound": "No hay mensajes con esas palabras.",
+    "findFailed": "No se pudo buscar ahora.",
+    "stray": "Ese mensaje es muy antiguo o ya no existe.",
+    "attached": "Envió un adjunto",
+    "faded": "Este entrenamiento ya no está disponible."
   }
 }

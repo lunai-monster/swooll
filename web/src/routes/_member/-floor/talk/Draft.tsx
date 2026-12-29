@@ -24,6 +24,12 @@ export function Draft({ draft, onRetry }: { draft: Pending<Extra>; onRetry: () =
             )}
           </div>
         )}
+        {draft.extra?.choices.map((choice) => (
+          <p key={choice} className="mt-1.5 max-w-md rounded-xl bg-soft px-3.5 py-2.5 opacity-60">
+            {choice}
+          </p>
+        ))}
+        {draft.extra?.workout && <p className="beat font-semibold text-glow">{draft.extra.workout.title ?? t('workout.untitled')}</p>}
         {draft.error && (
           <button type="button" onClick={onRetry} className="min-h-9 text-sm font-semibold text-danger underline underline-offset-4">
             {draft.error.message || t('live.retry')}

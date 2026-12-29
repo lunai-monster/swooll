@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { getCircles, getFloor, getForum, getPinned, getTalk } from './floor.functions'
+import { findRemarks, getCircles, getFloor, getForum, getPinned, getShareable, getTalk } from './floor.functions'
 import { circlesKey, floorKey, forumKey, pinnedKey, talkKey } from './keys'
 import type { Topic } from './topics'
 
@@ -22,3 +22,9 @@ export const forumQuery = (topic: Topic) =>
   })
 
 export const pinnedQuery = queryOptions({ queryKey: pinnedKey, queryFn: async () => unwrap(await getPinned()) })
+
+export const foundQuery = (id: string, term: string) =>
+  queryOptions({ queryKey: ['found', id, term], queryFn: async () => unwrap(await findRemarks({ data: { id, term } })), staleTime: 10_000 })
+
+export const shareableQuery = (username: string) =>
+  queryOptions({ queryKey: ['shareable', username], queryFn: async () => unwrap(await getShareable({ data: username })), staleTime: 30_000 })

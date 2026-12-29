@@ -13,10 +13,17 @@ type Props = { remark: Remark; mine: boolean; deeds: Deeds; onReport: () => void
 export function Tools({ remark, mine, deeds, onReport }: Props) {
   const { t } = useSession()
   const [sure, setSure] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    await navigator.clipboard.writeText(`${location.origin}/floor?c=${remark.circle_id}&m=${remark.id}`)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
   const act = [
     { icon: 'reply', label: t('floor.reply'), run: () => deeds.reply(remark) },
     { icon: 'branch', label: t('floor.branch'), run: () => deeds.branch(remark) },
-    ...(mine ? [{ icon: 'pencil', label: t('floor.edit'), run: () => deeds.edit(remark.id) } as const] : [{ icon: 'flag', label: t('floor.report'), run: onReport } as const]),
+    { icon: copied ? 'check' : 'link', label: copied ? t('post.copied') : t('post.copyLink'), run: () => void copy().catch(() => {}) },
+    ...(mine ? (remark.poll ? [] : [{ icon: 'pencil', label: t('floor.edit'), run: () => deeds.edit(remark.id) } as const]) : [{ icon: 'flag', label: t('floor.report'), run: onReport } as const]),
   ] as const
   return (
     <div

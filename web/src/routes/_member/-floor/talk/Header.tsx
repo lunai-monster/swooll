@@ -12,9 +12,9 @@ import { Reasons } from './Reasons'
 const FACES = 5
 const TOOL = 'press grid size-11 shrink-0 place-items-center rounded-xl text-mute hover:bg-soft hover:text-ink'
 
-type Props = { circle: Circle | undefined; present: Soul[]; thoughts: Record<string, number>; onBack: (() => void) | null; shelf: { count: number; open: () => void } | null; onClose: (() => void) | null }
+type Props = { circle: Circle | undefined; present: Soul[]; thoughts: Record<string, number>; onBack: (() => void) | null; shelf: { count: number; open: () => void } | null; onFind: () => void; onClose: (() => void) | null }
 
-export function Header({ circle, present, thoughts, onBack, shelf, onClose }: Props) {
+export function Header({ circle, present, thoughts, onBack, shelf, onFind, onClose }: Props) {
   const { t, account } = useSession()
   const pin = useAction((active: boolean) => pinCircle({ data: { id: circle?.id ?? '', active } }))
   const [asking, setAsking] = useState(false)
@@ -35,6 +35,9 @@ export function Header({ circle, present, thoughts, onBack, shelf, onClose }: Pr
             {t('floor.people', { count: present.length })}
           </p>
         </div>
+        <button type="button" onClick={onFind} aria-label={t('floor.find')} title={t('floor.find')} className={TOOL}>
+          <Icon name="find" className="size-5.5" />
+        </button>
         {shelf && (
           <button type="button" onClick={shelf.open} className="press flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 font-semibold text-glow hover:bg-soft xl:hidden">
             <Icon name="branch" className="size-5" />

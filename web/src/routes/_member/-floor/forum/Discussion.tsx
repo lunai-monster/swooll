@@ -41,7 +41,7 @@ export function Discussion({ circle, here, people, echo, onEnter }: Props) {
           </span>
           {last && (
             <span key={echo?.remark_id} className={`mt-0.5 block truncate text-sm ${echo ? 'drop text-glow' : 'text-mute'}`}>
-              {last.user.name.split(' ')[0]}: {plain(last.body ?? '').replaceAll('\n', ' ') || t('chat.media')}
+              {last.user.name.split(' ')[0]}: {plain(last.body ?? '').replaceAll('\n', ' ') || t('floor.attached')}
             </span>
           )}
           <span className="mt-1 flex min-h-6 items-center justify-between gap-2 text-sm text-mute">

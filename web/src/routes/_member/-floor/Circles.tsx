@@ -85,7 +85,7 @@ export function Circles({ circles, souls, echoes, chosen, onEnter, onNew }: Prop
                   <span className={`block truncate ${unread || here ? 'font-semibold' : 'font-medium text-ink/85'}`}>{titleOf(t, circle)}</span>
                   <span key={echo?.remark_id} className={`block truncate text-sm ${echo ? 'drop' : ''} ${here ? 'text-white/80' : echo ? 'text-glow' : 'text-mute'}`}>
                     {echo
-                      ? `${speaker}: ${plain(echo.body) || t('chat.media')}`
+                      ? `${speaker}: ${plain(echo.body) || t('floor.attached')}`
                       : `${t('floor.remarks', { count: circle.remarks_count })}${circle.remarks_count > 0 ? ` · ${ago(spokenAt(circle), locale)}` : ''}`}
                   </span>
                 </span>

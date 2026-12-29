@@ -224,7 +224,9 @@
     "follow": "começou a seguir você",
     "respect": "respeitou seu post",
     "comment": "comentou no seu post",
-    "empty": "Nada ainda. Respeitos, comentários e novos seguidores aparecem aqui."
+    "empty": "Nada ainda. Respeitos, comentários e novos seguidores aparecem aqui.",
+    "remark_reply": "respondeu você nas Rodas",
+    "remark_mention": "mencionou você nas Rodas"
   },
   "settings": {
     "edit": "Editar perfil",
@@ -411,6 +413,27 @@
       "recovery": "Como você dormiu essa noite?",
       "progress": "O que você faz hoje que não fazia há um ano?",
       "gear": "O que nunca falta na sua mochila?"
-    }
+    },
+    "add": "Adicionar",
+    "media": "Foto ou vídeo",
+    "poll": "Enquete",
+    "unpoll": "Cancelar enquete",
+    "choice": "Opção {{number}}",
+    "another": "Mais uma opção",
+    "question": "Faça a pergunta",
+    "votes_one": "{{count}} voto",
+    "votes_many": "{{count}} votos",
+    "votes_other": "{{count}} votos",
+    "votes_zero": "Ninguém votou ainda",
+    "workout": "Treino",
+    "unshare": "Tirar treino",
+    "noWorkouts": "Só dá para mandar treinos públicos, e você ainda não tem nenhum.",
+    "find": "Buscar nesta conversa",
+    "unfind": "Fechar busca",
+    "unfound": "Nenhuma fala com essas palavras.",
+    "findFailed": "Não deu para buscar agora.",
+    "stray": "Essa fala é antiga demais ou não existe mais.",
+    "attached": "Mandou um anexo",
+    "faded": "Este treino não está mais disponível."
   }
 }

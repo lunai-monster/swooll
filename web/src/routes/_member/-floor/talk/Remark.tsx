@@ -8,11 +8,13 @@ import { readBlocks } from '~/features/text/parse'
 import { RichText } from '~/features/text/RichText'
 import { dayAndMonth, time } from '~/lib/format'
 import { Photos } from './Photos'
+import { Poll } from './Poll'
 import { Quote } from './Quote'
 import { Reactions } from './Reactions'
 import { Reasons } from './Reasons'
 import { Rewrite } from './Rewrite'
 import { isPicture, names, type Row } from './rows'
+import { SharedWorkout } from './SharedWorkout'
 import { Tools } from './Tools'
 import type { Deeds } from './useTalk'
 
@@ -57,7 +59,7 @@ export const Remark = memo(function Remark({ remark, day, fresh, follows, editin
         }}
         className={`land group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3.5 rounded-xl py-1 pr-3 pl-3 ${follows ? '' : 'mt-2.5'} ${called ? 'bg-glow/10 before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-glow' : 'hover:bg-soft/55 data-open:bg-soft/55'}`}
       >
-        {remark.reply_to_id && <Quote quoted={remark.reply_to} />}
+        {remark.reply_to_id && <Quote quoted={remark.reply_to} onFind={deeds.goTo} />}
         {follows ? (
           <time dateTime={remark.created_at} className="pt-1 text-center text-[0.688rem] text-mute tabular-nums opacity-0 group-hover:opacity-100">
             {time(at, locale)}
@@ -82,13 +84,16 @@ export const Remark = memo(function Remark({ remark, day, fresh, follows, editin
             <Rewrite remark={remark} onSaved={deeds.saved} onDone={() => deeds.edit(null)} />
           ) : (
             body && (
-              <div className={isPicture(body) ? 'text-[2.750rem]/[1.2]' : 'max-w-[44rem] leading-[1.55] has-[strong]:font-normal'}>
+              <div className={isPicture(body) ? 'text-[2.750rem]/[1.2]' : remark.poll ? 'max-w-[44rem] text-lg/snug font-semibold' : 'max-w-[44rem] leading-[1.55] has-[strong]:font-normal'}>
                 <RichText blocks={blocks} />
                 {remark.edited_at && <span className="text-xs text-mute">{t('floor.edited')}</span>}
               </div>
             )
           )}
           {remark.media.length > 0 && <Photos media={remark.media} />}
+          {remark.poll && <Poll remark={remark} poll={remark.poll} vote={deeds.vote} />}
+          {remark.workout && <SharedWorkout workout={remark.workout} />}
+          {!body && !remark.poll && !remark.workout && remark.media.length === 0 && <p className="text-mute italic">{t('floor.faded')}</p>}
           <Reactions remark={remark} react={deeds.react} />
           {branch && (
             <Link from="/floor" to="/floor" search={(place) => ({ ...place, c: branch.id })} viewTransition={false} className="press my-1.5 inline-flex max-w-full items-center gap-2 rounded-xl bg-volt/30 px-3 py-2 text-sm font-semibold hover:bg-volt/50">

@@ -3,7 +3,7 @@ import type { Remark } from '~/features/floor/types'
 import { isPicture, names, rowsOf } from './rows'
 
 const say = (id: string, who: string, created_at: string, reply_to_id: string | null = null): Remark => ({
-  id, circle_id: 'c', client_id: null, body: id, created_at, edited_at: null, reply_to_id, reply_to: null, reactions: [], media: [],
+  id, circle_id: 'c', client_id: null, body: id, created_at, edited_at: null, reply_to_id, reply_to: null, reactions: [], media: [], poll: null, workout: null,
   user: { id: who, username: who, name: who, avatar_url: null },
 })
 

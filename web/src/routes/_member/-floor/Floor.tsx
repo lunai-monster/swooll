@@ -19,9 +19,9 @@ const AHEAD = 90
 const PANEL =
   'absolute inset-x-0 bottom-0 z-10 flex flex-col overflow-hidden bg-card md:top-20 md:right-4 md:bottom-4 md:rounded-3xl xl:right-[calc(var(--side)+2rem)]'
 
-export type Place = { c?: string; topic?: Topic }
+export type Place = { c?: string; m?: string; topic?: Topic }
 
-export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place) => void }) {
+export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place, replace?: boolean) => void }) {
   const { t, floor: view } = useSession()
   const forum = view === 'forum'
   const [shelved, setShelved] = useState(false)
@@ -73,6 +73,8 @@ export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place
     <Talk
       id={chosen}
       title={opened ? titleOf(t, opened) : ''}
+      target={place.m}
+      onTarget={() => onPlace({ c: place.c, topic: place.topic }, true)}
       rooted={forum && opened?.home}
       shelf={forum && opened?.home ? { count: circles.filter((circle) => !circle.home && circle.topic === topic).length, open: () => setShelved(true) } : undefined}
       souls={souls}

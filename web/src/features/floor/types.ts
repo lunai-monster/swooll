@@ -1,9 +1,12 @@
 import type { Media } from '~/features/media/types'
 import type { Person } from '~/features/people/types'
+import type { Workout } from '~/features/workouts/types'
 import type { Topic } from './topics'
 
 export type Reaction = { emoji: string; count: number; mine: boolean }
 export type Quoted = { id: string; circle_id: string; body: string | null; user: Person }
+
+export type Poll = { choices: string[]; counts: number[]; mine: number | null }
 
 export type Remark = {
   id: string
@@ -16,6 +19,8 @@ export type Remark = {
   reply_to: Quoted | null
   reactions: Reaction[]
   media: Media[]
+  poll: Poll | null
+  workout: Workout | null
   user: Person
 }
 

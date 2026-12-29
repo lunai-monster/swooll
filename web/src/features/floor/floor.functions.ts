@@ -1,11 +1,14 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { Reason } from '~/features/posts/manage/reasons'
+import type { Workout } from '~/features/workouts/types'
 import { call } from '~/server/backend.server'
-import { segment, text, toggle } from '~/server/input'
+import type { Result } from '~/lib/result'
+import { amount, segment, text, toggle } from '~/server/input'
 import { type Topic, topicOf } from './topics'
-import type { Circle, Reaction, Remark, Seen } from './types'
+import type { Circle, Poll, Reaction, Remark, Seen } from './types'
 
 const PAGE = 40
+const DEEPEST = 12
 
 export const getFloor = createServerFn().handler(() => call<Circle[]>('/floor'))
 
@@ -45,6 +48,37 @@ export const getOlder = createServerFn()
     return page.ok ? { ok: true as const, data: { remarks: page.data, next: page.next ?? null } } : page
   })
 
+export const getUntil = createServerFn()
+  .validator((data: { id: string; cursor: string; target: string }) => ({ id: segment(data.id), cursor: segment(data.cursor), target: segment(data.target) }))
+  .handler(async ({ data: { id, cursor, target } }) => {
+    const remarks: Remark[] = []
+    let next: string | null = cursor
+    for (let turn = 0; turn < DEEPEST && next && next > target; turn++) {
+      const page: Result<Remark[]> = await call<Remark[]>(`/circles/${id}/remarks?limit=50&cursor=${next}`)
+      if (!page.ok) return page
+      remarks.push(...page.data)
+      next = page.next ?? null
+    }
+    return { ok: true as const, data: { remarks, next } }
+  })
+
+export const findRemarks = createServerFn()
+  .validator((data: { id: string; term: string }) => ({ id: segment(data.id), term: segment(data.term) }))
+  .handler(({ data: { id, term } }) => call<Remark[]>(`/circles/${id}/remarks?limit=50&q=${term}`))
+
+export const getShareable = createServerFn()
+  .validator(segment)
+  .handler(async ({ data: username }) => {
+    const page = await call<Workout[]>(`/users/${username}/workouts?limit=20`)
+    return page.ok ? { ok: true as const, data: page.data.filter(({ visibility }) => visibility === 'public') } : page
+  })
+
+export const castVote = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; choice: number | null }) => ({ id: segment(data.id), choice: data.choice === null ? null : amount(data.choice) }))
+  .handler(({ data: { id, choice } }) =>
+    call<{ poll: Poll }>(`/remarks/${id}/vote`, choice === null ? { method: 'DELETE' } : { method: 'PUT', body: { choice } }),
+  )
+
 export const openCircle = createServerFn({ method: 'POST' })
   .validator((data: { title: string; topic: Topic; body: string; origin_id?: string }) => ({
     words: text(data.body, 2000),
@@ -58,7 +92,8 @@ export const openCircle = createServerFn({ method: 'POST' })
     const opened = await call<Circle>('/circles', { method: 'POST', body: circle })
     if (!opened.ok) return opened
     const said = words ? await call<Remark>(`/circles/${opened.data.id}/remarks`, { method: 'POST', body: { body: words } }) : null
-    return { ok: true as const, data: { circle: opened.data, unsaid: said?.ok === false } }
+    const latest = said?.ok ? await call<Circle>(`/circles/${opened.data.id}`) : opened
+    return { ok: true as const, data: { circle: latest.ok ? latest.data : opened.data, unsaid: said?.ok === false } }
   })
 
 export const closeCircle = createServerFn({ method: 'POST' })
@@ -66,11 +101,13 @@ export const closeCircle = createServerFn({ method: 'POST' })
   .handler(({ data: id }) => call<null>(`/circles/${id}`, { method: 'DELETE' }))
 
 export const speak = createServerFn({ method: 'POST' })
-  .validator((data: { id: string; body: string; client_id: string; media_ids: string[]; reply_to_id?: string }) => ({
+  .validator((data: { id: string; body: string; client_id: string; media_ids: string[]; choices: string[]; workout_id?: string; reply_to_id?: string }) => ({
     id: segment(data.id),
     body: text(data.body, 2000),
     client_id: text(data.client_id),
     media_ids: data.media_ids.slice(0, 10).map((id) => text(id)),
+    choices: data.choices.slice(0, 6).map((choice) => text(choice, 80)),
+    ...(data.workout_id && { workout_id: text(data.workout_id) }),
     ...(data.reply_to_id && { reply_to_id: text(data.reply_to_id) }),
   }))
   .handler(({ data: { id, ...body } }) => call<Remark>(`/circles/${id}/remarks`, { method: 'POST', body }))

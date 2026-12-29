@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { Icon } from '~/components/Icon'
 import { Typing } from '~/components/Typing'
 import type { Soul } from '~/features/floor/crowd'
@@ -7,6 +7,7 @@ import { useSession } from '~/features/session/useSession'
 import { useFollow } from '~/lib/useFollow'
 import { Composer } from './Composer'
 import { Draft } from './Draft'
+import { Finder } from './Finder'
 import { Header } from './Header'
 import { Intro } from './Intro'
 import { Remark } from './Remark'
@@ -14,6 +15,7 @@ import { rowsOf } from './rows'
 import { useTalk } from './useTalk'
 
 const EARLY = 400
+const LINGER = 4000
 
 type Props = {
   id: string
@@ -23,15 +25,30 @@ type Props = {
   thoughts: Record<string, number>
   onThink: (size: number) => void
   rooted?: boolean
+  target?: string
+  onTarget: () => void
   shelf?: { count: number; open: () => void }
   onBack: () => void
   onBranch: (remark: Said) => void
 }
 
-export function Talk({ id, title, souls, circles, thoughts, onThink, rooted = false, shelf, onBack, onBranch }: Props) {
+export function Talk({ id, title, souls, circles, thoughts, onThink, rooted = false, target, onTarget, shelf, onBack, onBranch }: Props) {
   const { t, account } = useSession()
   const talk = useTalk(id, onBack, onBranch)
-  const { circle, remarks, drafts, since } = talk
+  const { circle, remarks, drafts, since, loaded, deeds, stray, forgive } = talk
+  const [finding, setFinding] = useState(false)
+  const arrive = useEffectEvent((id: string) => {
+    void deeds.goTo(id)
+    onTarget()
+  })
+  useEffect(() => {
+    if (loaded && target) arrive(target)
+  }, [loaded, target])
+  useEffect(() => {
+    if (!stray) return
+    const timer = setTimeout(forgive, LINGER)
+    return () => clearTimeout(timer)
+  }, [stray])
   const me = account?.id
   const last = remarks.at(-1)
   const { list, away, missed, jump } = useFollow<HTMLDivElement>({
@@ -46,7 +63,7 @@ export function Talk({ id, title, souls, circles, thoughts, onThink, rooted = fa
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header circle={circle} present={present} thoughts={thoughts} onBack={rooted ? null : onBack} shelf={shelf ?? null} onClose={closable ? () => talk.close.run() : null} />
+      <Header circle={circle} present={present} thoughts={thoughts} onBack={rooted ? null : onBack} shelf={shelf ?? null} onFind={() => setFinding(!finding)} onClose={closable ? () => talk.close.run() : null} />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={list}
@@ -82,6 +99,21 @@ export function Talk({ id, title, souls, circles, thoughts, onThink, rooted = fa
             </ol>
           </div>
         </div>
+        {finding && (
+          <Finder
+            id={id}
+            onClose={() => setFinding(false)}
+            onPick={(remark) => {
+              setFinding(false)
+              void deeds.goTo(remark)
+            }}
+          />
+        )}
+        {stray && (
+          <p role="status" className="drop absolute top-3 left-1/2 z-10 w-max max-w-[90%] -translate-x-1/2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-page shadow-xl">
+            {t('floor.stray')}
+          </p>
+        )}
         {away && (
           <button type="button" onClick={() => jump()} className="btn btn-main pop absolute right-4 bottom-3 min-h-10 rounded-full px-4 shadow-xl">
             {missed > 0 && t('floor.missed', { count: missed })}
@@ -98,7 +130,7 @@ export function Talk({ id, title, souls, circles, thoughts, onThink, rooted = fa
         onReply={talk.setReplying}
         onSend={talk.say}
         onThink={onThink}
-        onEditLast={() => talk.setEditing(remarks.findLast(({ user }) => user.id === me)?.id ?? null)}
+        onEditLast={() => talk.setEditing(remarks.findLast(({ user, poll }) => user.id === me && !poll)?.id ?? null)}
       />
     </div>
   )

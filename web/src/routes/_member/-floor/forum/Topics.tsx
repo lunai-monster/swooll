@@ -64,7 +64,7 @@ export function Topics({ circles, souls, echoes, chosen, topic, onLeave }: Props
               <span className="min-w-0 leading-snug md:flex-1">
                 <span className={`block whitespace-nowrap ${fresh > 0 ? 'font-semibold text-ink' : 'font-medium'} group-aria-[current]:font-semibold`}>{t(`floor.topic.${name}`)}</span>
                 <span key={echo?.remark_id} className={`block truncate text-sm max-md:hidden ${echo ? 'drop text-glow' : 'text-mute'}`}>
-                  {last ? `${last.user.name.split(' ')[0]}: ${plain(last.body ?? '').replaceAll('\n', ' ') || t('chat.media')}` : t(`floor.ask.${name}`)}
+                  {last ? `${last.user.name.split(' ')[0]}: ${plain(last.body ?? '').replaceAll('\n', ' ') || t('floor.attached')}` : t(`floor.ask.${name}`)}
                 </span>
               </span>
               {here.length > 0 && (

@@ -1,6 +1,6 @@
 import type { InfiniteData, QueryClient } from '@tanstack/react-query'
 import { circlesKey, floorKey, forumKey, talkKey } from './keys'
-import type { Circle, Reaction, Remark, Seen, Spoke } from './types'
+import type { Circle, Poll, Reaction, Remark, Seen, Spoke } from './types'
 
 type Talk = { circle: Circle; remarks: Remark[]; older: string | null }
 
@@ -14,7 +14,8 @@ export const setFloor = (client: QueryClient, circles: Circle[]) => client.setQu
 export const addCircle = (client: QueryClient, circle: Circle) =>
   changeFloor(client, (circles) => {
     const known = circles.find(({ id }) => id === circle.id)
-    return [{ ...circle, last_read_id: circle.last_read_id ?? known?.last_read_id ?? null }, ...circles.filter((other) => other !== known)]
+    const newest = known && known.activity_id > circle.activity_id ? known : circle
+    return [{ ...newest, last_read_id: circle.last_read_id ?? known?.last_read_id ?? null }, ...circles.filter((other) => other !== known)]
   })
 
 export const dropCircle = (client: QueryClient, id: string) =>
@@ -59,6 +60,9 @@ export const editRemarkIn = (client: QueryClient, circle: string, id: string, ch
 export const setReactions = (client: QueryClient, circle: string, id: string, apply: (reactions: Reaction[]) => Reaction[]) =>
   changeRemark(client, circle, id, (remark) => ({ ...remark, reactions: apply(remark.reactions) }))
 
+export const setPoll = (client: QueryClient, circle: string, id: string, apply: (poll: Poll) => Poll) =>
+  changeRemark(client, circle, id, (remark) => (remark.poll ? { ...remark, poll: apply(remark.poll) } : remark))
+
 type Forum = InfiniteData<{ circles: Circle[]; next: string | null }>
 
 const changeLists = (client: QueryClient, apply: (circles: Circle[]) => Circle[]) => {
@@ -80,4 +84,8 @@ export function readCircle(client: QueryClient, { circle_id, last_read_id }: See
 }
 
 export const addOlder = (client: QueryClient, circle: string, older: Remark[], next: string | null) =>
-  changeTalk(client, circle, (talk) => ({ ...talk, remarks: [...older.toReversed(), ...talk.remarks], older: next }))
+  changeTalk(client, circle, (talk) => {
+    const first = talk.remarks[0]?.id
+    const added = older.filter(({ id }) => first === undefined || id < first)
+    return { ...talk, remarks: [...added.toReversed(), ...talk.remarks], older: next }
+  })

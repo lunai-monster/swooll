@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '~/components/Icon'
+import { choicesOf, FEWEST } from '~/features/floor/polls'
 import type { Remark } from '~/features/floor/types'
 import { Attachments } from '~/features/media/Attachments'
-import { ACCEPT } from '~/features/media/upload'
-import { type Attachment, useAttachments } from '~/features/media/useAttachments'
+import { useAttachments } from '~/features/media/useAttachments'
 import { useSession } from '~/features/session/useSession'
 import { Editor } from '~/features/text/editor/Editor'
 import { plain } from '~/features/text/parse'
+import type { Workout } from '~/features/workouts/types'
+import { Extras } from './Extras'
+import { PollDraft } from './PollDraft'
+import type { Goods } from './useTalk'
+import { WorkoutPicker } from './WorkoutPicker'
 
 export const LIMIT = 2000
 const NEAR = 200
@@ -27,7 +32,7 @@ type Props = {
   title: string
   replying: Remark | null
   onReply: (remark: null) => void
-  onSend: (body: string, files: Attachment[]) => void
+  onSend: (body: string, goods: Goods) => void
   onThink: (size: number) => void
   onEditLast: () => void
 }
@@ -38,7 +43,11 @@ export function Composer({ id, title, replying, onReply, onSend, onThink, onEdit
   const [body, setBody] = useState(() => drafts.get(id) ?? '')
   const [styling, setStyling] = useState(false)
   const { attachments, attach, detach, take, area } = useAttachments()
-  const ready = body.trim() !== '' || attachments.length > 0
+  const [lines, setLines] = useState<string[] | null>(null)
+  const [workout, setWorkout] = useState<Workout | null>(null)
+  const [picking, setPicking] = useState(false)
+  const choices = choicesOf(lines ?? [])
+  const ready = lines ? body.trim() !== '' && choices.length >= FEWEST : body.trim() !== '' || attachments.length > 0 || workout !== null
 
   useEffect(() => {
     if (replying || matchMedia('(pointer: fine)').matches) focusText(form.current)
@@ -51,7 +60,10 @@ export function Composer({ id, title, replying, onReply, onSend, onThink, onEdit
   }
   const submit = () => {
     if (!ready) return
-    onSend(body.trim(), take())
+    onSend(body.trim(), { files: take(), choices, workout })
+    setLines(null)
+    setWorkout(null)
+    setPicking(false)
     write('')
     focusText(form.current)
   }
@@ -82,7 +94,7 @@ export function Composer({ id, title, replying, onReply, onSend, onThink, onEdit
         <div className="drop flex items-center gap-2 pb-1 pl-3 text-sm">
           <Icon name="reply" className="size-4 text-glow" />
           <p className="min-w-0 flex-1 truncate text-mute">
-            <b className="font-semibold text-ink">{replying.user.name}</b> {plain(replying.body ?? '') || t('chat.media')}
+            <b className="font-semibold text-ink">{replying.user.name}</b> {plain(replying.body ?? '') || t('floor.attached')}
           </p>
           <button type="button" aria-label={t('floor.unreply')} onClick={() => onReply(null)} className="press grid size-9 place-items-center rounded-lg hover:bg-line">
             <Icon name="close" className="size-4" />
@@ -90,23 +102,24 @@ export function Composer({ id, title, replying, onReply, onSend, onThink, onEdit
         </div>
       )}
       <Attachments attachments={attachments} onRemove={detach} className="max-w-md p-1.5" />
+      {lines && <PollDraft lines={lines} onChange={setLines} onCancel={() => setLines(null)} />}
+      <WorkoutPicker
+        chosen={workout}
+        picking={picking}
+        onPick={(picked) => {
+          setWorkout(picked)
+          setPicking(false)
+          focusText(form.current)
+        }}
+        onCancel={() => {
+          setWorkout(null)
+          setPicking(false)
+        }}
+      />
       <div className="flex items-end gap-1">
-        <label title={t('create.media')} className={`${TOOL} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-glow`}>
-          <Icon name="photo" />
-          <input
-            type="file"
-            multiple
-            accept={ACCEPT}
-            aria-label={t('create.media')}
-            className="sr-only"
-            onChange={(event) => {
-              attach([...(event.target.files ?? [])])
-              event.target.value = ''
-            }}
-          />
-        </label>
+        <Extras className={TOOL} onFiles={attach} onPoll={() => setLines(lines ?? ['', ''])} onWorkout={() => setPicking(true)} />
         <div className={`min-w-0 flex-1 ${styling ? 'pb-1' : ''}`}>
-          <Editor label={t('floor.speakIn', { title })} value={body} onChange={write} limit={LIMIT} open={styling} above className="min-h-10 px-1.5 py-2 leading-normal" />
+          <Editor label={lines ? t('floor.question') : t('floor.speakIn', { title })} value={body} onChange={write} limit={LIMIT} open={styling} above className="min-h-10 px-1.5 py-2 leading-normal" />
         </div>
         {body.length > LIMIT - NEAR && <span className="self-center text-sm text-mute tabular-nums">{LIMIT - body.length}</span>}
         <button type="button" aria-pressed={styling} aria-label={t('format.tools')} title={t('format.tools')} onPointerDown={(event) => event.preventDefault()} onClick={() => setStyling(!styling)} className={TOOL}>

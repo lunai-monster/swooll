@@ -21,7 +21,7 @@ export function Intro({ circle, empty }: { circle: Circle; empty: boolean }) {
       </div>
       {circle.origin && (
         <Link from="/floor" to="/floor" search={(place) => ({ ...place, c: parent })} viewTransition={false} className="group/origin mt-5 block max-w-xl border-l-4 border-glow pl-4">
-          <span className="line-clamp-3 [overflow-wrap:anywhere]">{plain(circle.origin.body ?? '') || t('chat.media')}</span>
+          <span className="line-clamp-3 [overflow-wrap:anywhere]">{plain(circle.origin.body ?? '') || t('floor.attached')}</span>
           <span className="mt-1 block text-sm text-mute group-hover/origin:text-glow">{t('floor.born', { name: circle.origin.user.name })}</span>
         </Link>
       )}

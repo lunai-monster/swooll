@@ -60,7 +60,7 @@ export function NewCircle({ origin, topic, roomy, onBack, onDone }: Props) {
       </header>
       {origin && (
         <blockquote className="border-l-4 border-glow pl-4">
-          <p className="line-clamp-4 [overflow-wrap:anywhere]">{plain(origin.body ?? '') || t('chat.media')}</p>
+          <p className="line-clamp-4 [overflow-wrap:anywhere]">{plain(origin.body ?? '') || t('floor.attached')}</p>
           <footer className="mt-1 text-sm text-mute">{origin.user.name}</footer>
         </blockquote>
       )}

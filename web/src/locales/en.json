@@ -224,7 +224,9 @@
     "follow": "started following you",
     "respect": "respected your post",
     "comment": "commented on your post",
-    "empty": "Nothing yet. Respects, comments and new followers show up here."
+    "empty": "Nothing yet. Respects, comments and new followers show up here.",
+    "remark_reply": "replied to you on the floor",
+    "remark_mention": "mentioned you on the floor"
   },
   "settings": {
     "edit": "Edit profile",
@@ -411,6 +413,27 @@
       "recovery": "How did you sleep last night?",
       "progress": "What can you do now that you could not a year ago?",
       "gear": "What is always in your gym bag?"
-    }
+    },
+    "add": "Add",
+    "media": "Photo or video",
+    "poll": "Poll",
+    "unpoll": "Cancel poll",
+    "choice": "Option {{number}}",
+    "another": "One more option",
+    "question": "Ask your question",
+    "votes_one": "{{count}} vote",
+    "votes_many": "{{count}} votes",
+    "votes_other": "{{count}} votes",
+    "votes_zero": "No votes yet",
+    "workout": "Workout",
+    "unshare": "Remove workout",
+    "noWorkouts": "Only public workouts can be shared, and you don't have one yet.",
+    "find": "Search this conversation",
+    "unfind": "Close search",
+    "unfound": "No remarks with those words.",
+    "findFailed": "Search is not available right now.",
+    "stray": "That remark is too old or no longer exists.",
+    "attached": "Sent an attachment",
+    "faded": "This workout is no longer available."
   }
 }
