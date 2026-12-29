@@ -92,6 +92,8 @@ function WorkoutPage() {
         at={[0.77, logging ? 0.24 : 0.38]}
         clear="half top"
         moving={workout.live}
+        pulse={sets.length * 1000 + (channel.cheers.at(-1)?.key ?? 0)}
+        nova={shown?.is_pr}
         name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
@@ -142,7 +144,7 @@ function WorkoutPage() {
       </section>
 
       <section className="grid items-end gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex gap-6 overflow-x-auto rounded-card bg-page p-4 empty:hidden max-lg:order-2">
+        <div className="flex gap-6 overflow-x-auto panel p-5 empty:hidden max-lg:order-2">
           {groupByExercise(sets).map((group) => (
             <div key={group[0]!.exercise.id} className="min-w-fit flex-1">
               <h2 className="mb-3 font-semibold">{group[0]!.exercise.name}</h2>
@@ -150,7 +152,7 @@ function WorkoutPage() {
             </div>
           ))}
         </div>
-        <div className={`relative grid gap-5 rounded-card bg-page p-5 ${logging ? 'lg:-mt-72' : ''}`}>
+        <div className={`relative grid panel gap-5 p-5 ${logging ? 'lg:-mt-72' : ''}`}>
           <div className="flex flex-wrap justify-between gap-x-6 gap-y-4">
             <Figure value={clock(elapsed)} label={t('workout.time')} />
             <Figure value={weight(volume(workout, unit), unit, locale)} label={t('workout.lifted')} />

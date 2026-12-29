@@ -37,6 +37,8 @@ function LiveSlide({ workout }: { workout: Workout }) {
         at={[0.76, 0.4]}
         clear="half top"
         moving
+        nova={last?.is_pr}
+        pulse={workout.sets.length}
         name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
@@ -80,7 +82,17 @@ function TextSlide({ post }: { post: Post }) {
         <p
           className={`line-clamp-[12] max-w-[22em] pb-[0.1em] prose whitespace-pre-line ${size(body.length)} ${body.length <= 160 ? 'lg:max-w-[18em]' : ''}`}
         >
-          {body}
+          {body.length <= 160
+            ? body.split(/(\s+)/).map((word, index) =>
+                word.trim() ? (
+                  <span key={index} className="word" style={{ ['--i' as string]: index }}>
+                    {word}
+                  </span>
+                ) : (
+                  word
+                ),
+              )
+            : body}
         </p>
       </Link>
       <Byline post={post} />
@@ -161,6 +173,8 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
         kind="vortex"
         seed={workout.id}
         level={heaviest / 200}
+        moving
+        nova={workout.sets.some((set) => set.is_pr && set.weight_kg === heaviest)}
         at={[0.76, 0.36]}
         clear="half top bottom"
         name={`art-${workout.id}`}

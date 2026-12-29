@@ -47,10 +47,17 @@ function Gallery({ media, name, open }: { media: Media[]; name: string; open: bo
   )
 }
 
+const SPARKS = Array.from({ length: 16 }, (_, index) => {
+  const angle = (index / 16) * Math.PI * 2
+  const reach = 26 + (index % 4) * 9
+  return [Math.round(Math.cos(angle) * reach), Math.round(Math.sin(angle) * reach)] as const
+})
+
 export function RespectButton({ post }: { post: Post }) {
   const { account, t } = useSession()
   const client = useQueryClient()
   const navigate = useNavigate()
+  const [burst, setBurst] = useState(0)
   const respect = useMutation({
     mutationFn: async (active: boolean) => {
       const result = await setRespect({ data: { id: post.id, active } })
@@ -71,11 +78,23 @@ export function RespectButton({ post }: { post: Post }) {
       type="button"
       aria-pressed={active}
       disabled={respect.isPending}
-      onClick={() => (account ? respect.mutate(!post.respected_by_me) : navigate({ to: '/login' }))}
+      onClick={() => {
+        if (!account) return navigate({ to: '/login' })
+        if (!post.respected_by_me) setBurst((count) => count + 1)
+        respect.mutate(!post.respected_by_me)
+      }}
       className={`flex min-h-11 items-center gap-2 pr-2 font-semibold transition active:scale-95 ${active ? 'text-glow' : 'hover:text-glow'}`}
     >
-      <span aria-hidden="true" className={`text-2xl transition ${active ? '' : 'grayscale'}`}>
+      <span aria-hidden="true" className={`relative text-2xl transition ${active ? '' : 'grayscale'}`}>
         ✊
+        {burst > 0 &&
+          SPARKS.map(([dx, dy], index) => (
+            <i
+              key={`${burst}-${index}`}
+              className={`spark absolute top-1/2 left-1/2 size-1.5 ${index % 3 ? 'bg-glow' : 'bg-white'}`}
+              style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px` }}
+            />
+          ))}
       </span>
       <span className="sr-only">{t('post.respect')} </span>
       <span>{count}</span>
@@ -114,7 +133,7 @@ function DeleteButton({ post }: { post: Post }) {
 const short = (post: Post) => !post.workout && !post.media.some((item) => item.url) && (post.body?.length ?? 0) <= 160
 
 export const tone = (seed: string) =>
-  seed.charCodeAt(seed.length - 1) % 2 ? 'bg-volt text-white' : 'bg-soft text-ice'
+  seed.charCodeAt(seed.length - 1) % 2 ? 'tone-volt' : 'tone-night'
 
 export function Words({ text, className }: { text: string; className: string }) {
   const size =

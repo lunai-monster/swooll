@@ -2,6 +2,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
+import { Calendar } from '~/components/Calendar'
 import { Dither } from '~/components/Dither'
 import { FormError } from '~/components/Form'
 import { Icon } from '~/components/Icon'
@@ -127,7 +128,7 @@ function ProfilePage() {
           </p>
         </div>
         {records.length > 0 && (
-          <section className="rounded-card bg-page p-5">
+          <section className="panel p-5 md:p-6">
             <h2 className="font-semibold">{t('profile.records')}</h2>
             <ul className="mt-3 divide-y divide-line">
               {records.slice(0, 5).map((record) => (
@@ -144,6 +145,11 @@ function ProfilePage() {
         )}
       </section>
 
+      {workouts.length > 0 && (
+        <div className="px-4 pt-6 md:px-8">
+          <Calendar workouts={workouts} full={workouts.length >= 50} />
+        </div>
+      )}
       <section className="px-4 pt-6 pb-12 md:px-8">
         <div role="tablist" className="mb-5 flex gap-8">
           {(['posts', 'workouts'] as const).map((value) => (
@@ -165,7 +171,7 @@ function ProfilePage() {
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
             {tab === 'posts'
               ? posts.map((post) => <PostTile key={post.id} post={post} />)
-              : workouts.map((workout) => <WorkoutTile key={workout.id} workout={workout} />)}
+              : workouts.slice(0, 20).map((workout) => <WorkoutTile key={workout.id} workout={workout} />)}
           </div>
           {(tab === 'posts' ? posts : workouts).length === 0 && (
             <p className="py-8 text-lg text-mute">

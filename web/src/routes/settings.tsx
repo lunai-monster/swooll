@@ -32,7 +32,7 @@ function useStoreAccount() {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid content-start gap-5 rounded-card border border-line p-5 md:p-6">
+    <section className="grid content-start gap-5 panel p-5 md:p-6">
       <h2 className="text-2xl title">{title}</h2>
       {children}
     </section>
@@ -110,7 +110,7 @@ function EmailForm() {
   const request = useAction(() => requestCode())
   const confirm = useAction((code: string) => confirmEmail({ data: code }), store)
   return (
-    <section className="grid content-start gap-5 rounded-card bg-volt p-5 md:p-6">
+    <section className="grid content-start gap-5 rounded-3xl tone-volt p-5 md:p-6">
       <h2 className="display text-4xl">{t('settings.confirm')}</h2>
       <p>{t('settings.confirmBody')}</p>
       <button type="button" disabled={request.pending} onClick={() => request.run()} className="btn btn-white justify-self-start">

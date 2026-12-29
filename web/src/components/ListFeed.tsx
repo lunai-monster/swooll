@@ -2,11 +2,13 @@ import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { ago, weight } from '~/lib/format'
-import { homeQuery, postQuery } from '~/lib/queries'
+import { homeQuery, postQuery, profileQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
 import type { Account, Media, Post, Workout, WorkoutSet } from '~/lib/types'
 import { pick, volume } from '~/lib/weight'
 import { Avatar } from './Avatar'
+import { glow } from './Bento'
+import { useDays } from './Calendar'
 import { CommentForm, CommentList } from './Comments'
 import { Composer } from './Composer'
 import { Dither } from './Dither'
@@ -15,10 +17,49 @@ import { More } from './More'
 import { art, RespectButton } from './Post'
 import { Load, PrBadge, SetBars } from './Workout'
 
-function Live({ live }: { live: Workout[] }) {
+function Week({ account }: { account: Account }) {
+  const { t, unit, locale } = useSession()
+  const { data } = useQuery(profileQuery(account.username))
+  const days = useDays(data?.workouts ?? [], 7)
+  if (!data || !days) return <div className="panel h-56 max-lg:hidden" />
+  const total = days.reduce((sum, day) => sum + day.total, 0)
+  const top = Math.max(1, ...days.map((day) => day.total))
+  const letter = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
+  const long = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+  return (
+    <section className="panel p-5 max-lg:hidden">
+      <h2 className="font-semibold">{t('calendar.week')}</h2>
+      <p className="figure mt-3 text-5xl">
+        <Load value={weight(Math.round(total), unit, locale)} />
+      </p>
+      <ol className="mt-5 grid grid-cols-7">
+        {days.map((day) => {
+          const label = `${long.format(day.date)}: ${day.count ? weight(Math.round(day.total), unit, locale) : t('calendar.rest')}`
+          return (
+            <li key={day.key} title={label} aria-label={label} className="grid justify-items-center gap-2">
+              <span className="grid size-9 place-items-center">
+                <i
+                  className={`dot block size-full rounded-full ${day.count ? 'bg-glow' : 'bg-line'}`}
+                  style={{ scale: day.count ? 0.4 + 0.6 * Math.sqrt(day.total / top) : 0.22 }}
+                />
+              </span>
+              <span aria-hidden="true" className="text-xs text-mute uppercase">
+                {letter.format(day.date)}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+function Live({ live, account }: { live: Workout[]; account: Account }) {
   const { t, unit, locale } = useSession()
   return (
-    <aside className="min-w-0 lg:sticky lg:top-24 lg:order-last lg:self-start">
+    <aside className="grid min-w-0 content-start gap-7 lg:sticky lg:top-24 lg:order-last lg:self-start">
+      <Week account={account} />
+      <div className="min-w-0">
       <h2 className="mb-3 flex items-center gap-2.5 font-semibold">
         {live.length > 0 && <i className="beat size-2.5 rounded-full bg-white" />}
         {t('home.live')}
@@ -32,7 +73,7 @@ function Live({ live }: { live: Workout[] }) {
               <Link
                 to="/w/$id"
                 params={{ id: workout.id }}
-                className="relative isolate flex min-h-36 flex-col justify-between overflow-hidden rounded-card border border-line p-4 hover:border-glow"
+                className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden panel p-4 hover:border-glow"
               >
                 <Dither
                   kind="vortex"
@@ -41,6 +82,8 @@ function Live({ live }: { live: Workout[] }) {
                   at={[0.84, 0.34]}
                   clear="half bottom"
                   moving
+                  nova={last?.is_pr}
+                  pulse={workout.sets.length}
                   name={`art-${workout.id}`}
                   className="absolute inset-0 -z-10"
                 />
@@ -66,6 +109,7 @@ function Live({ live }: { live: Workout[] }) {
           )
         })}
       </ul>
+      </div>
     </aside>
   )
 }
@@ -118,21 +162,32 @@ function Lifted({ workout }: { workout: Workout }) {
     <Link
       to="/w/$id"
       params={{ id: workout.id }}
-      className="block overflow-hidden rounded-card border border-line bg-card p-5 hover:border-glow"
+      className="panel relative isolate block overflow-hidden p-5 hover:border-glow md:p-6"
     >
+      <Dither
+        kind="vortex"
+        seed={workout.id}
+        level={(best?.weight_kg ?? 0) / 200}
+        at={[0.76, 0.42]}
+        clear="half low bottom"
+        moving
+        nova={best?.is_pr}
+        name={`art-${workout.id}`}
+        className="absolute inset-0 -z-10"
+      />
       <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="flex items-center gap-2.5 text-lg font-semibold">
           {best?.exercise.name ?? workout.title ?? t('workout.untitled')}
           {best?.is_pr && <PrBadge />}
         </span>
-        <span className="text-sm text-mute">
-          {t('workout.lifted')} {weight(volume(workout, unit), unit, locale)}
-        </span>
       </span>
       {best && (
         <>
-          <span className="figure mt-3 mb-5 block text-6xl md:text-7xl">
+          <span className="figure mt-4 mb-2 block text-7xl md:text-8xl">
             <Load value={weight(pick(best, unit), unit, locale)} />
+          </span>
+          <span className="mb-10 block text-sm text-mute">
+            {t('workout.lifted')} {weight(volume(workout, unit), unit, locale)}
           </span>
           <SetBars sets={sets.slice(-4)} top={pick(best, unit)} unit={unit} className="h-28" />
         </>
@@ -180,7 +235,7 @@ function Entry({ post }: { post: Post }) {
   const [open, setOpen] = useState(false)
   const media = post.media.filter((item) => item.url)
   return (
-    <article className="grid gap-4 border-t border-line py-6">
+    <article onPointerMove={glow} className="panel lit reveal grid gap-4 p-4 md:p-6">
       <header className="flex items-center gap-3">
         <Avatar person={post.user} className="size-11 text-base" />
         <div className="min-w-0 leading-tight">
@@ -252,16 +307,16 @@ export function ListFeed({ account }: { account: Account }) {
     <div className="list mx-auto grid w-full max-w-[68rem] grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-7 px-4 pt-22 pb-12 md:px-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:pt-24">
       <h1 className="sr-only">{t('nav.start')}</h1>
       <Fresh posts={posts} />
-      <Live live={live} />
-      <div className="min-w-0">
-        <div className="mb-6 flex gap-3">
-          <Avatar person={account} className="size-11 text-base" />
+      <Live live={live} account={account} />
+      <div className="grid min-w-0 content-start gap-4">
+        <div className="panel flex gap-3 p-4 md:p-6">
+          <Avatar person={account} className="size-11 text-base max-sm:hidden" />
           <div className="min-w-0 flex-1">
             <Composer compact />
           </div>
         </div>
         {(suggested || posts.length === 0) && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
+          <div className="flex flex-wrap items-center justify-between panel gap-4 p-5 md:p-6">
             <p className="max-w-[34ch] text-xl/snug font-medium">{suggested && posts.length > 0 ? t('home.suggested') : t('home.empty')}</p>
             <Link to="/explore" className="btn btn-white">
               {t('nav.explore')}

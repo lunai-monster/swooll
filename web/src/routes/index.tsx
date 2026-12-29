@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { Dither } from '~/components/Dither'
+import { Bento } from '~/components/Bento'
 import { ListFeed } from '~/components/ListFeed'
 import { StageFeed } from '~/components/StageFeed'
+import { Story } from '~/components/Story'
 import { Words } from '~/components/Post'
-import { LiveBadge, Load, SetBars } from '~/components/Workout'
+import { LiveBadge, Load } from '~/components/Workout'
 import { weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { homeQuery } from '~/lib/queries'
@@ -41,7 +43,7 @@ function LiveTag() {
   const next = useRef(0)
   const last = EXAMPLE.at(-1)!
   return (
-    <section className="relative w-full max-w-88 rounded-card bg-page p-5">
+    <section className="relative w-full max-w-88 panel p-5">
       <header className="flex items-start justify-between gap-3">
         <h2 className="leading-tight font-semibold">
           {t('live.squat')}
@@ -84,7 +86,7 @@ function Privacy() {
   const { t } = useSession()
   const [level, setLevel] = useState<(typeof LEVELS)[number]>('followers')
   return (
-    <section className="relative isolate flex min-h-120 flex-col justify-between overflow-hidden rounded-card border border-line p-6 lg:col-span-5">
+    <section className="relative isolate flex min-h-120 flex-col justify-between overflow-hidden panel p-6 md:p-8 lg:col-span-5">
       <Dither kind="ripple" seed="privacy" level={REACH[level]} at={[0.5, 0.5]} clear="bottom top" moving className="absolute inset-0 -z-10" />
       <h2 className="display max-w-[10ch] text-5xl">{t('privacy.title')}</h2>
       <div>
@@ -110,11 +112,10 @@ function Privacy() {
 }
 
 const SAMPLES = [
-  { text: 'tour.one', color: 'bg-volt text-white' },
-  { text: 'tour.two', color: 'bg-ice text-volt' },
-  { text: 'tour.three', color: 'bg-soft text-ice' },
+  { text: 'tour.one', color: 'tone-volt' },
+  { text: 'tour.two', color: 'tone-ice' },
+  { text: 'tour.three', color: 'tone-night' },
 ] as const
-const FEATURES = ['records', 'plates', 'chat', 'photos'] as const
 
 function Tour() {
   const { t, unit, locale } = useSession()
@@ -124,7 +125,7 @@ function Tour() {
       <h2 className="mb-5 text-lg">{t('tour.samples')}</h2>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {SAMPLES.map(({ text, color }) => (
-          <li key={text}>
+          <li key={text} className="reveal">
             <Words text={t(text)} className={`aspect-square ${color}`} />
           </li>
         ))}
@@ -136,30 +137,18 @@ function Tour() {
           </p>
         </li>
       </ul>
-      <h2 className="display mt-20 mb-10 max-w-[12ch] text-hero md:mt-32">{t('tour.title')}</h2>
-      <dl className="divide-y divide-line border-y border-line">
-        {FEATURES.map((key) => (
-          <div key={key} className="grid items-baseline gap-x-10 gap-y-2 py-7 md:grid-cols-[3fr_2fr]">
-            <dt className="title text-2xl md:text-3xl">{t(`tour.${key}`)}</dt>
-            <dd className="max-w-[44ch] text-lg/snug text-mute">{t(`tour.${key}Body`)}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 className="display mt-24 mb-10 max-w-[12ch] text-hero md:mt-36">{t('tour.title')}</h2>
+      <Bento />
     </section>
   )
 }
 
 function Welcome() {
-  const { t, unit } = useSession()
+  const { t } = useSession()
   return (
     <>
       <section className="relative isolate flex min-h-dvh flex-col justify-end gap-10 overflow-hidden px-4 pt-[42dvh] pb-8 md:px-8 md:pt-24">
-        <Dither
-          src="/photos/lifter.webp"
-          focus="50% 0%"
-          clear="left bottom top"
-          className="absolute top-0 right-0 -z-10 h-[56dvh] w-full md:h-full md:w-[64%]"
-        />
+        <Dither kind="vortex" seed="hero" level={0.95} at={[0.66, 0.4]} clear="half bottom" moving className="absolute inset-0 -z-10" />
         <div className="grid items-end gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
             <h1 className="display max-w-[8ch] text-hero">{t('hero.title')}</h1>
@@ -173,23 +162,28 @@ function Welcome() {
           <LiveTag />
         </div>
       </section>
-      <div className="grid gap-3 px-4 pb-4 md:px-8 md:pb-8 lg:grid-cols-12">
-        <section className="flex min-h-120 flex-col justify-between gap-10 rounded-card bg-ice p-6 text-page lg:col-span-7">
-          <h2 className="display max-w-[11ch] text-section">{t('live.title')}</h2>
-          <SetBars sets={EXAMPLE} top={pick(EXAMPLE.at(-1)!, unit)} unit={unit} className="h-60" />
-        </section>
+      <Story sets={EXAMPLE} />
+      <div className="grid gap-3 px-4 pt-3 md:px-8 lg:grid-cols-12">
         <Privacy />
-        <section className="relative isolate grid min-h-110 overflow-hidden rounded-card bg-volt lg:col-span-12 lg:grid-cols-2">
-          <div className="flex flex-col justify-between gap-8 p-6">
-            <h2 className="display max-w-[11ch] text-section">{t('gym.title')}</h2>
-            <p className="max-w-[40ch] text-xl/snug">{t('gym.body')}</p>
-          </div>
-          <div className="relative min-h-80">
-            <Dither src="/photos/curl.webp" focus="48% 25%" className="absolute inset-0" />
-          </div>
+        <section className="panel relative isolate flex min-h-120 flex-col justify-between gap-8 overflow-hidden p-6 md:p-8 lg:col-span-7">
+          <Dither kind="ridge" seed="gym" level={0.6} clear="top bottom" bright moving className="absolute inset-0 -z-10" />
+          <h2 className="display max-w-[12ch] text-section">{t('gym.title')}</h2>
+          <p className="max-w-[40ch] text-xl/snug">{t('gym.body')}</p>
         </section>
       </div>
       <Tour />
+      <section className="relative isolate flex min-h-dvh flex-col items-start justify-end gap-8 overflow-hidden px-4 pt-[50dvh] pb-24 md:px-8 md:pb-12">
+        <Dither
+          src="/photos/lifter.webp"
+          focus="50% 0%"
+          clear="left bottom top"
+          className="absolute top-0 right-0 -z-10 h-[60dvh] w-full md:h-full md:w-[68%]"
+        />
+        <h2 className="display max-w-[9ch] text-hero">{t('tour.end')}</h2>
+        <Link to="/signup" className="btn btn-white min-h-13 px-7 text-lg">
+          {t('hero.join')}
+        </Link>
+      </section>
     </>
   )
 }

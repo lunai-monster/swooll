@@ -18,7 +18,7 @@ export function LiveBadge() {
 export function PrBadge() {
   const { t } = useSession()
   return (
-    <span className="rounded-md bg-glow px-2 py-0.5 text-xs font-bold text-page">{t('workout.pr')}</span>
+    <span className="rounded-md bg-nova px-2 py-0.5 text-xs font-bold text-page">{t('workout.pr')}</span>
   )
 }
 
@@ -40,7 +40,7 @@ export function Load({ value }: { value: string }) {
   )
 }
 
-type Row = Pick<WorkoutSet, 'id' | 'weight_kg' | 'weight_lb' | 'reps' | 'rpe' | 'is_pr'>
+export type Row = Pick<WorkoutSet, 'id' | 'weight_kg' | 'weight_lb' | 'reps' | 'rpe' | 'is_pr'>
 
 export function SetBars({ sets, top, unit, className = 'h-44' }: { sets: Row[]; top: number; unit: Unit; className?: string }) {
   const { locale } = useSession()
@@ -48,12 +48,12 @@ export function SetBars({ sets, top, unit, className = 'h-44' }: { sets: Row[]; 
     <ol className="flex items-end gap-1.5">
       {sets.map((set, index) => {
         const load = pick(set, unit)
-        const color = set.is_pr ? 'bg-glow text-page' : 'bg-volt text-white'
+        const color = set.is_pr ? 'bg-linear-to-t from-[#8d6bff] to-[#cdbcff] text-page' : 'bg-linear-to-t from-[#1836bd] to-[#2f74ff] text-white'
         return (
-          <li key={set.id} className="flex min-w-18 flex-1 flex-col">
+          <li key={set.id} className="flex min-w-14 flex-1 md:min-w-18 flex-col">
             <div className={`${className} flex items-end`}>
               <div
-                className={`grow flex min-h-16 w-full flex-col justify-between rounded-md p-2.5 transition-[height] duration-500 ${color}`}
+                className={`grow flex min-h-16 w-full flex-col justify-between rounded-md p-2 md:p-2.5 transition-[height] duration-500 ${color}`}
                 style={{ height: `${top ? (load / top) * 100 : 0}%`, animationDelay: `${index * 60}ms` }}
               >
                 <span className="text-sm font-semibold whitespace-nowrap">{weight(load, unit, locale)}</span>{' '}
@@ -85,6 +85,7 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
         level={(best?.weight_kg ?? 0) / 200}
         clear="bottom"
         moving={workout.live}
+        nova={best?.is_pr}
         name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
