@@ -9,7 +9,7 @@ const lift = (text: string) => {
 }
 
 it('never loses a character', () => {
-  const texts = ['a **b *c* ==d==** e', '** x ** * y *', '@ana, veja https://a.co/x?y=1. Foi 100kg x 5!', '5*5*5 = 125 ==', '- [ ] **', '#x', '****']
+  const texts = ['a **b *c* ==d==** e', '** x ** * y *', '@ana, veja https://a.co/x?y=1. Foi 100kg x 5!', '5*5*5 = 125 ==', '- [ ] **', '#x', '****', 'a `b **c**` ~~d~~ [e](https://f.co) [g](h)', '---', '- [x] ok']
   for (const text of texts) {
     const { marker, spans } = readLine(text)
     expect(marker + spans.map(raw).join('')).toBe(text)
@@ -41,5 +41,6 @@ it('groups lines into blocks', () => {
 })
 
 it('removes the markers', () => {
+  expect(plain('## A\n---\n- [ ] b\n[x] ~~c~~ `d` [e](https://f.co)')).toBe('A\n\n☐ b\n☑ c d e')
   expect(plain('# Dia **bom**\n- com ==@ana==\n2. *vai*')).toBe('Dia bom\n• com @ana\n2. vai')
 })

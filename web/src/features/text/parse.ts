@@ -1,25 +1,31 @@
 import type { Unit } from '~/lib/weight'
 
 export type Lift = { weight: number; unit: Unit; reps: number; sets: number | null; source: string }
-export type Style = 'bold' | 'italic' | 'mark'
+export type Style = 'bold' | 'italic' | 'mark' | 'strike' | 'code'
 export type Span =
   | { kind: 'text'; text: string }
   | { kind: Style; spans: Span[] }
   | { kind: 'mention'; text: string; username: string }
-  | { kind: 'link'; text: string }
+  | { kind: 'link'; text: string; label: string; href: string }
   | { kind: 'lift'; text: string; lift: Lift }
 export type Rung = { label: Span[]; lift: Lift }
-export type Line = { kind: 'title' | 'quote' | 'bullet' | 'number' | 'plain'; marker: string; spans: Span[] }
+export type Kind = 'title' | 'heading' | 'quote' | 'bullet' | 'number' | 'todo' | 'done' | 'divider' | 'plain'
+export type Line = { kind: Kind; marker: string; spans: Span[] }
 export type Block =
-  | { kind: 'title' | 'quote' | 'paragraph'; lines: Span[][] }
+  | { kind: 'title' | 'heading' | 'quote' | 'paragraph'; lines: Span[][] }
+  | { kind: 'divider' }
+  | { kind: 'todos'; items: { done: boolean; spans: Span[] }[] }
   | { kind: 'list'; ordered: boolean; lines: Span[][] }
   | { kind: 'ladder'; rungs: Rung[] }
 
-export const MARKER: Record<Style, string> = { bold: '**', italic: '*', mark: '==' }
+export const MARKER: Record<Style, string> = { bold: '**', italic: '*', mark: '==', strike: '~~', code: '`' }
 
 const WEIGHT = String.raw`(\d{1,4}(?:[.,]\d{1,2})?)\s?(kg|lb)s?`
 const TOKEN = new RegExp(
   [
+    '`(?<code>[^`]+)`',
+    String.raw`~~(?=\S)(?<strike>.+?)(?<=\S)~~`,
+    String.raw`\[(?<label>[^\[\]]+)\]\((?<href>https?:\/\/[^\s()<>]+)\)`,
     String.raw`\*\*(?=\S)(?<bold>.+?)(?<=\S)\*\*`,
     String.raw`==(?=\S)(?<mark>.+?)(?<=\S)==`,
     String.raw`(?<![\w*])\*(?=[^\s*])(?<italic>[^*]*[^\s*])\*(?![\w*])`,
@@ -52,10 +58,13 @@ function readLift(source: string): Lift | null {
 }
 
 function readToken(text: string, groups: Record<string, string | undefined>): Span {
+  if (groups.code) return { kind: 'code', spans: [{ kind: 'text', text: groups.code }] }
+  if (groups.strike) return { kind: 'strike', spans: readSpans(groups.strike) }
+  if (groups.label && groups.href) return { kind: 'link', text, label: groups.label, href: groups.href }
   if (groups.bold) return { kind: 'bold', spans: readSpans(groups.bold) }
   if (groups.mark) return { kind: 'mark', spans: readSpans(groups.mark) }
   if (groups.italic) return { kind: 'italic', spans: readSpans(groups.italic) }
-  if (groups.link) return { kind: 'link', text }
+  if (groups.link) return { kind: 'link', text, label: text.replace(/^https?:\/\/(www\.)?/, ''), href: text }
   if (groups.mention) return { kind: 'mention', text, username: groups.mention.toLowerCase() }
   const lift = readLift(text)
   return lift && lift.weight > 0 && lift.reps > 0 ? { kind: 'lift', text, lift } : { kind: 'text', text }
@@ -73,22 +82,27 @@ export function readSpans(text: string): Span[] {
   return spans
 }
 
-const LINES = [
-  ['title', /^#\s+(?=\S)/],
-  ['quote', /^>\s+(?=\S)/],
-  ['bullet', /^[-•]\s+(?=\S)/],
-  ['number', /^\d{1,2}[.)]\s+(?=\S)/],
+export const MARKS = [
+  ['divider', /^(?:---+|\*\*\*+)$/],
+  ['title', /^#\s+/],
+  ['heading', /^#{2,3}\s+/],
+  ['quote', /^>\s+/],
+  ['done', /^(?:[-•]\s+)?\[x\]\s+/i],
+  ['todo', /^(?:[-•]\s+)?\[ ?\]\s+/],
+  ['bullet', /^[-•]\s+/],
+  ['number', /^\d{1,2}[.)]\s+/],
 ] as const
 
 export function readLine(text: string): Line {
-  for (const [kind, pattern] of LINES) {
+  for (const [kind, pattern] of MARKS) {
     const marker = text.match(pattern)?.[0]
-    if (marker) return { kind, marker, spans: readSpans(text.slice(marker.length)) }
+    if (marker && (kind === 'divider' || marker.length < text.length)) return { kind, marker, spans: readSpans(text.slice(marker.length)) }
   }
   return { kind: 'plain', marker: '', spans: readSpans(text) }
 }
 
-export const spanText = (span: Span): string => ('spans' in span ? span.spans.map(spanText).join('') : span.text)
+export const spanText = (span: Span): string => 
+  'spans' in span ? span.spans.map(spanText).join('') : span.kind === 'link' ? span.label : span.text
 export const spansText = (spans: Span[]) => spans.map(spanText).join('')
 
 function readRung({ kind, spans }: Line): Rung | null {
@@ -120,8 +134,19 @@ export function readBlocks(text: string): Block[] {
       else blocks.push((open = { kind: 'list', ordered, lines: [line.spans] }))
       continue
     }
+    if (line.kind === 'todo' || line.kind === 'done') {
+      const item = { done: line.kind === 'done', spans: line.spans }
+      if (open?.kind === 'todos') open.items.push(item)
+      else blocks.push((open = { kind: 'todos', items: [item] }))
+      continue
+    }
+    if (line.kind === 'divider') {
+      blocks.push({ kind: 'divider' })
+      open = null
+      continue
+    }
     const kind = line.kind === 'plain' ? 'paragraph' : line.kind
-    if (open?.kind === kind && kind !== 'title') open.lines.push(line.spans)
+    if (open?.kind === kind && 'lines' in open && kind !== 'title' && kind !== 'heading') open.lines.push(line.spans)
     else blocks.push((open = { kind, lines: [line.spans] }))
   }
   return blocks
@@ -132,7 +157,9 @@ export const plain = (text: string) =>
     .split('\n')
     .map((source) => {
       const { kind, marker, spans } = readLine(source)
-      return (kind === 'number' ? marker : kind === 'bullet' ? '• ' : '') + spansText(spans)
+      if (kind === 'divider') return ''
+      const leads: Partial<Record<Kind, string>> = { number: marker, bullet: '• ', todo: '☐ ', done: '☑ ' }
+      return (leads[kind] ?? '') + spansText(spans)
     })
     .join('\n')
 
