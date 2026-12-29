@@ -1,11 +1,12 @@
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
 import { Dither } from '~/components/Dither'
 import { FormError } from '~/components/Form'
+import { GymTile } from '~/components/GymTile'
 import { ago } from '~/lib/format'
 import { privateHead, requireAccount } from '~/lib/guard'
-import { gymQuery } from '~/lib/queries'
+import { gymQuery, gymsQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
 import { useAction } from '~/lib/useAction'
 import { useChannel } from '~/lib/useChannel'
@@ -30,11 +31,16 @@ function GymPage() {
     ])
   useChannel(`gym:${id}`, { onEvent: refresh })
   const { gym, checkins } = data
+  const { data: all = [] } = useQuery(gymsQuery(''))
+  const others = all
+    .filter((other) => other.id !== id)
+    .sort((a, b) => b.active_count - a.active_count)
+    .slice(0, 4)
   const here = checkins.some(({ user }) => user.id === account?.id)
   const presence = useAction((active: boolean) => setCheckin({ data: { id, active } }), refresh)
   return (
     <div className="flex flex-1 flex-col">
-      <section className="relative isolate flex min-h-[min(40rem,78dvh)] flex-col justify-end gap-8 overflow-hidden px-4 pt-28 pb-8 md:px-8">
+      <section className="relative isolate flex min-h-[min(34rem,62dvh)] flex-col justify-end gap-8 overflow-hidden px-4 pt-24 pb-8 md:px-8">
         <Dither
           kind="ripple"
           seed={gym.id}
@@ -70,11 +76,11 @@ function GymPage() {
       </section>
       <section className="px-4 pt-6 pb-12 md:px-8">
         {checkins.length === 0 && <p className="text-lg text-mute">{t('gyms.nobody')}</p>}
-        <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-3">
           {checkins.map((checkin) => (
             <li key={checkin.id}>
-              <Link to="/@{$username}" params={{ username: checkin.user.username }} className="flex items-center gap-3 hover:text-glow">
-                <Avatar person={checkin.user} className="size-14 text-xl" />
+              <Link to="/@{$username}" params={{ username: checkin.user.username }} className="panel flex items-center gap-4 p-5 hover:bg-soft">
+                <Avatar person={checkin.user} className="size-16 text-2xl" />
                 <span className="min-w-0">
                   <span className="block truncate text-lg font-semibold">{checkin.user.name}</span>
                   <time dateTime={checkin.created_at} className="text-sm text-mute" suppressHydrationWarning>
@@ -85,6 +91,18 @@ function GymPage() {
             </li>
           ))}
         </ul>
+        {others.length > 0 && (
+          <>
+            <h2 className="title mt-10 mb-4 text-3xl">{t('gyms.other')}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {others.map((other) => (
+                <li key={other.id}>
+                  <GymTile gym={other} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </div>
   )
