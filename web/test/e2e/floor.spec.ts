@@ -79,7 +79,9 @@ test('two people meet, talk and branch a circle on the floor', async ({ browser 
   await Promise.all([first.goto('/floor'), second.goto('/floor')])
   for (const page of [first, second]) {
     await page.waitForLoadState('networkidle')
-    await page.getByRole('button', { name: 'Salão', exact: true }).click()
+    const map = page.getByRole('button', { name: 'Salão', exact: true })
+    await map.click()
+    await expect(map).toHaveAttribute('aria-pressed', 'true')
   }
   for (const page of [first, second]) await expect(page.getByRole('button', { name: 'Reagir com 🔥' })).toBeEnabled()
   const title = `Agachar todo dia ${id}`
@@ -202,18 +204,21 @@ test('every topic is a chat already open, with threads beside it', async ({ brow
   await first.waitForTimeout(700)
   await shot(first, 'forum-talk')
 
+  const ask = 'Quem faz no domingo? Quero deixar a semana inteira pronta sem enjoar na quarta-feira.'
   const title = `Marmita da semana ${id}`
   const row = (page: Page) => page.getByRole('list', { name: 'Assuntos' }).getByRole('listitem').filter({ hasText: title })
   await first.getByRole('button', { name: 'Novo assunto' }).click()
   await first.getByLabel('Título').fill(title)
   await expect(first.getByRole('radio', { name: 'Alimentação' })).toBeChecked()
-  await first.getByRole('textbox', { name: 'Conte mais' }).pressSequentially('Quem faz no domingo?')
+  await first.getByRole('textbox', { name: 'Conte mais' }).pressSequentially(ask)
   await first.waitForTimeout(500)
   await shot(first, 'forum-new')
   await first.getByRole('button', { name: 'Publicar' }).click()
-  await expect(said(first, 'Quem faz no domingo?')).toBeVisible()
+  await expect(said(first, ask)).toBeVisible()
   opened.push(new URL(first.url()).searchParams.get('c') ?? '')
   await expect(row(second)).toContainText('Quem faz no domingo?')
+  for (const page of [first, second])
+    expect(await page.evaluate(() => document.querySelector('main section')?.scrollWidth === document.querySelector('main section')?.clientWidth)).toBe(true)
   await row(second).getByRole('button').click()
   await second.getByRole('textbox', { name: `Fale em ${title}` }).pressSequentially('Eu!')
   await second.keyboard.press('Enter')
