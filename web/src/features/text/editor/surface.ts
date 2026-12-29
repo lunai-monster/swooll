@@ -33,12 +33,9 @@ function draw(span: Span): Node {
   if (span.kind === 'text') return new Text(span.text)
   if (span.kind === 'lift') return element('lit rounded-md bg-glow px-[0.3em] font-semibold text-page', new Text(span.text))
   if (span.kind === 'mention' || (span.kind === 'link' && span.text === span.href)) return element('text-glow', new Text(span.text))
-  const styled =
-    span.kind === 'link'
+  return span.kind === 'link'
       ? element('text-glow underline underline-offset-4', tick('['), new Text(span.label), tick(`](${span.href})`))
       : element(INK[span.kind], tick(MARKER[span.kind]), ...span.spans.map(draw), tick(MARKER[span.kind]))
-  styled.dataset.mark = ''
-  return styled
 }
 
 const drawn = new WeakMap<Element, string>()
@@ -90,14 +87,6 @@ export function pointOf(root: HTMLElement, node: Node, offset: number): Point {
   return { block: Math.max(0, [...root.childNodes].findIndex((child) => child === line)), at: range.toString().length }
 }
 
-export function reveal(root: HTMLElement, point: Point | null) {
-  for (const mark of root.querySelectorAll<HTMLElement>('[data-mark]')) {
-    const { block, at } = pointOf(root, mark, 0)
-    const inside = point !== null && point.block === block && point.at >= at && point.at <= at + (mark.textContent?.length ?? 0)
-    mark.toggleAttribute('data-on', inside)
-  }
-}
-
 function locate(root: HTMLElement, { block, at }: Point): [Node, number] {
   const line = root.childNodes[block]
   if (!line) return [root, 0]
@@ -105,11 +94,10 @@ function locate(root: HTMLElement, { block, at }: Point): [Node, number] {
   let left = at
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const size = node.textContent?.length ?? 0
-    const hidden = node.parentElement?.matches('.tick') && !node.parentElement.parentElement?.hasAttribute('data-on')
-    if (left <= size && !hidden) return [node, left]
+    if (left <= size && !node.parentElement?.matches('.tick')) return [node, left]
     left = Math.max(0, left - size)
   }
-  return [line, 0]
+  return [line, line.textContent ? line.childNodes.length : 0]
 }
 
 export function place(root: HTMLElement, doc: Block[], from: Point, to: Point) {

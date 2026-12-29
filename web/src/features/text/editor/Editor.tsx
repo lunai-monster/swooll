@@ -1,7 +1,8 @@
-import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSession } from '~/features/session/useSession'
 import { Ladder } from '../Lifts'
-import { readBlocks, spansText } from '../parse'
+import { type Kind, readBlocks, spansText, type Style } from '../parse'
+import { blockAt, type State } from './doc'
 import { Menu } from './Menu'
 import { type EditorHandle, mountEditor } from './mount'
 import { Tools } from './Tools'
@@ -24,12 +25,17 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
   const root = useRef<HTMLDivElement>(null)
   const editor = useRef<EditorHandle>(null)
   const menu = useMenu(() => editor.current)
-  const latest = useRef({ onChange, look: menu.look })
+  const [active, setActive] = useState<{ kind: Kind | null; styles: Style[] }>({ kind: null, styles: [] })
+  const look = (surface: HTMLElement, state: State | null, styles: Style[]) => {
+    menu.look(surface, state)
+    setActive({ kind: state && blockAt(state.doc, state.from.block).kind, styles })
+  }
+  const latest = useRef({ onChange, look })
   const rungs = useMemo(() => readBlocks(value).flatMap((block) => (block.kind === 'ladder' ? block.rungs : [])), [value])
   const listed = menu.open !== null && menu.items.length > 0
 
   useLayoutEffect(() => {
-    latest.current = { onChange, look: menu.look }
+    latest.current = { onChange, look }
   })
   useLayoutEffect(() => {
     const surface = root.current
@@ -37,7 +43,7 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
     const mounted = mountEditor(surface, {
       limit,
       onChange: (text) => latest.current.onChange(text),
-      onMove: (state) => latest.current.look(surface, state),
+      onMove: (state, styles) => latest.current.look(surface, state, styles),
     })
     editor.current = mounted
     return mounted.destroy
@@ -80,7 +86,7 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
       )}
       {extra}
       <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
-        {open && <Tools onEdit={(edit) => editor.current?.change(edit)} />}
+        {open && <Tools {...active} onStyle={(style) => editor.current?.format(style)} onEdit={(edit) => editor.current?.change(edit)} />}
         {footer}
       </div>
     </div>

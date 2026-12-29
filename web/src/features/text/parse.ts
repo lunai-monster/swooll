@@ -26,7 +26,7 @@ const TOKEN = new RegExp(
     '`(?<code>[^`]+)`',
     String.raw`~~(?=\S)(?<strike>.+?)(?<=\S)~~`,
     String.raw`\[(?<label>[^\[\]]+)\]\((?<href>https?:\/\/[^\s()<>]+)\)`,
-    String.raw`\*\*(?=\S)(?<bold>.+?)(?<=\S)\*\*`,
+    String.raw`\*\*(?=\S)(?<bold>.+?)(?<=\S)\*\*(?!\*)`,
     String.raw`==(?=\S)(?<mark>.+?)(?<=\S)==`,
     String.raw`(?<![\w*])\*(?=[^\s*])(?<italic>[^*]*[^\s*])\*(?![\w*])`,
     String.raw`(?<link>\bhttps?:\/\/[^\s<>]*[^\s<>.,;:!?)"'\]*=])`,

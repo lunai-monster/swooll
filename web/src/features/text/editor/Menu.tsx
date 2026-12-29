@@ -18,14 +18,13 @@ function Content({ item }: { item: Item }) {
         </span>
       </>
     )
-  const [name, hint] = item.command
+  const name = item.command
   return (
     <>
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-page/50">
         <Icon name={name === 'lift' ? 'gym' : name} className="size-5" />
       </span>
       <span className="flex-1 font-semibold">{t(`format.${name}`)}</span>
-      <span className="text-sm opacity-60">{hint}</span>
     </>
   )
 }
@@ -42,12 +41,12 @@ export function Menu({ id, items, active, x, y, onChoose }: Props) {
       id={id}
       role="listbox"
       aria-label={t('format.menu')}
-      className="drop absolute z-20 max-h-72 w-72 max-w-full overflow-y-auto rounded-xl border border-line bg-soft p-1.5 shadow-2xl [scrollbar-width:none]"
+      className="drop absolute z-20 max-h-72 w-72 max-w-full overflow-y-auto rounded-xl border border-line bg-soft p-1.5 shadow-2xl"
       style={{ top: y + 6, left: `min(${x}px, max(0px, 100% - 18rem))` }}
     >
       {items.map((item, index) => (
         <li
-          key={item.kind === 'person' ? item.person.id : item.command[0]}
+          key={item.kind === 'person' ? item.person.id : item.command}
           id={`${id}-${index}`}
           role="option"
           aria-selected={index === active}

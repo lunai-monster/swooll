@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import {
+  eraseLetter,
   eraseStart,
   insertDivider,
   insertLift,
@@ -13,6 +14,7 @@ import {
   toggleStyle,
   writeDoc,
 } from './doc'
+import { readGlyphs } from './glyphs'
 
 const state = (text: string): State => {
   const doc = readDoc(text.replace(/[‹›]/g, ''))
@@ -80,4 +82,39 @@ it('finds what the menu should show and inserts from it', () => {
   expect([queryAt(state('10/2‹')), queryAt(state('a@bi‹'))]).toEqual([null, null])
   expect(show(insertLift(state('Supino‹'), 'kg'))).toBe('Supino ‹100›kg x 5')
   expect(show(insertDivider(state('a‹')))).toBe('a\n---\n‹')
+})
+
+it('never leaves markers behind', () => {
+  expect(show(eraseLetter(state('**bom**‹'), true))).toBe('**bo‹**')
+  expect(show(eraseLetter(state('a **b‹**'), true))).toBe('a ‹')
+  expect(show(replace(state('**foo‹**'), ' '))).toBe('**foo** ‹')
+  expect(show(replace(state('**foo** ‹'), 'b', ['bold']))).toBe('**foo b‹**')
+  expect(show(replace(state('*foo*‹'), 'b'))).toBe('*foob‹*')
+  expect(show(split(state('**bom ‹dia**')))).toBe('**bom** \n‹**dia**')
+  expect(show(eraseStart(state('**a**\n‹**b**')))).toBe('**a‹b**')
+  expect(show(toggleStyle(state('‹a **b** c›'), 'bold'))).toBe('**‹a b c›**')
+  expect(show(toggleStyle(state('‹**a b**›'), 'bold'))).toBe('‹a b›')
+  expect(show(toggleStyle(state('ab‹c›d e'), 'italic'))).toBe('*‹abcd›* e')
+  expect(show(replace(state('[si‹te](https://a.co)'), 'x'))).toBe('[six‹te](https://a.co)')
+  expect(slice(state('a **b‹om› dia**'))).toBe('**om**')
+})
+
+it('survives any mix of styles', () => {
+  const styles = ['bold', 'italic', 'mark', 'strike', 'code'] as const
+  const words = 'um dois, tres quatro'
+  let seed = 7
+  const next = (limit: number) => (seed = (seed * 1103515245 + 12345) % 2147483648) % limit
+  for (let round = 0; round < 3000; round++) {
+    let now = state(`‹${words}`)
+    for (let step = 0; step < 4; step++) {
+      const letters = readGlyphs(now.doc[0]?.text ?? '')
+      const a = next(letters.length)
+      const b = a + 1 + next(letters.length - a)
+      const from = { block: 0, at: letters[a]?.start ?? 0 }
+      const to = { block: 0, at: (letters[b - 1]?.start ?? 0) + 1 }
+      now = toggleStyle({ doc: now.doc, from, to }, styles[next(styles.length)] ?? 'bold')
+    }
+    const text = now.doc[0]?.text ?? ''
+    expect(readGlyphs(text).map(({ letter }) => letter).join(''), text).toBe(words)
+  }
 })

@@ -1,12 +1,16 @@
-import type { Style } from '../parse'
+import { plain, type Style } from '../parse'
 import {
   at,
   blockAt,
+  eraseLetter,
   eraseStart,
+  flip,
+  isAtEnd,
+  isAtStart,
   isCollapsed,
-  type Point,
   readDoc,
   replace,
+  sharedStyles,
   slice,
   split,
   type State,
@@ -14,14 +18,15 @@ import {
   toggleStyle,
   writeDoc,
 } from './doc'
-import { forget, place, pointOf, readSurface, render, reveal } from './surface'
+import { forget, place, pointOf, readSurface, render } from './surface'
 
 const PAUSE = 700
 const PAST = 200
+const RICH = 'text/x-swooll'
 const SHORTCUTS: Record<string, Style> = { b: 'bold', i: 'italic', h: 'mark', e: 'code' }
 const FORMATS: Record<string, Style> = { formatBold: 'bold', formatItalic: 'italic', formatStrikeThrough: 'strike' }
 
-type Options = { limit: number; onChange: (text: string) => void; onMove: (state: State | null) => void }
+type Options = { limit: number; onChange: (text: string) => void; onMove: (state: State | null, styles: Style[]) => void }
 export type EditorHandle = ReturnType<typeof mountEditor>
 
 export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Options) {
@@ -29,20 +34,22 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
   let past: State[] = []
   let future: State[] = []
   let typedAt = 0
-  let composing = false
+  let composing: State | null = null
+  let ink: Style[] | null = null
   let written = ''
 
   const show = (next: State, focus = true) => {
     state = next
     render(root, state.doc)
-    reveal(root, focus ? state.to : null)
     if (focus) place(root, state.doc, state.from, state.to)
   }
+
+  const tell = () => onMove(state, ink ?? sharedStyles(state))
 
   const publish = () => {
     written = writeDoc(state.doc)
     onChange(written)
-    onMove(state)
+    tell()
   }
 
   const remember = (typing: boolean) => {
@@ -52,10 +59,11 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
     future = []
   }
 
-  const commit = (next: State, typing = false) => {
+  const commit = (next: State, typing = false, styles: Style[] | null = null) => {
     const size = writeDoc(next.doc).length
     if (size > limit && size > written.length) return
     remember(typing)
+    ink = styles
     show(next)
     publish()
   }
@@ -71,6 +79,7 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
       past = [...past, state]
     }
     typedAt = 0
+    ink = null
     show(target)
     publish()
   }
@@ -87,21 +96,31 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
     return between(selection.getRangeAt(0))
   }
 
+  const insert = (target: State, text: string, typing: boolean) => {
+    const styles = ink ?? sharedStyles(at(target.doc, target.from))
+    commit(replace(target, text, ink ?? undefined), typing, styles.length > 0 && !text.includes('\n') ? styles : null)
+  }
+
+  const format = (style: Style) => {
+    if (!isCollapsed(state)) return commit(toggleStyle(state, style))
+    ink = flip(ink ?? sharedStyles(state), style)
+    tell()
+  }
+
   const erase = (event: InputEvent) => {
     if (!isCollapsed(state)) return commit(replace(state, ''))
     const backward = event.inputType.endsWith('Backward')
-    if (backward && state.from.at === 0) return commit(eraseStart(state))
-    const { block, at: caret } = state.from
-    if (!backward && caret === blockAt(state.doc, block).text.length) {
+    if (backward && isAtStart(state)) return commit(eraseStart(state))
+    const { block } = state.from
+    if (!backward && isAtEnd(state)) {
       if (block + 1 >= state.doc.length) return
       if (blockAt(state.doc, block + 1).kind === 'divider') return commit(at(state.doc.toSpliced(block + 1, 1), state.from))
       return commit(replace({ doc: state.doc, from: state.from, to: { block: block + 1, at: 0 } }, ''))
     }
     const range = event.getTargetRanges()[0]
     const target = range && between(range)
-    const usable = target && !isCollapsed(target) && target.from.block === block && target.to.block === block
-    const step: Point = { block, at: caret + (backward ? -1 : 1) }
-    commit(replace(usable ? target : { doc: state.doc, from: backward ? step : state.from, to: backward ? state.from : step }, ''), true)
+    const usable = target && slice(target) !== '' && target.from.block === block && target.to.block === block
+    commit(usable ? replace(target, '') : eraseLetter(state, backward), true)
   }
 
   const beforeInput = (event: InputEvent) => {
@@ -113,39 +132,50 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
     if (inputType.startsWith('delete')) return erase(event)
     if (inputType === 'insertParagraph' || inputType === 'insertLineBreak') return commit(split(state))
     const style = FORMATS[inputType]
-    if (style) return commit(toggleStyle(state, style))
+    if (style) return format(style)
     const text = event.data ?? event.dataTransfer?.getData('text/plain')
     if (!text) return
     const range = inputType === 'insertReplacementText' ? event.getTargetRanges()[0] : undefined
-    commit(replace(range ? between(range) : state, text), inputType === 'insertText')
+    insert(range ? between(range) : state, text, inputType === 'insertText')
   }
 
   const absorb = () => {
     const doc = readSurface(root)
+    const base = composing ?? state
     const caret = selected()?.to ?? state.to
-    state = at(doc, caret)
-    if (!composing) {
-      forget(root)
-      show(settleTyped(state))
+    const changed = doc.findIndex((block, index) => block.text !== base.doc[index]?.text)
+    const before = blockAt(base.doc, changed).text
+    const after = blockAt(doc, changed).text
+    let head = 0
+    while (head < before.length && before[head] === after[head]) head++
+    let tail = 0
+    while (tail < Math.min(before.length, after.length) - head && before.at(-1 - tail) === after.at(-1 - tail)) tail++
+    const target = { doc: base.doc, from: { block: changed, at: head }, to: { block: changed, at: before.length - tail } }
+    forget(root)
+    if (doc.length !== base.doc.length) show(at(doc, caret))
+    else if (changed < 0) show(at(base.doc, caret))
+    else {
+      const styles = ink ?? sharedStyles(at(base.doc, target.from))
+      const next = replace(target, after.slice(head, after.length - tail), ink ?? undefined)
+      ink = styles.length > 0 ? styles : null
+      show(next)
     }
     publish()
   }
 
-  const settleTyped = (current: State) => {
-    const { block, at: caret } = current.to
-    const { text } = blockAt(current.doc, block)
-    const letter = text.slice(caret - 1, caret)
-    return letter ? replace({ doc: current.doc, from: { block, at: caret - 1 }, to: current.to }, letter) : current
+  const input = () => {
+    if (!composing) return absorb()
+    state = at(readSurface(root), selected()?.to ?? state.to)
+    publish()
   }
-
   const start = () => {
-    composing = true
     state = selected() ?? state
     remember(false)
+    composing = state
   }
   const finish = () => {
-    composing = false
     absorb()
+    composing = null
   }
 
   const keyDown = (event: KeyboardEvent) => {
@@ -160,29 +190,38 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
     const style = event.shiftKey ? (key === 's' || key === 'x' ? 'strike' : undefined) : SHORTCUTS[key]
     if (!style) return
     event.preventDefault()
-    commit(toggleStyle(selected() ?? state, style))
+    state = selected() ?? state
+    format(style)
   }
 
   const copy = (event: ClipboardEvent) => {
     const chosen = selected()
     if (!chosen || isCollapsed(chosen)) return
     event.preventDefault()
-    event.clipboardData?.setData('text/plain', slice(chosen))
+    event.clipboardData?.setData('text/plain', plain(slice(chosen)))
+    event.clipboardData?.setData(RICH, slice(chosen))
     if (event.type === 'cut') commit(replace(chosen, ''))
+  }
+
+  const paste = (event: ClipboardEvent) => {
+    const text = event.clipboardData?.getData(RICH) || event.clipboardData?.getData('text/plain')
+    if (event.defaultPrevented || !text) return
+    event.preventDefault()
+    insert(selected() ?? state, text, false)
   }
 
   const move = () => {
     if (composing) return
     const chosen = selected()
     if (!chosen) return
+    const moved = chosen.from.block !== state.from.block || chosen.from.at !== state.from.at || !isCollapsed(chosen)
+    if (moved) ink = null
     state = chosen
-    reveal(root, state.to)
-    onMove(state)
+    tell()
   }
 
   const leave = () => {
-    reveal(root, null)
-    onMove(null)
+    onMove(null, [])
   }
 
   const tick = (event: PointerEvent) => {
@@ -196,12 +235,13 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
   const stop = new AbortController()
   const { signal } = stop
   root.addEventListener('beforeinput', beforeInput, { signal })
-  root.addEventListener('input', absorb, { signal })
+  root.addEventListener('input', input, { signal })
   root.addEventListener('compositionstart', start, { signal })
   root.addEventListener('compositionend', finish, { signal })
   root.addEventListener('keydown', keyDown, { signal })
   root.addEventListener('copy', copy, { signal })
   root.addEventListener('cut', copy, { signal })
+  root.addEventListener('paste', paste, { signal })
   root.addEventListener('blur', leave, { signal })
   root.addEventListener('pointerdown', tick, { signal })
   document.addEventListener('selectionchange', move, { signal })
@@ -220,6 +260,10 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
     change(edit: (state: State) => State) {
       root.focus()
       commit(edit(state))
+    },
+    format(style: Style) {
+      root.focus()
+      format(style)
     },
     destroy: () => stop.abort(),
   }

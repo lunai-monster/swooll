@@ -8,26 +8,16 @@ import { insertDivider, insertLift, type Query, queryAt, replace, type State, to
 import type { EditorHandle } from './mount'
 import { pixelOf } from './surface'
 
-const COMMANDS = [
-  ['lift', '100kg x 5'],
-  ['title', '#'],
-  ['heading', '##'],
-  ['bullets', '-'],
-  ['number', '1.'],
-  ['todo', '[]'],
-  ['quote', '>'],
-  ['divider', '---'],
-  ['paragraph', ''],
-] as const
+const COMMANDS = ['lift', 'title', 'heading', 'bullets', 'number', 'todo', 'quote', 'divider', 'paragraph'] as const
 
 export type Command = (typeof COMMANDS)[number]
 export type Item = { kind: 'command'; command: Command } | { kind: 'person'; person: Person }
 type Open = { query: Query; caret: State['to']; x: number; y: number }
 
-const KIND: Partial<Record<Command[0], Kind>> = { title: 'title', heading: 'heading', bullets: 'bullet', number: 'number', todo: 'todo', quote: 'quote', paragraph: 'plain' }
+const KIND: Partial<Record<Command, Kind>> = { title: 'title', heading: 'heading', bullets: 'bullet', number: 'number', todo: 'todo', quote: 'quote', paragraph: 'plain' }
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-export function runCommand(name: Command[0], unit: string) {
+export function runCommand(name: Command, unit: string) {
   return (state: State): State => {
     if (name === 'lift') return insertLift(state, unit)
     if (name === 'divider') return insertDivider(state)
@@ -45,7 +35,7 @@ export function useMenu(editor: () => EditorHandle | null) {
     query?.kind === 'mention'
       ? (data ?? []).slice(0, 5).map((person) => ({ kind: 'person', person }))
       : query
-        ? COMMANDS.filter(([name]) => fold(t(`format.${name}`)).split(' ').some((word) => word.startsWith(fold(query.term)))).map((command) => ({
+        ? COMMANDS.filter((name) => fold(t(`format.${name}`)).split(' ').some((word) => word.startsWith(fold(query.term)))).map((command) => ({
             kind: 'command',
             command,
           }))
@@ -68,7 +58,7 @@ export function useMenu(editor: () => EditorHandle | null) {
     editor()?.change(({ doc }) => {
       const typed = { doc, from: query.from, to: caret }
       if (item.kind === 'person') return replace(typed, `@${item.person.username} `)
-      return runCommand(item.command[0], unit)(replace(typed, ''))
+      return runCommand(item.command, unit)(replace(typed, ''))
     })
     close()
   }
