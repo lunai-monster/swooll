@@ -2,7 +2,9 @@ import type { FeedStyle } from '~/server/functions'
 import { drawGravity } from './gravity'
 import { yieldToClicks } from './yield'
 
-const CELL = 4
+const FINE = 4
+const COARSE = 7
+const PACE = 30
 const RELEASE = 600
 const END = 1420
 const PIECES = 'main article, main aside > *, main [data-piece], main .feed > li'
@@ -50,11 +52,21 @@ const smooth = (value: number) => {
 
 function singularity() {
   const canvas = document.createElement('canvas')
-  canvas.width = Math.ceil(innerWidth / CELL)
-  canvas.height = Math.ceil(innerHeight / CELL)
   canvas.className = 'singularity'
   canvas.setAttribute('aria-hidden', 'true')
   const context = canvas.getContext('2d')!
+  const size = (cell: number) => {
+    canvas.width = Math.ceil(innerWidth / cell)
+    canvas.height = Math.ceil(innerHeight / cell)
+  }
+  const probe = () => {
+    const begun = performance.now()
+    drawGravity(context, { center: [0.5, 0.5], look: [0, 0], time: 40, mass: 0.15, roll: -0.35, tilt: 0.24, pulse: -1, nova: 0, clear: '' })
+    context.getImageData(0, 0, 1, 1)
+    return performance.now() - begun
+  }
+  size(FINE)
+  if (probe() > 9 && probe() > 9) size(COARSE)
   const { width, height } = canvas
   const reach = Math.hypot(width, height) / 2
   const dust = Array.from({ length: 170 }, (_, index) => ({
@@ -67,9 +79,13 @@ function singularity() {
   }))
   let frame = 0
   let begun = 0
+  let last = -PACE
   const paint = (now: number) => {
     begun ||= now
     const passed = now - begun
+    if (passed < END) frame = requestAnimationFrame(paint)
+    if (now - last < PACE) return
+    last = now
     const fall = passed / RELEASE
     const burst = (passed - RELEASE) / (END - RELEASE)
     const drawn = drawGravity(context, {
@@ -99,7 +115,6 @@ function singularity() {
         context.fillRect(Math.round(width / 2 + Math.cos(turn) * back), Math.round(height / 2 + Math.sin(turn) * back), speck.size, speck.size)
       }
     }
-    if (passed < END) frame = requestAnimationFrame(paint)
   }
   return {
     canvas,
@@ -136,10 +151,11 @@ function emerge(style: FeedStyle, { name, dx, dy }: Piece, index: number) {
       'image-pair',
       name,
       [
-        { clipPath: 'circle(0% at 50% 50%)', transform: 'scale(1.35) rotate(-5deg)' },
-        { clipPath: 'circle(76% at 50% 50%)', transform: 'none' },
+        { transform: 'scale(0.04) rotate(-14deg)', opacity: 0, easing: 'linear' },
+        { transform: 'scale(0.3) rotate(-8deg)', opacity: 1, offset: 0.2, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        { transform: 'none', opacity: 1 },
       ],
-      { duration: 820, delay: RELEASE - 60, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' },
+      { duration: 860, delay: RELEASE - 40 },
     )
   const middle =
     style === 'line'
