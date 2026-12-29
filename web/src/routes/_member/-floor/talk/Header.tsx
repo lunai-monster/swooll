@@ -42,7 +42,7 @@ export function Header({ circle, present, thoughts, onBack, shelf, onClose }: Pr
             {shelf.count > 0 && <span className="tabular-nums">{shelf.count}</span>}
           </button>
         )}
-        <span aria-hidden="true" className="flex shrink-0 max-sm:hidden -space-x-2">
+        <span aria-hidden="true" className="flex shrink-0 max-sm:hidden xl:hidden -space-x-2">
           {present.slice(0, FACES).map(({ user }) => (
             <span key={user.id} className={thoughts[user.id] ? 'hopping' : ''}>
               <Avatar person={user} className="pop size-9 text-sm outline-3 outline-card" />

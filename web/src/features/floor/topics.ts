@@ -5,7 +5,7 @@ export type Topic = (typeof TOPICS)[number]
 
 export const ICONS = {
   start: 'sprout',
-  training: 'gym',
+  training: 'timer',
   technique: 'target',
   nutrition: 'bowl',
   recovery: 'moon',
