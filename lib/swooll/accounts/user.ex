@@ -14,6 +14,10 @@ defmodule Swooll.Accounts.User do
     field :bio, :string
     field :avatar_media_id, Ecto.UUID
     field :locale, :string
+    field :birth_date, :date, redact: true
+    field :accept_terms, :boolean, virtual: true
+    field :terms_version, :string
+    field :terms_accepted_at, :utc_datetime_usec
     field :unit_system, :string, default: "metric"
     timestamps()
   end
@@ -28,7 +32,43 @@ defmodule Swooll.Accounts.User do
     |> email_changeset(attrs)
     |> profile_changeset(attrs)
     |> password_changeset(attrs)
+    |> consent_changeset(attrs)
   end
+
+  def consent_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:birth_date, :accept_terms])
+    |> validate_required([:birth_date])
+    |> validate_age()
+    |> validate_acceptance(:accept_terms)
+    |> terms_changeset()
+  end
+
+  def terms_changeset(user) do
+    change(user, terms_version: legal(:terms_version), terms_accepted_at: DateTime.utc_now())
+  end
+
+  def terms_current?(user), do: user.terms_version == legal(:terms_version)
+
+  defp validate_age(changeset) do
+    min_age = legal(:min_age)
+    latest = Date.shift(Date.utc_today(), year: -min_age)
+
+    validate_change(changeset, :birth_date, fn :birth_date, date ->
+      cond do
+        Date.after?(date, Date.utc_today()) or date.year < 1900 ->
+          [birth_date: {"is invalid", validation: :date}]
+
+        Date.after?(date, latest) ->
+          [birth_date: {"is too young", validation: :min_age, min_age: min_age}]
+
+        true ->
+          []
+      end
+    end)
+  end
+
+  defp legal(key), do: Application.fetch_env!(:swooll, :legal)[key]
 
   def email_changeset(user, attrs) do
     user
