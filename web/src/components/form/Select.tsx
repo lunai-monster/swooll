@@ -14,7 +14,8 @@ import { matchPrefix } from './matchPrefix'
 const ROW = 44
 const GAP = 8
 const EDGE = 12
-const TALLEST = 352
+const FRAME = 14
+const TALLEST = ROW * 7.5 + FRAME
 
 type Props<T extends string> = {
   label: string
@@ -27,7 +28,7 @@ type Props<T extends string> = {
 }
 
 function place(trigger: DOMRect, count: number): CSSProperties {
-  const wanted = Math.min(TALLEST, count * ROW + 16)
+  const wanted = Math.min(TALLEST, count * ROW + FRAME)
   const below = innerHeight - trigger.bottom - GAP - EDGE
   const above = trigger.top - GAP - EDGE
   const up = below < wanted && above > below
@@ -46,6 +47,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLUListElement>(null)
+  const pointing = useRef(false)
   const typed = useRef({ text: '', at: -Infinity })
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -53,7 +55,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
   const picked = options.findIndex(([key]) => key === value)
 
   useEffect(() => {
-    if (open) list.current?.children[active]?.scrollIntoView({ block: 'nearest' })
+    if (open && !pointing.current) list.current?.children[active]?.scrollIntoView({ block: 'nearest' })
   }, [open, active])
 
   useEffect(() => {
@@ -77,6 +79,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
   const prepare = (event: ToggleEvent) => {
     if (event.newState !== 'open') return setOpen(false)
     setSpot(place(trigger.current!.getBoundingClientRect(), options.length))
+    pointing.current = false
     setActive(Math.max(0, picked))
     setOpen(true)
     trigger.current!.focus()
@@ -94,6 +97,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
 
   const steer = (event: KeyboardEvent) => {
     const { key } = event
+    pointing.current = false
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const searching = event.timeStamp - typed.current.at < 700
     const moves: Record<string, number> = {
@@ -150,7 +154,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
         onBeforeToggle={prepare}
         onMouseDown={(event) => event.preventDefault()}
         style={spot}
-        className="unfold fixed inset-auto overflow-y-auto overscroll-contain rounded-2xl border border-line bg-soft p-2 text-ink [scrollbar-width:thin]"
+        className="unfold fixed inset-auto overflow-y-auto overscroll-contain scroll-p-1.5 rounded-2xl border border-line bg-soft p-1.5 text-ink shadow-2xl"
       >
         {options.map(([key, name], index) => (
           <li
@@ -158,16 +162,23 @@ export function Select<T extends string>({ label, value, options, onChange, plac
             id={`${id}-${index}`}
             role="option"
             aria-selected={index === picked}
-            data-active={index === active || undefined}
-            onPointerMove={() => setActive(index)}
+            onPointerMove={() => {
+              pointing.current = true
+              setActive(index)
+            }}
             onClick={() => choose(index)}
             style={{ ['--i' as string]: Math.min(index, 7) }}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 font-medium transition-colors data-active:bg-line aria-selected:bg-volt"
+            className="relative z-10 flex h-11 cursor-pointer items-center gap-3 px-3 font-medium aria-selected:font-semibold aria-selected:text-glow"
           >
-            <span className="min-w-0 flex-1">{name}</span>
+            <span className="min-w-0 flex-1 truncate">{name}</span>
             {index === picked && open && <Icon name="check" className="size-5" />}
           </li>
         ))}
+        <li
+          role="presentation"
+          style={{ transform: `translateY(${active * ROW}px)` }}
+          className="pointer-events-none absolute inset-x-1.5 top-1.5 h-11 rounded-[0.625rem] bg-line transition-transform duration-200 ease-(--ease-glide)"
+        />
       </ul>
     </>
   )
