@@ -1,6 +1,6 @@
 import { type Channel, Socket } from 'phoenix'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getSocketPass } from '~/server/functions'
+import { getSocketPass } from '~/server/socket'
 
 type Payload = Record<string, any>
 type Handlers = { onEvent: (event: string, payload: Payload) => void; onJoin?: (reply: Payload) => void }

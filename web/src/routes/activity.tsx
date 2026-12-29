@@ -2,11 +2,11 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { Avatar } from '~/components/Avatar'
+import { readNotifications } from '~/features/notifications/functions'
+import { notificationsQuery, unreadQuery } from '~/features/notifications/queries'
+import { privateHead, requireAccount } from '~/features/session/guards'
+import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
-import { privateHead, requireAccount } from '~/lib/guard'
-import { notificationsQuery, unreadQuery } from '~/lib/queries'
-import { useSession } from '~/lib/session'
-import { readNotifications } from '~/server/functions'
 
 export const Route = createFileRoute('/activity')({
   beforeLoad: requireAccount,

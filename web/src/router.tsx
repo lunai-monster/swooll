@@ -1,9 +1,9 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
-import { Broken, Missing } from './components/States'
-import { travel } from './lib/travel'
-import { routeTree } from './routeTree.gen'
+import { Broken, Missing } from '~/features/shell/States'
+import { travel } from '~/lib/transitions/travel'
+import { routeTree } from '~/routeTree.gen'
 
 export function getRouter() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } })

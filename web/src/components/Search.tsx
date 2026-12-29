@@ -1,4 +1,4 @@
-import { INPUT } from './Form'
+import { INPUT } from '~/components/form/input'
 
 export function Search({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (

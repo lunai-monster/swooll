@@ -1,22 +1,21 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
-import { Calendar } from '~/components/Calendar'
-import { Dither } from '~/components/Dither'
-import { FormError } from '~/components/Form'
-import { Icon } from '~/components/Icon'
-import { blend, Mosaic } from '~/components/Mosaic'
-import { Figure, Load } from '~/components/Workout'
+import { Dither } from '~/components/dither/Dither'
+import { profileQuery } from '~/features/people/queries'
+import { blend } from '~/features/posts/blend'
+import { Mosaic } from '~/features/posts/Mosaic'
+import { useSession } from '~/features/session/useSession'
+import { Calendar } from '~/features/workouts/Calendar'
+import { Figure } from '~/features/workouts/Figure'
+import { Load } from '~/features/workouts/Load'
 import { month, number, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
-import { profileQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'
-import { useSession } from '~/lib/session'
-import type { Profile } from '~/lib/types'
 import { pick } from '~/lib/weight'
-import { useAction } from '~/lib/useAction'
-import { openConversation, setFollow } from '~/server/functions'
+import { FollowButton } from '~/routes/-profile/FollowButton'
+import { MessageButton } from '~/routes/-profile/MessageButton'
 
 export const Route = createFileRoute('/@{$username}')({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(profileQuery(params.username)),
@@ -32,67 +31,6 @@ export const Route = createFileRoute('/@{$username}')({
   },
   component: ProfilePage,
 })
-
-function FollowButton({ profile }: { profile: Profile }) {
-  const { account, t } = useSession()
-  const client = useQueryClient()
-  const navigate = useNavigate()
-  const follow = useMutation({
-    mutationFn: async (active: boolean) => {
-      const result = await setFollow({ data: { id: profile.username, active } })
-      if (!result.ok) throw new Error(result.error.code)
-    },
-    onSettled: () =>
-      Promise.all([
-        client.invalidateQueries({ queryKey: ['profile', profile.username] }),
-        client.invalidateQueries({ queryKey: ['home'] }),
-      ]),
-  })
-  if (account?.id === profile.id)
-    return (
-      <Link to="/settings" className="btn btn-white">
-        {t('settings.edit')}
-      </Link>
-    )
-  const active = follow.isPending ? follow.variables : profile.followed_by_me
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      disabled={follow.isPending}
-      onClick={() => (account ? follow.mutate(!profile.followed_by_me) : navigate({ to: '/login' }))}
-      className={`btn ${active ? 'bg-page/80 hover:bg-page' : 'btn-white'}`}
-    >
-      {active ? t('profile.following') : t('profile.follow')}
-    </button>
-  )
-}
-
-function MessageButton({ username }: { username: string }) {
-  const { t } = useSession()
-  const client = useQueryClient()
-  const navigate = useNavigate()
-  const open = useAction(
-    () => openConversation({ data: username }),
-    async (conversation) => {
-      await client.invalidateQueries({ queryKey: ['conversations'] })
-      await navigate({ to: '/messages/$id', params: { id: conversation.id } })
-    },
-  )
-  return (
-    <>
-      <button type="button" disabled={open.pending} onClick={() => open.run()} className="btn bg-page/80 hover:bg-page">
-        <Icon name="comment" className="size-5" />
-        {t('profile.message')}
-      </button>
-      {open.error && (
-        <div className="rounded-lg bg-page">
-          <FormError error={open.error} />
-        </div>
-      )}
-    </>
-  )
-}
 
 function ProfilePage() {
   const { username } = Route.useParams()

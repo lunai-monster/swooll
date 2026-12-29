@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import type { ApiError, Result } from './types'
+import type { ApiError, Result } from './result'
 
 const OFFLINE: ApiError = { code: 'unreachable', message: '' }
 

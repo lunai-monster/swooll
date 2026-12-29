@@ -1,8 +1,7 @@
 import { deleteCookie, getCookie, getRequestHeader } from '@tanstack/react-start/server'
-import type { Result } from '~/lib/types'
+import type { Result } from '~/lib/result'
 
 const BASE = process.env.API_URL ?? 'http://localhost:4000'
-
 export const SESSION = 'swooll_session'
 export const LOCALE = 'swooll_locale'
 export const FEED = 'swooll_feed'

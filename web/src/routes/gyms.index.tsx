@@ -1,11 +1,11 @@
-import { useSuspenseQuery, useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
-import { GymTile } from '~/components/GymTile'
 import { Search } from '~/components/Search'
-import { privateHead, requireAccount } from '~/lib/guard'
-import { gymsQuery } from '~/lib/queries'
-import { useSession } from '~/lib/session'
+import { GymTile } from '~/features/gyms/GymTile'
+import { gymsQuery } from '~/features/gyms/queries'
+import { privateHead, requireAccount } from '~/features/session/guards'
+import { useSession } from '~/features/session/useSession'
 
 export const Route = createFileRoute('/gyms/')({
   beforeLoad: requireAccount,

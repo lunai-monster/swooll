@@ -1,10 +1,12 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
-import { AuthLayout, Field, FormError } from '~/components/Form'
+import { Field } from '~/components/form/Field'
+import { FormError } from '~/components/form/FormError'
+import { AuthLayout } from '~/features/session/AuthLayout'
+import { signIn } from '~/features/session/functions'
+import { useAuth } from '~/features/session/useAuth'
+import { useSession } from '~/features/session/useSession'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
-import { useSession } from '~/lib/session'
-import { useAuth } from '~/lib/useAuth'
-import { signIn } from '~/server/functions'
 
 export const Route = createFileRoute('/login')({
   beforeLoad: ({ context: { session } }) => {

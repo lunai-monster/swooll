@@ -1,0 +1,35 @@
+import { Link } from '@tanstack/react-router'
+import { Avatar } from '~/components/Avatar'
+import { Icon } from '~/components/Icon'
+import { useSession } from '~/features/session/useSession'
+import { ago } from '~/lib/format'
+import { ACTION } from './action'
+import { RespectButton } from './RespectButton'
+import type { Post } from './types'
+
+export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
+  const { t, locale } = useSession()
+  return (
+    <header className="flex items-center gap-2">
+      <Avatar person={post.user} className="size-10 text-base ring-1 ring-white/35" />
+      <div className="ml-1 min-w-0 flex-1 leading-tight">
+        <Link to="/@{$username}" params={{ username: post.user.username }} className="block truncate font-semibold hover:underline">
+          {post.user.name}
+        </Link>
+        <Link to="/p/$id" params={{ id: post.id }} className="text-sm opacity-75 hover:underline">
+          <time dateTime={post.created_at} suppressHydrationWarning>
+            {ago(post.created_at, locale)}
+          </time>
+        </Link>
+      </div>
+      <RespectButton post={post} />
+      {!open && (
+        <Link to="/p/$id" params={{ id: post.id }} className={`${ACTION} bg-current/10 hover:bg-current/20`}>
+          <Icon name="comment" />
+          <span className="sr-only">{t('post.comments')} </span>
+          <span>{post.comments_count}</span>
+        </Link>
+      )}
+    </header>
+  )
+}

@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet, useParams } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
+import { others } from '~/features/messages/others'
+import { conversationsQuery } from '~/features/messages/queries'
+import { privateHead, requireAccount } from '~/features/session/guards'
+import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
-import { others } from '~/lib/chat'
-import { privateHead, requireAccount } from '~/lib/guard'
-import { conversationsQuery } from '~/lib/queries'
-import { useSession } from '~/lib/session'
 
 export const Route = createFileRoute('/messages')({
   beforeLoad: requireAccount,

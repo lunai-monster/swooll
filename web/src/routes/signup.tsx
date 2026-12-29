@@ -1,13 +1,15 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
-import { AuthLayout, Field, fieldError, FormError } from '~/components/Form'
+import { Field } from '~/components/form/Field'
+import { fieldError, FormError } from '~/components/form/FormError'
+import { AuthLayout } from '~/features/session/AuthLayout'
+import { signUp, type SignUp } from '~/features/session/functions'
+import { legalQuery } from '~/features/session/queries'
+import { useAuth } from '~/features/session/useAuth'
+import { useSession } from '~/features/session/useSession'
 import { translator } from '~/lib/locale'
-import { legalQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'
-import { useSession } from '~/lib/session'
-import { useAuth } from '~/lib/useAuth'
-import { type SignUp, signUp } from '~/server/functions'
 
 export const Route = createFileRoute('/signup')({
   beforeLoad: ({ context: { session } }) => {

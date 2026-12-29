@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { Discover } from '~/components/Discover'
+import { homeQuery } from '~/features/feed/queries'
 import { translator } from '~/lib/locale'
-import { homeQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'
+import { Discover } from '~/routes/-explore/Discover'
 
 export const Route = createFileRoute('/explore')({
   beforeLoad: ({ context: { session } }) => {

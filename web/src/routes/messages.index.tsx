@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Dither } from '~/components/Dither'
-import { useSession } from '~/lib/session'
+import { Dither } from '~/components/dither/Dither'
+import { useSession } from '~/features/session/useSession'
 
 export const Route = createFileRoute('/messages/')({ component: Pick })
 

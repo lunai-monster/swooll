@@ -1,5 +1,6 @@
-import { hash } from './Dither'
-import type { Person } from '~/lib/types'
+import { hash } from '~/lib/hash'
+
+type Face = { name: string; username: string; avatar_url: string | null }
 
 const SKIES = [
   'bg-glow text-page',
@@ -9,7 +10,7 @@ const SKIES = [
   'bg-[#8fb0ff] text-page',
 ]
 
-export function Avatar({ person, className = 'size-11 text-base' }: { person: Person; className?: string }) {
+export function Avatar({ person, className = 'size-11 text-base' }: { person: Face; className?: string }) {
   if (person.avatar_url)
     return <img src={person.avatar_url} alt="" className={`${className} shrink-0 rounded-full object-cover`} />
   return (

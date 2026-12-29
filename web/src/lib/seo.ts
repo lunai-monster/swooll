@@ -1,8 +1,6 @@
-import type { Session } from '~/server/functions'
-
 type Page = { title: string; description: string; path?: string; image?: string | null; hidden?: boolean }
 
-export function seo(session: Session | undefined, { title, description, path, image, hidden }: Page) {
+export function seo(session: { origin: string } | undefined, { title, description, path, image, hidden }: Page) {
   const origin = session?.origin ?? ''
   return {
     meta: [

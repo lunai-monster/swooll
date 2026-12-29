@@ -1,16 +1,16 @@
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
-import { Dither } from '~/components/Dither'
-import { FormError } from '~/components/Form'
-import { GymTile } from '~/components/GymTile'
+import { Dither } from '~/components/dither/Dither'
+import { FormError } from '~/components/form/FormError'
+import { setCheckin } from '~/features/gyms/functions'
+import { GymTile } from '~/features/gyms/GymTile'
+import { gymQuery, gymsQuery } from '~/features/gyms/queries'
+import { privateHead, requireAccount } from '~/features/session/guards'
+import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
-import { privateHead, requireAccount } from '~/lib/guard'
-import { gymQuery, gymsQuery } from '~/lib/queries'
-import { useSession } from '~/lib/session'
 import { useAction } from '~/lib/useAction'
 import { useChannel } from '~/lib/useChannel'
-import { setCheckin } from '~/server/functions'
 
 export const Route = createFileRoute('/gyms/$id')({
   beforeLoad: requireAccount,

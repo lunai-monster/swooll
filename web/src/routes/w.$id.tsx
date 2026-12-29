@@ -1,21 +1,23 @@
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
-import { Dither } from '~/components/Dither'
-import { FormError } from '~/components/Form'
-import { Logger } from '~/components/Logger'
-import { Figure, LiveBadge, Load, Loadout, PrBadge, SetBars } from '~/components/Workout'
+import { Dither } from '~/components/dither/Dither'
+import { useSession } from '~/features/session/useSession'
+import { LiveBadge, PrBadge } from '~/features/workouts/Badges'
+import { Figure } from '~/features/workouts/Figure'
+import { Load } from '~/features/workouts/Load'
+import { Loadout } from '~/features/workouts/Loadout'
+import { workoutQuery } from '~/features/workouts/queries'
+import { SetBars } from '~/features/workouts/SetBars'
+import type { WorkoutSet } from '~/features/workouts/types'
 import { clock, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
-import { workoutQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'
-import { useSession } from '~/lib/session'
-import type { WorkoutSet } from '~/lib/types'
-import { useAction } from '~/lib/useAction'
-import { useNow } from '~/lib/useNow'
-import { useWorkoutChannel } from '~/lib/useWorkoutChannel'
 import { pick, volume } from '~/lib/weight'
-import { createPost } from '~/server/functions'
+import { Logger } from '~/routes/-workout/Logger'
+import { Share } from '~/routes/-workout/Share'
+import { useNow } from '~/routes/-workout/useNow'
+import { useWorkoutChannel } from '~/routes/-workout/useWorkoutChannel'
 
 const CHEERS = ['💪', '🔥', '👏', '🚀', '🐐']
 
@@ -43,27 +45,6 @@ function groupByExercise(sets: WorkoutSet[]) {
   const groups = new Map<string, WorkoutSet[]>()
   for (const set of sets) groups.set(set.exercise.id, [...(groups.get(set.exercise.id) ?? []), set])
   return [...groups.values()]
-}
-
-function Share({ id }: { id: string }) {
-  const { t } = useSession()
-  const client = useQueryClient()
-  const navigate = useNavigate()
-  const share = useAction(
-    () => createPost({ data: { body: '', visibility: 'public', media_ids: [], workout_id: id } }),
-    async (post) => {
-      await client.invalidateQueries({ queryKey: ['home'] })
-      await navigate({ to: '/p/$id', params: { id: post.id } })
-    },
-  )
-  return (
-    <div className="grid gap-3">
-      <FormError error={share.error} />
-      <button type="button" disabled={share.pending} onClick={() => share.run()} className="btn btn-main min-h-13 text-lg">
-        {t('log.share')}
-      </button>
-    </div>
-  )
 }
 
 function WorkoutPage() {
