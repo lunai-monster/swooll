@@ -1,11 +1,13 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import { useSession } from '~/lib/session'
+import { Dither } from './Dither'
 
 export function Missing() {
   const { account, t } = useSession()
   return (
-    <section className="grid flex-1 content-center gap-5 p-6 sm:p-12">
-      <h1 className="display text-5xl sm:text-7xl">{t('error.missing')}</h1>
+    <section className="relative isolate grid flex-1 content-end pb-16 gap-5 px-4 pt-28 md:px-8">
+      <Dither kind="ripple" seed="lost" level={0.6} at={[0.72, 0.36]} clear="left bottom top" moving className="absolute inset-0 -z-10" />
+      <h1 className="display max-w-[12ch] text-[clamp(3rem,8vw,7.500rem)]">{t('error.missing')}</h1>
       <p className="max-w-[55ch] text-lg text-mute">
         {t('error.missingBody')} {!account && t('error.missingLogin')}
       </p>
@@ -27,8 +29,9 @@ export function Broken() {
   const { t } = useSession()
   const router = useRouter()
   return (
-    <section className="grid flex-1 content-center justify-items-start gap-5 p-6 sm:p-12">
-      <h1 className="display text-5xl sm:text-7xl">{t('error.broken')}</h1>
+    <section className="relative isolate grid flex-1 content-end pb-16 justify-items-start gap-5 px-4 pt-28 md:px-8">
+      <Dither kind="ripple" seed="lost" level={0.6} at={[0.72, 0.36]} clear="left bottom top" moving className="absolute inset-0 -z-10" />
+      <h1 className="display max-w-[12ch] text-[clamp(3rem,8vw,7.500rem)]">{t('error.broken')}</h1>
       <p className="max-w-[55ch] text-lg text-mute">{t('error.brokenBody')}</p>
       <button type="button" className="btn btn-main" onClick={() => router.invalidate()}>
         {t('error.retry')}

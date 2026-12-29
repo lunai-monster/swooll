@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { Dither } from '~/components/Dither'
 import { Timeline } from '~/components/Home'
-import { LiveBadge, SetRow } from '~/components/Workout'
+import { LiveBadge, Load, SetBars } from '~/components/Workout'
 import { weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { homeQuery, profileQuery } from '~/lib/queries'
@@ -34,29 +34,24 @@ const EXAMPLE = [
 ]
 const CHEERS = ['💪', '🔥', '👏', '🚀']
 const LEVELS = ['public', 'followers', 'private'] as const
+const REACH = { public: 0.85, followers: 0.3, private: 0 }
 
-function ExamplePost() {
+function LiveTag() {
   const { t, unit, locale } = useSession()
   const [flying, setFlying] = useState<{ id: number; emoji: string }[]>([])
   const next = useRef(0)
   const last = EXAMPLE.at(-1)!
   return (
-    <section className="card relative w-full overflow-hidden">
-      <header className="flex items-center justify-between gap-3 p-3.5">
-        <h2 className="font-bold">
+    <section className="relative w-full max-w-88 rounded-card bg-page p-5">
+      <header className="flex items-start justify-between gap-3">
+        <h2 className="leading-tight font-semibold">
           {t('live.squat')}
-          <span className="block text-sm font-medium text-mute">{t('live.example')}</span>
+          <span className="mt-1 block text-sm font-normal text-mute">{t('live.example')}</span>
         </h2>
         <LiveBadge />
       </header>
-      <div className="relative isolate aspect-square">
-        <Dither src="/photos/lifter.webp" focus="40% 0%" className="absolute inset-0 -z-10" />
-        <p className="display absolute bottom-0 left-0 bg-card pt-3 pr-5 pl-3.5 text-6xl whitespace-nowrap">
-          {weight(pick(last, unit), unit, locale)}
-          <span className="ml-3 text-2xl">× {last.reps}</span>
-        </p>
-      </div>
-      <div role="group" aria-label={t('workout.cheer')} className="grid grid-cols-4 gap-2 p-3.5">
+      <p className="led mt-6 text-8xl"><Load value={weight(pick(last, unit), unit, locale)} /></p>
+      <div role="group" aria-label={t('workout.cheer')} className="mt-6 grid grid-cols-4 gap-2">
         {CHEERS.map((emoji) => (
           <button
             key={emoji}
@@ -66,7 +61,7 @@ function ExamplePost() {
               const id = next.current++
               setFlying((list) => [...list.slice(-11), { id, emoji }])
             }}
-            className="grid h-12 place-items-center rounded-lg bg-soft text-2xl transition hover:bg-line active:scale-90"
+            className="grid h-13 place-items-center rounded-lg bg-volt text-2xl transition hover:bg-glow active:scale-90"
           >
             {emoji}
           </button>
@@ -90,23 +85,26 @@ function Privacy() {
   const { t } = useSession()
   const [level, setLevel] = useState<(typeof LEVELS)[number]>('followers')
   return (
-    <section className="card flex flex-col p-5">
-      <h2 className="text-xl font-bold tracking-tight">{t('privacy.title')}</h2>
-      <p className="mt-2 mb-6 min-h-12 text-mute" aria-live="polite">
-        {t(`privacy.${level}Body`)}
-      </p>
-      <div className="mt-auto grid grid-cols-3 gap-1 rounded-lg bg-soft p-1">
-        {LEVELS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={level === value}
-            onClick={() => setLevel(value)}
-            className="min-h-11 truncate rounded-md px-1 text-sm font-bold text-mute aria-pressed:bg-glow aria-pressed:text-page"
-          >
-            {t(`privacy.${value}`)}
-          </button>
-        ))}
+    <section className="relative isolate flex min-h-120 flex-col justify-between overflow-hidden rounded-card border border-line p-6 lg:col-span-5">
+      <Dither kind="ripple" seed="privacy" level={REACH[level]} at={[0.5, 0.5]} clear="bottom top" moving className="absolute inset-0 -z-10" />
+      <h2 className="display max-w-[10ch] text-5xl">{t('privacy.title')}</h2>
+      <div>
+        <p className="mb-4 min-h-12 max-w-[36ch] text-lg/snug" aria-live="polite">
+          {t(`privacy.${level}Body`)}
+        </p>
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-soft p-1">
+          {LEVELS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={level === value}
+              onClick={() => setLevel(value)}
+              className="min-h-11 truncate rounded-md px-1 font-semibold text-mute aria-pressed:bg-white aria-pressed:text-page"
+            >
+              {t(`privacy.${value}`)}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -115,43 +113,44 @@ function Privacy() {
 function Welcome() {
   const { t, unit } = useSession()
   return (
-    <div className="mx-auto w-full max-w-[72rem] px-4 pb-8 md:px-8">
-      <div className="grid items-center gap-10 py-8 lg:min-h-[min(52rem,100dvh)] lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-14">
-        <div>
-          <h1 className="display max-w-[9ch] text-[clamp(3.400rem,7.500vw,6.500rem)]">{t('hero.title')}</h1>
-          <p className="mt-6 max-w-[34ch] text-xl/snug text-mute">{t('hero.body')}</p>
-          <p className="mt-8 flex flex-wrap gap-3">
-            <Link to="/signup" className="btn btn-main min-h-12 px-6">
-              {t('hero.join')}
-            </Link>
-            <Link to="/login" className="btn btn-soft min-h-12 px-6">
-              {t('nav.login')}
-            </Link>
-          </p>
+    <>
+      <section className="relative isolate flex min-h-dvh flex-col justify-end gap-10 overflow-hidden px-4 pt-[42dvh] pb-8 md:px-8 md:pt-24">
+        <Dither
+          src="/photos/lifter.webp"
+          focus="50% 0%"
+          clear="left bottom top"
+          className="absolute top-0 right-0 -z-10 h-[56dvh] w-full md:h-full md:w-[64%]"
+        />
+        <div className="grid items-end gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div>
+            <h1 className="display -ml-[0.05em] max-w-[8ch] text-[clamp(4rem,10vw,10.500rem)]">{t('hero.title')}</h1>
+            <div className="mt-8 flex flex-col items-start gap-x-8 gap-y-5 lg:flex-row lg:items-center">
+              <Link to="/signup" className="btn btn-white min-h-13 px-7 text-lg">
+                {t('hero.join')}
+              </Link>
+              <p className="max-w-[34ch] text-lg/snug md:max-lg:max-w-[22ch]">{t('hero.body')}</p>
+            </div>
+          </div>
+          <LiveTag />
         </div>
-        <ExamplePost />
-      </div>
-      <div className="grid gap-3 lg:grid-cols-3">
-        <section className="card p-5">
-          <h2 className="mb-3 text-xl font-bold tracking-tight">{t('live.title')}</h2>
-          <ol>
-            {EXAMPLE.map((set, index) => (
-              <SetRow key={set.id} set={set} order={index + 1} top={pick(EXAMPLE.at(-1)!, unit)} unit={unit} />
-            ))}
-          </ol>
+      </section>
+      <div className="grid gap-3 px-4 pb-4 md:px-8 md:pb-8 lg:grid-cols-12">
+        <section className="flex min-h-120 flex-col justify-between gap-10 rounded-card bg-ice p-6 text-page lg:col-span-7">
+          <h2 className="display max-w-[11ch] text-5xl md:text-7xl">{t('live.title')}</h2>
+          <SetBars sets={EXAMPLE} top={pick(EXAMPLE.at(-1)!, unit)} unit={unit} className="h-60" />
         </section>
         <Privacy />
-        <section className="card grid grid-cols-[1fr_42%] overflow-hidden">
-          <div className="p-5">
-            <h2 className="text-xl font-bold tracking-tight">{t('gym.title')}</h2>
-            <p className="mt-2 text-mute">{t('gym.body')}</p>
+        <section className="relative isolate grid min-h-110 overflow-hidden rounded-card bg-volt lg:col-span-12 lg:grid-cols-2">
+          <div className="flex flex-col justify-between gap-8 p-6">
+            <h2 className="display max-w-[11ch] text-5xl md:text-7xl">{t('gym.title')}</h2>
+            <p className="max-w-[40ch] text-xl/snug">{t('gym.body')}</p>
           </div>
-          <div className="relative min-h-56">
-            <Dither src="/photos/curl.webp" focus="48% 30%" className="absolute inset-0" />
+          <div className="relative min-h-80">
+            <Dither src="/photos/curl.webp" focus="48% 25%" className="absolute inset-0" />
           </div>
         </section>
       </div>
-    </div>
+    </>
   )
 }
 

@@ -6,36 +6,73 @@ import { useSession } from '~/lib/session'
 import type { Account, Workout } from '~/lib/types'
 import { pick } from '~/lib/weight'
 import { Avatar } from './Avatar'
+import { Dither } from './Dither'
 import { PostCard, PostTile } from './Post'
-import { Figure } from './Workout'
+import { Figure, Load } from './Workout'
 
-function Stories({ live }: { live: Workout[] }) {
+function LiveCard({ workout, main = false }: { workout: Workout; main?: boolean }) {
   const { t, unit, locale } = useSession()
+  const last = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
   return (
-    <section className="border-b border-line py-4 max-md:px-3">
-      <h2 className="text-sm font-bold">{t('home.live')}</h2>
-      {live.length === 0 ? (
-        <p className="mt-1 text-sm text-mute">{t('home.nobody')}</p>
+    <Link
+      to="/w/$id"
+      params={{ id: workout.id }}
+      className={`relative isolate flex flex-col justify-end overflow-hidden ${main ? 'min-h-[min(38rem,78dvh)] flex-1 px-4 pb-8 md:px-8' : 'min-h-44 rounded-card border border-line p-4'}`}
+    >
+      <Dither
+        kind="vortex"
+        seed={workout.id}
+        level={(last?.weight_kg ?? 0) / 200}
+        at={main ? [0.76, 0.46] : undefined}
+        clear={main ? 'half top' : 'bottom'}
+        moving
+        className="absolute inset-0 -z-10"
+      />
+      <span className="flex items-center gap-3 font-semibold">
+        <Avatar person={workout.user} className={main ? 'size-12 text-lg' : 'size-8 text-sm'} />
+        {workout.user.name}
+      </span>{' '}
+      <span className={`led ${main ? 'mt-4 text-[clamp(6rem,17vw,16rem)]' : 'mt-2 text-4xl'}`}>
+        {last ? <Load value={weight(pick(last, unit), unit, locale)} /> : (workout.title ?? t('workout.untitled'))}
+      </span>
+      {last && (
+        <>
+          {' '}
+          <span className={main ? 'mt-3 text-xl' : 'text-sm'}>
+            × {last.reps}, {last.exercise.name}
+          </span>
+        </>
+      )}
+    </Link>
+  )
+}
+
+function Live({ live }: { live: Workout[] }) {
+  const { t } = useSession()
+  const [first, ...others] = live
+  return (
+    <section className="relative">
+      <h2 className={`absolute z-10 px-4 text-lg font-semibold md:px-8 ${first ? 'top-20' : 'bottom-14'}`}>
+        <span className="inline-flex items-center gap-2.5">
+          {first && <i className="beat size-2.5 rounded-full bg-white" />}
+          {t('home.live')}
+        </span>
+      </h2>
+      {first ? (
+        <LiveCard workout={first} main />
       ) : (
-        <ul className="mt-3 flex gap-4 overflow-x-auto p-1">
-          {live.map((workout) => {
-            const last = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
-            return (
-              <li key={workout.id} className="shrink-0">
-                <Link to="/w/$id" params={{ id: workout.id }} className="grid w-22 justify-items-center gap-1 text-center text-sm">
-                  <span className="story mb-1 rounded-full p-1">
-                    <Avatar person={workout.user} className="size-17 border-3 border-page text-2xl" />
-                  </span>
-                  <span className="w-full truncate">{workout.user.name}</span>
-                  <span className="w-full truncate font-bold text-glow">
-                    {last
-                      ? `${weight(pick(last, unit), unit, locale)} × ${last.reps}`
-                      : (workout.title ?? t('workout.untitled'))}
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
+        <div className="relative isolate flex h-80 items-end px-4 pb-6 md:px-8">
+          <Dither kind="ridge" seed="rest" level={0.55} clear="left" moving className="absolute inset-0 -z-10" />
+          <p>{t('home.nobody')}</p>
+        </div>
+      )}
+      {others.length > 0 && (
+        <ul className="grid gap-3 px-4 pt-3 sm:grid-cols-2 md:px-8 lg:grid-cols-4">
+          {others.map((workout) => (
+            <li key={workout.id} className="grid">
+              <LiveCard workout={workout} />
+            </li>
+          ))}
         </ul>
       )}
     </section>
@@ -47,15 +84,12 @@ function Me({ account }: { account: Account }) {
   const { data } = useSuspenseQuery(profileQuery(account.username))
   const records = [...data.records].sort((a, b) => b.weight_kg - a.weight_kg).slice(0, 5)
   return (
-    <aside className="sticky top-0 self-start pt-8 max-lg:hidden">
-      <Link to="/@{$username}" params={{ username: account.username }} className="flex items-center gap-3">
-        <Avatar person={account} className="size-12 text-lg" />
-        <span className="min-w-0">
-          <span className="block truncate font-bold">{account.username}</span>
-          <span className="block truncate text-sm text-mute">{account.name}</span>
-        </span>
+    <aside className="sticky top-6 self-start overflow-hidden rounded-card bg-volt p-6 max-lg:hidden">
+      <Link to="/@{$username}" params={{ username: account.username }} className="block">
+        <span className="display block text-4xl break-words">{account.name}</span>
+        <span className="mt-2 block truncate opacity-85">@{account.username}</span>
       </Link>
-      <div className="mt-6 flex gap-10">
+      <div className="mt-10 flex gap-10">
         <Figure
           value={number(data.profile.followers_count, locale)}
           label={t('profile.followers', { count: data.profile.followers_count })}
@@ -63,13 +97,13 @@ function Me({ account }: { account: Account }) {
         <Figure value={number(data.profile.following_count, locale)} label={t('profile.followingCount')} />
       </div>
       {records.length > 0 && (
-        <section className="mt-8">
-          <h2 className="text-sm font-bold text-mute">{t('profile.records')}</h2>
+        <section className="mt-8 border-t border-white/30 pt-5">
+          <h2 className="font-semibold">{t('profile.records')}</h2>
           <ul className="mt-2">
             {records.map((record) => (
               <li key={record.id} className="flex items-baseline justify-between gap-3 py-1.5">
                 <span className="min-w-0 truncate">{record.exercise.name}</span>
-                <span className="font-bold whitespace-nowrap text-glow">{weight(pick(record, unit), unit, locale)}</span>
+                <span className="font-semibold whitespace-nowrap">{weight(pick(record, unit), unit, locale)}</span>
               </li>
             ))}
           </ul>
@@ -83,24 +117,27 @@ export function Timeline({ account }: { account: Account }) {
   const { t } = useSession()
   const { data } = useSuspenseQuery(homeQuery(false))
   return (
-    <div className="mx-auto grid w-full max-w-[30rem] lg:max-w-[54rem] lg:grid-cols-[30rem_1fr] lg:gap-16">
-      <div className="min-w-0 md:pt-4">
-        <h1 className="sr-only">{t('nav.start')}</h1>
-        <Stories live={data.live} />
-        {data.posts.map((post) => (
-          <PostCard key={post.id} post={post} />
-        ))}
-        {data.posts.length === 0 && (
-          <section className="grid justify-items-start gap-4 px-3 py-10 md:px-0">
-            <p className="max-w-[48ch] text-lg">{t('home.empty')}</p>
+    <>
+      <h1 className="sr-only">{t('nav.start')}</h1>
+      <Live live={data.live} />
+      <div className="grid gap-x-8 gap-y-10 px-4 pt-8 pb-12 md:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {data.posts.length > 0 ? (
+          <div className="grid content-start gap-x-4 gap-y-10 sm:grid-cols-2 2xl:grid-cols-3">
+            {data.posts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        ) : (
+          <section className="grid content-start justify-items-start gap-6 py-6">
+            <p className="max-w-[24ch] text-3xl/tight font-medium tracking-tight">{t('home.empty')}</p>
             <Link to="/explore" className="btn btn-main">
               {t('nav.explore')}
             </Link>
           </section>
         )}
+        <Me account={account} />
       </div>
-      <Me account={account} />
-    </div>
+    </>
   )
 }
 
@@ -108,12 +145,12 @@ export function Discover() {
   const { t } = useSession()
   const { data } = useSuspenseQuery(homeQuery(true))
   return (
-    <div className="mx-auto w-full max-w-[60rem] md:px-5 md:pt-8">
-      <h1 className="sr-only">{t('nav.explore')}</h1>
-      {data.posts.length === 0 && <p className="px-3 py-10 text-lg">{t('home.quiet')}</p>}
-      <ul className="grid grid-cols-3 gap-0.5 md:gap-1">
+    <div className="px-4 pt-24 pb-12 md:px-8 md:pt-28">
+      <h1 className="display mb-8 text-[clamp(3.500rem,11vw,10rem)]">{t('nav.explore')}</h1>
+      {data.posts.length === 0 && <p className="text-2xl">{t('home.quiet')}</p>}
+      <ul className="grid grid-flow-dense grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
         {data.posts.map((post, index) => (
-          <li key={post.id} className={index % 10 === 2 ? 'col-span-2 row-span-2' : ''}>
+          <li key={post.id} className={index % 7 === 0 ? 'col-span-2 row-span-2' : ''}>
             <PostTile post={post} />
           </li>
         ))}

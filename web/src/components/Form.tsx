@@ -58,12 +58,10 @@ export const fieldError = (error: ApiError | null | undefined, field: string) =>
 
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid flex-1 lg:grid-cols-2">
-      <div className="relative max-lg:hidden">
-        <Dither src="/photos/lifter.webp" focus="35% 0%" className="absolute inset-0" />
-      </div>
-      <div className="mx-auto w-full max-w-md self-center px-4 py-8 md:py-12">
-        <h1 className="display mb-7 text-4xl">{title}</h1>
+    <section className="relative isolate flex flex-1 justify-end">
+      <Dither src="/photos/lifter.webp" focus="30% 0%" clear="right top" className="absolute inset-y-0 left-0 -z-10 w-3/5 max-lg:hidden" />
+      <div className="mx-auto w-full max-w-md px-4 pt-24 pb-10 lg:mx-0 lg:mr-[8vw] lg:self-center">
+        <h1 className="display mb-8 text-5xl sm:text-6xl">{title}</h1>
         {children}
       </div>
     </section>
