@@ -11,7 +11,7 @@
   },
   "gym": {
     "title": "Saiba quem está na academia",
-    "body": "Faça check-in ao chegar. Quem treina lá vê você, e ele termina sozinho se você esquecer de sair."
+    "body": "Faça check-in ao chegar. Seus seguidores veem você lá, e ele termina sozinho se você esquecer de sair."
   },
   "privacy": {
     "title": "Você escolhe quem vê",
@@ -31,7 +31,12 @@
     "home": "Swooll, página inicial",
     "skip": "Ir para o conteúdo",
     "start": "Início",
-    "explore": "Explorar"
+    "explore": "Explorar",
+    "new": "Criar",
+    "gyms": "Academias",
+    "messages": "Mensagens",
+    "activity": "Atividade",
+    "settings": "Ajustes"
   },
   "auth": {
     "loginTitle": "Bom ver você de volta",
@@ -69,7 +74,8 @@
     "noPosts": "Nenhum post que você possa ver ainda.",
     "noWorkouts": "Nenhum treino que você possa ver ainda.",
     "description": "Treinos, melhores cargas e posts de {{name}} no Swooll.",
-    "followers_zero": "seguidores"
+    "followers_zero": "seguidores",
+    "message": "Mensagem"
   },
   "workout": {
     "untitled": "Treino",
@@ -99,7 +105,12 @@
     "respect": "Respeito",
     "comments": "Comentários",
     "noComments": "Nenhum comentário ainda.",
-    "media": "Mídia publicada por {{name}}"
+    "media": "Mídia publicada por {{name}}",
+    "delete": "Excluir post",
+    "deleteSure": "Excluir de vez",
+    "commentLabel": "Escreva um comentário",
+    "send": "Enviar",
+    "loginComment": "Entre para comentar"
   },
   "error": {
     "missing": "Não encontramos esta página",
@@ -119,6 +130,94 @@
     "live": "Treinando agora",
     "nobody": "Ninguém que você segue está treinando agora.",
     "empty": "Seu feed está vazio. Encontre pessoas para seguir e os posts delas aparecem aqui.",
-    "quiet": "Ainda não há posts públicos."
+    "quiet": "Ainda não há posts públicos.",
+    "suggested": "Siga alguém para montar seu feed. Enquanto isso, veja o que estão postando."
+  },
+  "search": {
+    "people": "Buscar pessoas",
+    "none": "Ninguém encontrado para “{{term}}”."
+  },
+  "create": {
+    "train": "Treinar agora",
+    "trainBody": "Comece um treino e registre cada série. Quem pode ver acompanha ao vivo.",
+    "title": "Nome do treino",
+    "start": "Começar treino",
+    "continue": "Continuar treino",
+    "running": "Você tem um treino em andamento: {{title}}.",
+    "post": "Publicar",
+    "body": "O que rolou no treino?",
+    "media": "Adicionar fotos ou vídeo",
+    "remove": "Remover {{name}}",
+    "who": "Quem pode ver",
+    "publish": "Publicar post",
+    "publishing": "Publicando…",
+    "uploadFailed": "Não deu para enviar esse arquivo. Tente outro."
+  },
+  "log": {
+    "exercise": "Exercício",
+    "weight": "Carga ({{unit}})",
+    "reps": "Repetições",
+    "add": "Registrar série",
+    "rest": "Descansar {{seconds}} s",
+    "finish": "Finalizar treino",
+    "share": "Publicar treino",
+    "less": "Diminuir {{label}}",
+    "more": "Aumentar {{label}}"
+  },
+  "gyms": {
+    "search": "Buscar por nome ou cidade",
+    "here_one": "pessoa aqui agora",
+    "here_other": "pessoas aqui agora",
+    "here_many": "pessoas aqui agora",
+    "checkIn": "Fazer check-in",
+    "checkOut": "Sair da academia",
+    "nobody": "Ninguém que você possa ver está aqui agora.",
+    "none": "Nenhuma academia encontrada.",
+    "note": "Seus seguidores veem você aqui. Termina sozinho depois de 3 horas."
+  },
+  "chat": {
+    "empty": "Nenhuma conversa ainda. Abra o perfil de alguém e mande uma mensagem.",
+    "pick": "Escolha uma conversa",
+    "write": "Mensagem",
+    "first": "Mande um oi para {{name}}.",
+    "back": "Todas as mensagens",
+    "media": "Foto ou vídeo"
+  },
+  "activity": {
+    "follow": "começou a seguir você",
+    "respect": "respeitou seu post",
+    "comment": "comentou no seu post",
+    "empty": "Nada ainda. Respeitos, comentários e novos seguidores aparecem aqui."
+  },
+  "settings": {
+    "edit": "Editar perfil",
+    "photo": "Trocar foto",
+    "bio": "Bio",
+    "units": "Unidades",
+    "metric": "Quilos",
+    "imperial": "Libras",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "confirm": "Confirme seu e-mail",
+    "confirmBody": "É preciso para enviar fotos, cadastrar academias e iniciar conversas.",
+    "send": "Enviar código",
+    "sent": "Código enviado para o seu e-mail.",
+    "code": "Código",
+    "check": "Confirmar"
+  },
+  "tour": {
+    "title": "O que rola por aqui",
+    "samples": "Posts de exemplo",
+    "records": "Recordes automáticos",
+    "recordsBody": "Passou da sua melhor carga, a série vira recorde na hora.",
+    "plates": "As anilhas já calculadas",
+    "platesBody": "Veja o que vai de cada lado da barra, em quilos ou libras.",
+    "chat": "Conversa entre as séries",
+    "chatBody": "Mensagens diretas que chegam no instante em que são enviadas.",
+    "photos": "Fotos e vídeo",
+    "photosBody": "Publique até dez arquivos, com ou sem o treino junto.",
+    "one": "Primeira barra fixa com 20 kg. Gritei.",
+    "two": "5h10 da manhã. Só eu e a barra.",
+    "three": "Dois anos parada. Hoje, a barra vazia."
   }
 }

@@ -1,6 +1,20 @@
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { getHome, getLegal, getPost, getProfile, getSession, getWorkout } from '~/server/functions'
+import {
+  getConversations,
+  getExercises,
+  getGym,
+  getGyms,
+  getHome,
+  getLegal,
+  getNotifications,
+  getPeople,
+  getPost,
+  getProfile,
+  getSession,
+  getThread,
+  getWorkout,
+} from '~/server/functions'
 import type { Result } from './types'
 
 function unwrap<T>(result: Result<T>): T {
@@ -19,7 +33,7 @@ export const homeQuery = (explore: boolean) =>
   queryOptions({
     queryKey: ['home', explore],
     queryFn: async () => unwrap(await getHome({ data: explore })),
-    refetchInterval: 15_000,
+    refetchInterval: 60_000,
   })
 
 export const profileQuery = (username: string) =>
@@ -47,4 +61,56 @@ export const legalQuery = queryOptions({
   queryKey: ['legal'],
   queryFn: async () => unwrap(await getLegal()),
   staleTime: Infinity,
+})
+
+export const exercisesQuery = queryOptions({
+  queryKey: ['exercises'],
+  queryFn: async () => unwrap(await getExercises()),
+  staleTime: Infinity,
+})
+
+export const peopleQuery = (term: string) =>
+  queryOptions({
+    queryKey: ['people', term],
+    queryFn: async () => unwrap(await getPeople({ data: term })),
+    enabled: term.length > 0,
+    placeholderData: keepPreviousData,
+  })
+
+export const gymsQuery = (term: string) =>
+  queryOptions({
+    queryKey: ['gyms', term],
+    queryFn: async () => unwrap(await getGyms({ data: term })),
+    placeholderData: keepPreviousData,
+  })
+
+export const gymQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['gym', id],
+    queryFn: async () => unwrap(await getGym({ data: id })),
+    retry: false,
+  })
+
+export const conversationsQuery = queryOptions({
+  queryKey: ['conversations'],
+  queryFn: async () => unwrap(await getConversations()),
+})
+
+export const threadQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['thread', id],
+    queryFn: async () => unwrap(await getThread({ data: id })),
+    retry: false,
+  })
+
+export const notificationsQuery = queryOptions({
+  queryKey: ['notifications'],
+  queryFn: async () => unwrap(await getNotifications()),
+})
+
+export const unreadQuery = queryOptions({
+  queryKey: ['unread'],
+  queryFn: () => 0,
+  staleTime: Infinity,
+  initialData: 0,
 })

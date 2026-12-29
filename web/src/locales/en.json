@@ -11,7 +11,7 @@
   },
   "gym": {
     "title": "Know who is at the gym",
-    "body": "Check in when you arrive. People at your gym see you there, and it ends on its own when you leave or forget."
+    "body": "Check in when you arrive. Your followers see you there, and it ends on its own when you leave or forget."
   },
   "privacy": {
     "title": "You pick who watches",
@@ -31,7 +31,12 @@
     "home": "Swooll, home page",
     "skip": "Skip to content",
     "start": "Home",
-    "explore": "Explore"
+    "explore": "Explore",
+    "new": "Create",
+    "gyms": "Gyms",
+    "messages": "Messages",
+    "activity": "Activity",
+    "settings": "Settings"
   },
   "auth": {
     "loginTitle": "Good to see you back",
@@ -69,7 +74,8 @@
     "noPosts": "No posts you can see yet.",
     "noWorkouts": "No workouts you can see yet.",
     "description": "Workouts, best lifts and posts by {{name}} on Swooll.",
-    "followers_zero": "followers"
+    "followers_zero": "followers",
+    "message": "Message"
   },
   "workout": {
     "untitled": "Workout",
@@ -99,7 +105,12 @@
     "respect": "Respect",
     "comments": "Comments",
     "noComments": "No comments yet.",
-    "media": "Media shared by {{name}}"
+    "media": "Media shared by {{name}}",
+    "delete": "Delete post",
+    "deleteSure": "Delete for good",
+    "commentLabel": "Write a comment",
+    "send": "Send",
+    "loginComment": "Log in to comment"
   },
   "error": {
     "missing": "We could not find this",
@@ -119,6 +130,94 @@
     "live": "Training now",
     "nobody": "Nobody you follow is training right now.",
     "empty": "Your feed is empty. Find people to follow and their posts show up here.",
-    "quiet": "No public posts yet."
+    "quiet": "No public posts yet.",
+    "suggested": "Follow someone to build your feed. Meanwhile, here is what people are posting."
+  },
+  "search": {
+    "people": "Search people",
+    "none": "Nobody found for “{{term}}”."
+  },
+  "create": {
+    "train": "Train now",
+    "trainBody": "Start a workout and log each set. Whoever can see it follows along live.",
+    "title": "Workout name",
+    "start": "Start workout",
+    "continue": "Continue workout",
+    "running": "You have a workout in progress: {{title}}.",
+    "post": "Share a post",
+    "body": "What happened at the gym?",
+    "media": "Add photos or video",
+    "remove": "Remove {{name}}",
+    "who": "Who can see it",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "uploadFailed": "That file could not be uploaded. Try another one."
+  },
+  "log": {
+    "exercise": "Exercise",
+    "weight": "Load ({{unit}})",
+    "reps": "Reps",
+    "add": "Log set",
+    "rest": "Rest {{seconds}} s",
+    "finish": "Finish workout",
+    "share": "Share workout",
+    "less": "Decrease {{label}}",
+    "more": "Increase {{label}}"
+  },
+  "gyms": {
+    "search": "Search by name or city",
+    "here_one": "person here now",
+    "here_other": "people here now",
+    "here_many": "people here now",
+    "checkIn": "Check in",
+    "checkOut": "Leave",
+    "nobody": "Nobody you can see is here right now.",
+    "none": "No gym found.",
+    "note": "Your followers see you here. It ends on its own after 3 hours."
+  },
+  "chat": {
+    "empty": "No conversations yet. Open someone’s profile and send a message.",
+    "pick": "Pick a conversation",
+    "write": "Message",
+    "first": "Say hi to {{name}}.",
+    "back": "All messages",
+    "media": "Photo or video"
+  },
+  "activity": {
+    "follow": "started following you",
+    "respect": "respected your post",
+    "comment": "commented on your post",
+    "empty": "Nothing yet. Respects, comments and new followers show up here."
+  },
+  "settings": {
+    "edit": "Edit profile",
+    "photo": "Change photo",
+    "bio": "Bio",
+    "units": "Units",
+    "metric": "Kilograms",
+    "imperial": "Pounds",
+    "save": "Save",
+    "saved": "Saved",
+    "confirm": "Confirm your email",
+    "confirmBody": "You need it to send photos, create gyms and start conversations.",
+    "send": "Send code",
+    "sent": "Code sent to your email.",
+    "code": "Code",
+    "check": "Confirm"
+  },
+  "tour": {
+    "title": "What goes on in here",
+    "samples": "Example posts",
+    "records": "Records on their own",
+    "recordsBody": "Beat your best load and the set is marked as a PR right away.",
+    "plates": "The plates, worked out",
+    "platesBody": "See what goes on each side of the bar, in kilos or pounds.",
+    "chat": "Talk between sets",
+    "chatBody": "Direct messages that arrive the moment they are sent.",
+    "photos": "Photos and video",
+    "photosBody": "Post up to ten files, with or without the workout attached.",
+    "one": "First pull-up with 20 kg. I yelled.",
+    "two": "5:10 am. Just me and the bar.",
+    "three": "Two years off. Today, the empty bar."
   }
 }

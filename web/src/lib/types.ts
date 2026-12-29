@@ -2,6 +2,7 @@ export type Person = { id: string; username: string; name: string; avatar_url: s
 
 export type Account = Person & {
   email: string
+  email_confirmed: boolean
   bio: string | null
   locale: string | null
   unit_system: 'metric' | 'imperial'
@@ -80,3 +81,31 @@ export type ApiError = {
 }
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError }
+
+export type Gym = { id: string; name: string; city: string; region: string | null; country: string; active_count: number }
+
+export type Checkin = { id: string; created_at: string; expires_at: string; user: Person }
+
+export type Message = { id: string; conversation_id: string; body: string | null; created_at: string; user: Person; media: Media[] }
+
+export type Conversation = {
+  id: string
+  kind: string
+  title: string | null
+  unread_count: number
+  participants: Person[]
+  last_message: Message | null
+}
+
+export type Notification = {
+  id: string
+  kind: 'follow' | 'respect' | 'comment'
+  post_id: string | null
+  read_at: string | null
+  created_at: string
+  actor: Person
+}
+
+export type Upload = { media: Media; upload: { method: string; url: string; headers: Record<string, string> } }
+
+export type Visibility = 'public' | 'followers' | 'private'

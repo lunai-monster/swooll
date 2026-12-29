@@ -1,11 +1,35 @@
 import { createServerFn } from '@tanstack/react-start'
 import { deleteCookie, getCookie, getRequestHeader, getRequestUrl, setCookie } from '@tanstack/react-start/server'
 import { matchLocale, type Locale } from '~/lib/locale'
-import type { Account, Comment, Legal, Post, Profile, Result, Workout, WorkoutSet } from '~/lib/types'
+import type {
+  Account,
+  Checkin,
+  Comment,
+  Conversation,
+  Exercise,
+  Gym,
+  Legal,
+  Media,
+  Message,
+  Notification,
+  Person,
+  Post,
+  Profile,
+  Result,
+  Upload,
+  Visibility,
+  Workout,
+  WorkoutSet,
+} from '~/lib/types'
 import { call, cookieOptions, LOCALE, SESSION } from './backend.server'
 
-const text = (value: unknown) => {
-  if (typeof value !== 'string' || value.length > 200) throw new Error('invalid input')
+const text = (value: unknown, limit = 200) => {
+  if (typeof value !== 'string' || value.length > limit) throw new Error('invalid input')
+  return value
+}
+const visibility = (value: unknown): Visibility => (value === 'public' || value === 'private' ? value : 'followers')
+const amount = (value: unknown) => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('invalid input')
   return value
 }
 const segment = (value: unknown) => encodeURIComponent(text(value))
@@ -116,7 +140,10 @@ export const getHome = createServerFn()
     ])
     if (!posts.ok) return posts
     if (!live.ok) return live
-    return { ok: true as const, data: { posts: posts.data, live: live.data } }
+    const suggested = !explore && posts.data.length === 0
+    const shown = suggested ? await call<Post[]>('/explore') : posts
+    if (!shown.ok) return shown
+    return { ok: true as const, data: { posts: shown.data, live: live.data, suggested } }
   })
 
 export const setFollow = createServerFn({ method: 'POST' })
@@ -134,3 +161,141 @@ export const setRespect = createServerFn({ method: 'POST' })
 export const getSocketPass = createServerFn({ method: 'POST' }).handler(() =>
   call<{ token: string; expires_in: number }>('/auth/socket', { method: 'POST' }),
 )
+
+export type NewPost = { body: string; visibility: Visibility; media_ids: string[]; workout_id?: string }
+
+export const createPost = createServerFn({ method: 'POST' })
+  .validator((data: NewPost) => ({
+    body: text(data.body, 2000),
+    visibility: visibility(data.visibility),
+    media_ids: data.media_ids.slice(0, 10).map((id) => text(id)),
+    ...(data.workout_id && { workout_id: text(data.workout_id) }),
+  }))
+  .handler(({ data }) => call<Post>('/posts', { method: 'POST', body: data }))
+
+export const deletePost = createServerFn({ method: 'POST' })
+  .validator(segment)
+  .handler(({ data: id }) => call<null>(`/posts/${id}`, { method: 'DELETE' }))
+
+export const addComment = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; body: string }) => ({ id: segment(data.id), body: text(data.body, 1000) }))
+  .handler(({ data }) => call<Comment>(`/posts/${data.id}/comments`, { method: 'POST', body: { body: data.body } }))
+
+export const getExercises = createServerFn().handler(() => call<Exercise[]>('/exercises'))
+
+export const startWorkout = createServerFn({ method: 'POST' })
+  .validator((data: { title: string; visibility: Visibility }) => ({
+    title: text(data.title),
+    visibility: visibility(data.visibility),
+  }))
+  .handler(({ data }) => call<Workout>('/workouts', { method: 'POST', body: data }))
+
+export const finishWorkout = createServerFn({ method: 'POST' })
+  .validator(segment)
+  .handler(({ data: id }) => call<Workout>(`/workouts/${id}/finish`, { method: 'POST' }))
+
+export type NewSet = { id: string; exercise: string; weight: number; unit: 'kg' | 'lb'; reps: number }
+
+export const addSet = createServerFn({ method: 'POST' })
+  .validator((data: NewSet) => ({
+    id: segment(data.id),
+    set: {
+      exercise_id: text(data.exercise),
+      reps: amount(data.reps),
+      [data.unit === 'lb' ? 'weight_lb' : 'weight_kg']: amount(data.weight),
+    },
+  }))
+  .handler(({ data }) => call<WorkoutSet>(`/workouts/${data.id}/sets`, { method: 'POST', body: data.set }))
+
+export const getPeople = createServerFn()
+  .validator(segment)
+  .handler(({ data: term }) => call<Person[]>(`/users?q=${term}`))
+
+export const getGyms = createServerFn()
+  .validator(segment)
+  .handler(({ data: term }) => call<Gym[]>(`/gyms?limit=50&q=${term}`))
+
+export const getGym = createServerFn()
+  .validator(segment)
+  .handler(async ({ data: id }) => {
+    const [gym, checkins] = await Promise.all([call<Gym>(`/gyms/${id}`), call<Checkin[]>(`/gyms/${id}/checkins`)])
+    if (!gym.ok) return gym
+    if (!checkins.ok) return checkins
+    return { ok: true as const, data: { gym: gym.data, checkins: checkins.data } }
+  })
+
+export const setCheckin = createServerFn({ method: 'POST' })
+  .validator(toggle)
+  .handler(({ data }) =>
+    data.active
+      ? call<Checkin | null>(`/gyms/${data.id}/checkins`, { method: 'POST', body: {} })
+      : call<Checkin | null>('/me/checkin', { method: 'DELETE' }),
+  )
+
+export const getConversations = createServerFn().handler(() => call<Conversation[]>('/conversations'))
+
+export const getThread = createServerFn()
+  .validator(segment)
+  .handler(async ({ data: id }) => {
+    const [conversation, messages] = await Promise.all([
+      call<Conversation>(`/conversations/${id}`),
+      call<Message[]>(`/conversations/${id}/messages?limit=50`),
+    ])
+    if (!conversation.ok) return conversation
+    if (!messages.ok) return messages
+    return { ok: true as const, data: { conversation: conversation.data, messages: messages.data.reverse() } }
+  })
+
+export const openConversation = createServerFn({ method: 'POST' })
+  .validator((username: string) => text(username))
+  .handler(({ data }) => call<Conversation>('/conversations', { method: 'POST', body: { usernames: [data] } }))
+
+export const sendMessage = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; body: string }) => ({ id: segment(data.id), body: text(data.body, 4000) }))
+  .handler(({ data }) => call<Message>(`/conversations/${data.id}/messages`, { method: 'POST', body: { body: data.body } }))
+
+export const readThread = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; message: string }) => ({ id: segment(data.id), message: text(data.message) }))
+  .handler(({ data }) =>
+    call<null>(`/conversations/${data.id}/read`, { method: 'PUT', body: { message_id: data.message } }),
+  )
+
+export const getNotifications = createServerFn().handler(() => call<Notification[]>('/notifications'))
+
+export const readNotifications = createServerFn({ method: 'POST' }).handler(() =>
+  call<null>('/notifications/read', { method: 'POST' }),
+)
+
+export type ProfileChanges = { name?: string; bio?: string; unit_system?: Account['unit_system']; avatar_media_id?: string }
+
+export const updateMe = createServerFn({ method: 'POST' })
+  .validator((data: ProfileChanges) => ({
+    ...(data.name !== undefined && { name: text(data.name) }),
+    ...(data.bio !== undefined && { bio: text(data.bio, 300) }),
+    ...(data.unit_system && { unit_system: text(data.unit_system) }),
+    ...(data.avatar_media_id && { avatar_media_id: text(data.avatar_media_id) }),
+  }))
+  .handler(({ data }) => call<Account>('/me', { method: 'PATCH', body: data }))
+
+export const requestCode = createServerFn({ method: 'POST' }).handler(() =>
+  call<null>('/me/email/code', { method: 'POST' }),
+)
+
+export const confirmEmail = createServerFn({ method: 'POST' })
+  .validator((code: string) => text(code))
+  .handler(({ data: code }) => call<Account>('/me/email/confirmation', { method: 'PUT', body: { code } }))
+
+export const createUpload = createServerFn({ method: 'POST' })
+  .validator((data: { content_type: string; byte_size: number }) => ({
+    content_type: text(data.content_type),
+    byte_size: amount(data.byte_size),
+  }))
+  .handler(({ data }) => call<Upload>('/media', { method: 'POST', body: data }))
+
+export const completeUpload = createServerFn({ method: 'POST' })
+  .validator(segment)
+  .handler(({ data: id }) => call<Media>(`/media/${id}/complete`, { method: 'POST' }))
+
+export const getMedia = createServerFn()
+  .validator(segment)
+  .handler(({ data: id }) => call<Media>(`/media/${id}`))
