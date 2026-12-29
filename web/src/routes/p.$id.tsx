@@ -30,15 +30,15 @@ function PostPage() {
   const { data } = useSuspenseQuery(postQuery(id))
   const { t, locale } = useSession()
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-3 py-2 md:py-6">
+    <div className="mx-auto grid w-full max-w-[34rem] items-start gap-x-10 md:pt-4 lg:max-w-[60rem] lg:grid-cols-[34rem_1fr]">
       <PostCard post={data.post} open />
-      <section className="card p-5 sm:p-6">
+      <section className="px-3 py-5 md:px-0">
         <h2 className="text-lg font-semibold tracking-tight">{t('post.comments')}</h2>
         {data.comments.length === 0 && <p className="mt-4 text-mute">{t('post.noComments')}</p>}
         <ul className="mt-4 grid gap-5">
           {data.comments.map((comment) => (
             <li key={comment.id} className="flex gap-3">
-              <Avatar person={comment.user} />
+              <Avatar person={comment.user} className="size-9 text-sm" />
               <div className="min-w-0">
                 <p className="flex flex-wrap items-baseline gap-x-3">
                   <Link

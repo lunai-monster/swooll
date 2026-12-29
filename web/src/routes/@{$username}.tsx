@@ -2,8 +2,9 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
-import { PostCard } from '~/components/Post'
-import { Figure, Loadout, WorkoutCard } from '~/components/Workout'
+import { Icon } from '~/components/Icon'
+import { PostTile } from '~/components/Post'
+import { WorkoutTile } from '~/components/Workout'
 import { month, number, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { profileQuery } from '~/lib/queries'
@@ -51,7 +52,7 @@ function FollowButton({ profile }: { profile: Profile }) {
       aria-pressed={active}
       disabled={follow.isPending}
       onClick={() => (account ? follow.mutate(!profile.followed_by_me) : navigate({ to: '/login' }))}
-      className={`btn ${active ? 'glass rounded-xl' : 'btn-white'}`}
+      className={`btn ${active ? 'btn-soft' : 'btn-main'}`}
     >
       {active ? t('profile.following') : t('profile.follow')}
     </button>
@@ -67,48 +68,51 @@ function ProfilePage() {
   const [tab, setTab] = useState<'posts' | 'workouts'>(posts.length || !workouts.length ? 'posts' : 'workouts')
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-3">
-      <section className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7 px-1 pt-8 pb-8 text-white md:pt-20 md:pb-12">
-        <div className="min-w-0">
-          <Avatar person={profile} className="size-20 rounded-2xl text-3xl sm:size-24 sm:text-4xl" />
-          <h1 className="display mt-5 text-5xl break-words sm:text-7xl">{profile.name}</h1>
-          <p className="mt-2 text-white/85">
+    <div className="mx-auto w-full max-w-[60rem] md:px-5 md:pt-8">
+      <section className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-4 px-4 pt-5 md:gap-x-20 md:px-10">
+        <Avatar person={profile} className="size-20 text-3xl md:row-span-3 md:size-38 md:text-6xl" />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
+          <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words">{profile.name}</h1>
+          <FollowButton profile={profile} />
+        </div>
+        <p className="flex flex-wrap gap-x-8 gap-y-1 max-md:col-span-2">
+          <span>
+            <b className="font-bold">{number(profile.followers_count, locale)}</b>{' '}
+            {t('profile.followers', { count: profile.followers_count })}
+          </span>
+          <span>
+            <b className="font-bold">{number(profile.following_count, locale)}</b> {t('profile.followingCount')}
+          </span>
+        </p>
+        <div className="max-md:col-span-2">
+          <p className="text-mute">
             @{profile.username} · {t('profile.since', { date: month(profile.created_at, locale) })}
           </p>
-          {profile.bio && <p className="mt-4 max-w-[55ch] text-lg whitespace-pre-line">{profile.bio}</p>}
-        </div>
-        <div className="glass flex flex-wrap items-center gap-x-9 gap-y-5 p-5 max-sm:w-full">
-          <Figure
-            value={number(profile.followers_count, locale)}
-            label={t('profile.followers', { count: profile.followers_count })}
-          />
-          <Figure value={number(profile.following_count, locale)} label={t('profile.followingCount')} />
-          <FollowButton profile={profile} />
+          {profile.bio && <p className="mt-1 max-w-[55ch] whitespace-pre-line">{profile.bio}</p>}
         </div>
       </section>
 
       {records.length > 0 && (
-        <section className="grid gap-3">
-          <h2 className="px-1 text-xl font-semibold tracking-tight text-white">{t('profile.records')}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-8 px-4 md:px-10">
+          <h2 className="text-sm font-bold">{t('profile.records')}</h2>
+          <ul className="mt-3 flex gap-5 overflow-x-auto pb-1">
             {records.map((record) => (
-              <li key={record.id} className="card p-5">
-                <p className="truncate font-semibold">{record.exercise.name}</p>
-                <p className="display mt-6 text-4xl">
-                  {weight(pick(record, unit), unit, locale)}
-                  <span className="ml-1.5 text-xl text-mute">× {record.reps}</span>
-                </p>
-                <div className="mt-1.5 text-sm">
-                  <Loadout total={pick(record, unit)} unit={unit} />
-                </div>
+              <li key={record.id} className="grid w-24 shrink-0 justify-items-center gap-2 text-center text-sm">
+                <span className="grid size-22 place-items-center rounded-full border-2 border-glow bg-night font-bold">
+                  <span>
+                    <span className="block text-base whitespace-nowrap">{weight(pick(record, unit), unit, locale)}</span>
+                    <span className="text-mute">× {record.reps}</span>
+                  </span>
+                </span>
+                <span className="line-clamp-2">{record.exercise.name}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="mt-5 w-full max-w-3xl">
-        <div role="tablist" className="glass inline-flex gap-1 p-1">
+      <section className="mt-8 border-t border-line">
+        <div role="tablist" className="flex justify-center gap-10">
           {(['posts', 'workouts'] as const).map((value) => (
             <button
               key={value}
@@ -118,25 +122,24 @@ function ProfilePage() {
               aria-selected={tab === value}
               aria-controls="panel"
               onClick={() => setTab(value)}
-              className="min-h-10 rounded-xl px-5 font-semibold text-white/85 hover:text-white aria-selected:bg-white aria-selected:text-ink"
+              className="-mt-px flex min-h-13 items-center gap-2 border-t-2 border-transparent px-2 font-bold text-mute hover:text-ink aria-selected:border-glow aria-selected:text-ink"
             >
+              <Icon name={value === 'posts' ? 'grid' : 'barbell'} className="size-4.5" />
               {t(`profile.${value}`)}
             </button>
           ))}
         </div>
-        <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-3 grid gap-3">
-          {tab === 'posts' &&
-            (posts.length ? (
-              posts.map((post) => <PostCard key={post.id} post={post} />)
-            ) : (
-              <p className="card p-6 text-mute">{t('profile.noPosts')}</p>
-            ))}
-          {tab === 'workouts' &&
-            (workouts.length ? (
-              workouts.map((workout) => <WorkoutCard key={workout.id} workout={workout} />)
-            ) : (
-              <p className="card p-6 text-mute">{t('profile.noWorkouts')}</p>
-            ))}
+        <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          <div className="grid grid-cols-3 gap-0.5 md:gap-1">
+            {tab === 'posts'
+              ? posts.map((post) => <PostTile key={post.id} post={post} />)
+              : workouts.map((workout) => <WorkoutTile key={workout.id} workout={workout} />)}
+          </div>
+          {(tab === 'posts' ? posts : workouts).length === 0 && (
+            <p className="px-4 py-12 text-center text-mute">
+              {tab === 'posts' ? t('profile.noPosts') : t('profile.noWorkouts')}
+            </p>
+          )}
         </div>
       </section>
     </div>

@@ -2,8 +2,7 @@
   "hero": {
     "title": "Train together, live.",
     "body": "Log each set and the people who train with you see it the moment the bar goes down.",
-    "join": "Create account",
-    "photoLive": "Woman training with dumbbells"
+    "join": "Create account"
   },
   "live": {
     "example": "Example workout",

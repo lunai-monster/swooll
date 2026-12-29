@@ -2,8 +2,7 @@
   "hero": {
     "title": "Treine junto, ao vivo.",
     "body": "Registre cada série e quem treina com você vê na hora em que a barra desce.",
-    "join": "Criar conta",
-    "photoLive": "Mulher treinando com halteres"
+    "join": "Criar conta"
   },
   "live": {
     "example": "Treino de exemplo",

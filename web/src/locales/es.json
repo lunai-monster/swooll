@@ -2,8 +2,7 @@
   "hero": {
     "title": "Entrena en compañía, en vivo.",
     "body": "Registra cada serie y quienes entrenan contigo la ven en cuanto baja la barra.",
-    "join": "Crear cuenta",
-    "photoLive": "Mujer entrenando con mancuernas"
+    "join": "Crear cuenta"
   },
   "live": {
     "example": "Entrenamiento de ejemplo",

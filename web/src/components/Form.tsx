@@ -2,6 +2,7 @@ import type { InputHTMLAttributes, ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useSession } from '~/lib/session'
 import type { ApiError } from '~/lib/types'
+import { Dither } from './Dither'
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }
 
@@ -22,7 +23,7 @@ export function Field({ label, hint, error, type, ...input }: FieldProps) {
           type={type === 'password' && shown ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
-          className="h-13 w-full rounded-xl border-2 border-transparent bg-soft px-4.5 text-lg transition-colors hover:border-line aria-invalid:border-danger"
+          className="h-13 w-full rounded-lg border border-line bg-soft px-4 text-base transition-colors hover:border-mute aria-invalid:border-danger"
         />
         {type === 'password' && (
           <button
@@ -47,7 +48,7 @@ export function FormError({ error }: { error: ApiError | null | undefined }) {
   const { t } = useSession()
   if (!error || error.fields) return null
   return (
-    <p role="alert" className="rounded-xl bg-danger/10 px-4.5 py-3">
+    <p role="alert" className="rounded-lg bg-danger/10 px-4.5 py-3">
       {error.message || t('error.offline')}
     </p>
   )
@@ -57,8 +58,11 @@ export const fieldError = (error: ApiError | null | undefined, field: string) =>
 
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-1 items-center py-4 md:py-8">
-      <div className="card w-full max-w-lg p-6 sm:p-9 md:mx-auto">
+    <section className="grid flex-1 lg:grid-cols-2">
+      <div className="relative max-lg:hidden">
+        <Dither src="/photos/lifter.webp" focus="35% 0%" className="absolute inset-0" />
+      </div>
+      <div className="mx-auto w-full max-w-md self-center px-4 py-8 md:py-12">
         <h1 className="display mb-7 text-4xl">{title}</h1>
         {children}
       </div>

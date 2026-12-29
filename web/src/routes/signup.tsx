@@ -86,7 +86,7 @@ function Join() {
         />
         <div className="grid gap-2">
           <label className="flex items-start gap-3">
-            <input name="accept_terms" type="checkbox" className="mt-0.5 size-6 shrink-0 accent-deep" required />
+            <input name="accept_terms" type="checkbox" className="mt-0.5 size-6 shrink-0 accent-glow" required />
             {t('auth.accept')}
           </label>
           {documents.length > 0 && (
