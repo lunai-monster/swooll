@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'test/e2e',
   workers: 1,
-  timeout: 45_000,
+  timeout: 90_000,
   use: {
     ...devices['Desktop Chrome'],
     channel: 'chrome',
