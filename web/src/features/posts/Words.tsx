@@ -9,7 +9,7 @@ export function Words({ text, className, by }: { text: string; className: string
         : 'text-[max(0.95rem,7.600cqw)] leading-[1.18]'
   return (
     <div className={`@container flex flex-col justify-between overflow-hidden rounded-card ${className}`}>
-      <p className={`line-clamp-7 m-[7cqw] pb-[0.1em] font-semibold text-pretty break-words tracking-[-0.03em] ${size}`}>{text}</p>
+      <p className={`line-clamp-7 m-[7cqw] pb-[0.1em] font-semibold text-pretty whitespace-pre-line break-words tracking-[-0.03em] ${size}`}>{text}</p>
       {by && <p className="mx-[7cqw] mb-[6cqw] truncate text-[max(0.8rem,4.500cqw)] font-medium">{by}</p>}
     </div>
   )

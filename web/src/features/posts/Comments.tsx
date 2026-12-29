@@ -7,6 +7,7 @@ import { Icon } from '~/components/Icon'
 import { Typing } from '~/components/Typing'
 import type { Person } from '~/features/people/types'
 import { useSession } from '~/features/session/useSession'
+import { RichLine } from '~/features/text/RichText'
 import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
 import { type Draft, useOutbox } from '~/lib/useOutbox'
@@ -64,7 +65,9 @@ function Row({ person, body, meta, action }: { person: Person; body: string; met
           </Link>
           {meta}
         </p>
-        <p className="mt-1 max-w-[60ch] whitespace-pre-line [overflow-wrap:anywhere]">{body}</p>
+        <p className="mt-1 max-w-[60ch] whitespace-pre-line [overflow-wrap:anywhere]">
+          <RichLine text={body} />
+        </p>
       </div>
       {action}
     </li>

@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react'
 import { ACCEPT, explainUpload, upload } from '~/features/media/upload'
+import { announce, publishFrom } from '~/features/posts/birth/births'
 import { addPost } from '~/features/posts/cache'
 import { createPost } from '~/features/posts/posts.functions'
 import type { Post } from '~/features/posts/types'
@@ -26,11 +27,13 @@ const release = (attachments: Attachment[]) => attachments.forEach(({ url }) => 
 export function useComposer(onPublished?: (post: Post) => unknown) {
   const { t, account } = useSession()
   const client = useQueryClient()
-  const [body, setBody] = useDraft(account?.id)
+  const { body, write: setBody, forget } = useDraft(account?.id)
   const [dropping, setDropping] = useState(false)
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [visibility, setVisibility] = useState<Visibility>('public')
   const current = useRef(attachments)
+  const form = useRef<HTMLFormElement>(null)
+  const [writing, setWriting] = useState(false)
   useEffect(() => {
     current.current = attachments
   }, [attachments])
@@ -47,9 +50,15 @@ export function useComposer(onPublished?: (post: Post) => unknown) {
       return createPost({ data: { body: body.trim(), visibility, media_ids } })
     },
     async (post) => {
+      announce(post.id, true)
+      publishFrom(null)
+      if (onPublished && form.current) Object.assign(form.current.dataset, { hero: '', morph: `post-${post.id}` })
       addPost(client, post)
+      if (onPublished) {
+        forget()
+        return onPublished(post)
+      }
       setBody('')
-      if (onPublished) return onPublished(post)
       release(attachments)
       setAttachments([])
     },
@@ -64,12 +73,16 @@ export function useComposer(onPublished?: (post: Post) => unknown) {
     setAttachments((all) => [...all, ...added])
   }
   const submit = () => {
-    if (ready) publish.run()
+    if (!ready) return
+    publishFrom(onPublished ? null : (form.current?.closest('[data-piece]') ?? form.current))
+    publish.run()
   }
 
   return {
     form: {
+      ref: form,
       'data-dropping': dropping || undefined,
+      onFocus: () => setWriting(true),
       onSubmit: (event: SubmitEvent) => {
         event.preventDefault()
         submit()
@@ -96,6 +109,7 @@ export function useComposer(onPublished?: (post: Post) => unknown) {
         attach([...event.dataTransfer.files])
       },
     },
+    open: writing || body !== '' || attachments.length > 0,
     body,
     setBody,
     attachments,

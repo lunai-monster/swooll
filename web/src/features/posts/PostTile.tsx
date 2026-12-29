@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useSession } from '~/features/session/useSession'
+import { plain } from '~/features/text/parse'
 import { WorkoutTile } from '~/features/workouts/WorkoutTile'
 import { tone } from './tones'
 import type { Post } from './types'
@@ -7,7 +8,7 @@ import { Words } from './Words'
 
 function PostWords({ post }: { post: Post }) {
   return (
-    <Words text={post.body ?? ''} by={post.user.name} className={`aspect-square ${tone(post.id)}`} />
+    <Words text={plain(post.body ?? '')} by={post.user.name} className={`aspect-square ${tone(post.id)}`} />
   )
 }
 

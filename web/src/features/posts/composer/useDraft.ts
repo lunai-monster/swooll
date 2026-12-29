@@ -22,5 +22,6 @@ export function useDraft(owner: string | undefined) {
     },
     [key],
   )
-  return [body, write] as const
+  const forget = useCallback(() => attempt(() => localStorage.removeItem(key)), [key])
+  return { body, write, forget }
 }

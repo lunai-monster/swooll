@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react'
+import { type RefObject, useEffect, useState } from 'react'
 
 const SETTLE = 250
 
-export function useNearby() {
+export function useNearby(target: RefObject<Element | null>) {
   const [near, setNear] = useState(false)
-  const ref = useCallback((node: Element | null) => {
-    if (!node) return
+  useEffect(() => {
+    if (!target.current) return
     let timer: ReturnType<typeof setTimeout> | undefined
     const watch = new IntersectionObserver(
       ([entry]) => {
@@ -15,11 +15,11 @@ export function useNearby() {
       },
       { rootMargin: '200px 0px' },
     )
-    watch.observe(node)
+    watch.observe(target.current)
     return () => {
       clearTimeout(timer)
       watch.disconnect()
     }
-  }, [])
-  return { ref, near }
+  }, [target])
+  return near
 }

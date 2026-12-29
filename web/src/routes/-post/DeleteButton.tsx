@@ -30,7 +30,7 @@ export function DeleteButton({ post }: { post: Post }) {
       aria-busy={remove.pending} disabled={remove.pending}
       onClick={() => (sure ? remove.run() : setSure(true))}
       onBlur={() => setSure(false)}
-      className={`btn self-start ${sure ? 'bg-danger text-page' : 'btn-soft'}`}
+      className={`btn self-start ${sure ? 'bg-danger text-page' : 'bg-current/10 hover:bg-current/20'}`}
     >
       {sure ? t('post.deleteSure') : t('post.delete')}
     </button>

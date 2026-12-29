@@ -45,7 +45,7 @@ export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, act
   const wordsOnly = isWordsOnly(post)
   const color = wordsOnly && (post.body ?? '').length <= 220 ? tone(post.id) : 'tone-night'
   return (
-    <article ref={ref} data-morph={`post-${post.id}`} data-hero={hero} className={`@container overflow-hidden rounded-3xl ${color}`}>
+    <article ref={ref} data-entry={post.id} data-morph={`post-${post.id}`} data-hero={hero} className={`@container relative overflow-hidden rounded-3xl ${color}`}>
       <header className={`flex items-center px-5 py-4 ${style.header}`}>
         <Avatar person={post.user} className={style.avatar} />
         <div className="min-w-0 flex-1 leading-tight">

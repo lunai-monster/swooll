@@ -1,11 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import type { Ref } from 'react'
+import { type Ref, useMemo, useRef } from 'react'
 import { Dither } from '~/components/dither/Dither'
 import type { Media } from '~/features/media/types'
 import { Video } from '~/features/media/Video'
 import type { Post } from '~/features/posts/types'
 import { usePostChannel } from '~/features/posts/usePostChannel'
 import { useSession } from '~/features/session/useSession'
+import { plain, readBlocks } from '~/features/text/parse'
+import { RichText } from '~/features/text/RichText'
 import type { Workout } from '~/features/workouts/types'
 import { hash } from '~/lib/hash'
 import { useNearby } from '~/lib/useNearby'
@@ -26,10 +28,13 @@ function size(length: number) {
 type Near = { near: Ref<HTMLLIElement> }
 
 function TextSlide({ post, near }: { post: Post } & Near) {
-  const body = post.body ?? ''
+  const body = plain(post.body ?? '')
+  const blocks = useMemo(() => readBlocks(post.body ?? ''), [post.body])
+  const simple = body === post.body && blocks.every(({ kind }) => kind === 'paragraph')
   return (
     <Slide ref={near} morph={`post-${post.id}`} className={darkTone(post.id)}>
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
+        {simple ? (
         <p
           className={`line-clamp-[12] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length > 160 ? 'max-w-[40em]' : ''}`}
         >
@@ -45,6 +50,13 @@ function TextSlide({ post, near }: { post: Post } & Near) {
               )
             : body}
         </p>
+        ) : (
+          <RichText
+            blocks={blocks}
+            links={false}
+            className="max-h-full w-full max-w-[60rem] overflow-hidden text-[clamp(1.250rem,min(3vw,4.500dvh),2.750rem)] leading-[1.25] font-medium tracking-[-0.02em]"
+          />
+        )}
       </Link>
       <Byline post={post} />
     </Slide>
@@ -81,7 +93,7 @@ function MediaSlide({ post, media, near }: { post: Post; media: Media[] } & Near
         {post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
             <p className="line-clamp-3 pb-[0.1em] prose text-xl/snug lg:line-clamp-6 lg:text-[clamp(1.750rem,3.300vw,4rem)]/[1.1] lg:font-semibold lg:tracking-[-0.03em]">
-              {post.body}
+              {plain(post.body)}
             </p>
           </Link>
         )}
@@ -111,7 +123,7 @@ function WorkoutSlide({ post, workout, near }: { post: Post; workout: Workout } 
         {post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
             <p className="line-clamp-3 max-w-[26em] prose text-xl/snug md:text-3xl/snug">
-              {post.body}
+              {plain(post.body)}
             </p>
           </Link>
         )}
@@ -124,7 +136,8 @@ function WorkoutSlide({ post, workout, near }: { post: Post; workout: Workout } 
 }
 
 export function PostSlide({ post }: { post: Post }) {
-  const { ref, near } = useNearby()
+  const ref = useRef<HTMLLIElement>(null)
+  const near = useNearby(ref)
   usePostChannel(post.id, near)
   const media = post.media.filter((item) => item.url)
   if (media.length > 0) return <MediaSlide post={post} near={ref} media={media} />

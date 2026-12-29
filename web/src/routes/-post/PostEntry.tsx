@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useBirth } from '~/features/posts/birth/useBirth'
 import { EntryCard, isWordsOnly } from '~/features/posts/entry/EntryCard'
 import { EntryPhotos, PlainFrame } from '~/features/posts/entry/EntryPhotos'
 import { EntryText } from '~/features/posts/entry/EntryText'
@@ -9,8 +11,11 @@ import { DeleteButton } from './DeleteButton'
 
 export function PostEntry({ post }: { post: Post }) {
   const { account } = useSession()
+  const card = useRef<HTMLElement>(null)
+  useBirth(card, post.id, true)
   return (
     <EntryCard
+      ref={card}
       post={post}
       hero
       photos={<EntryPhotos post={post} shape="natural" frame={PlainFrame} />}

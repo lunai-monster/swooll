@@ -6,6 +6,7 @@ import { Attachments } from '~/features/posts/composer/Attachments'
 import { MediaPicker } from '~/features/posts/composer/MediaPicker'
 import { useComposer } from '~/features/posts/composer/useComposer'
 import { useSession } from '~/features/session/useSession'
+import { Editor } from '~/features/text/editor/Editor'
 
 export function PostComposer() {
   const { t } = useSession()
@@ -16,14 +17,14 @@ export function PostComposer() {
       className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-lg data-dropping:outline-2 data-dropping:outline-offset-8 data-dropping:outline-dashed data-dropping:outline-glow"
       {...composer.form}
     >
-      <textarea
-        aria-label={t('create.body')}
-        placeholder={t('create.body')}
-        maxLength={2000}
-        rows={6}
+      <Editor
+        label={t('create.body')}
         value={composer.body}
-        onChange={(event) => composer.setBody(event.target.value)}
-        className={`${INPUT} resize-y py-3.5 text-xl/snug`}
+        onChange={composer.setBody}
+        rows={6}
+        limit={2000}
+        open
+        className={`${INPUT} py-3.5 text-xl/snug`}
       />
       {composer.body.length > 1800 && <p className="text-sm text-mute tabular-nums">{composer.body.length} / 2000</p>}
       <Attachments attachments={composer.attachments} onRemove={composer.detach} />

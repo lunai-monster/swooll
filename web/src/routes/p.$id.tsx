@@ -8,6 +8,7 @@ import { PostTile } from '~/features/posts/PostTile'
 import { postQuery } from '~/features/posts/queries'
 import { usePostChannel } from '~/features/posts/usePostChannel'
 import { useSession } from '~/features/session/useSession'
+import { plain } from '~/features/text/parse'
 import { WorkoutTile } from '~/features/workouts/WorkoutTile'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/p/$id')({
     const { t } = translator(context.session.locale)
     return seo(context.session, {
       title: t('post.title', { name: post.user.name }),
-      description: post.body?.slice(0, 200) || t('meta.description'),
+      description: plain(post.body ?? '').slice(0, 200) || t('meta.description'),
       path: `/p/${post.id}`,
       image: post.media[0]?.thumbnail_url,
       hidden: post.visibility !== 'public',

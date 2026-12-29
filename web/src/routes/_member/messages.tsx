@@ -6,6 +6,7 @@ import { conversationsQuery } from '~/features/messages/queries'
 import type { Conversation } from '~/features/messages/types'
 import { privateHead } from '~/features/session/head'
 import { useSession } from '~/features/session/useSession'
+import { plain } from '~/features/text/parse'
 import { ago } from '~/lib/format'
 
 export const Route = createFileRoute('/_member/messages')({
@@ -38,7 +39,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
             )}
           </span>
           <span className="flex items-center justify-between gap-3">
-            <span className="truncate text-sm opacity-80">{last && (last.body || t('chat.media'))}</span>
+            <span className="truncate text-sm opacity-80">{last && (plain(last.body ?? '') || t('chat.media'))}</span>
             {conversation.unread_count > 0 && (
               <b className="rounded-md bg-glow px-1.5 text-sm font-semibold text-page">{conversation.unread_count}</b>
             )}

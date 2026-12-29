@@ -8,6 +8,7 @@ import { conversationsQuery } from '~/features/messages/queries'
 import { notificationsKey } from '~/features/notifications/keys'
 import { unreadQuery } from '~/features/notifications/queries'
 import type { Notification } from '~/features/notifications/types'
+import { announce } from '~/features/posts/birth/births'
 import { addPost, removePost } from '~/features/posts/cache'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
@@ -17,7 +18,7 @@ import { Notice } from './Notice'
 import { TOOL } from './styles'
 
 export function Inbox() {
-  const { t } = useSession()
+  const { t, account } = useSession()
   const client = useQueryClient()
   const refresh = useRefresh()
   const { data: unread } = useQuery(unreadQuery)
@@ -45,7 +46,10 @@ export function Inbox() {
       'conversation.created': talks,
       'conversation.updated': talks,
       'conversation.read': talks,
-      'post.created': ({ post }: { post: Post }) => addPost(client, post),
+      'post.created': ({ post }: { post: Post }) => {
+        announce(post.id, post.user.id === account?.id)
+        addPost(client, post)
+      },
       'post.deleted': ({ id }: { id: string }) => removePost(client, id),
       'workout.started': homes,
       'workout.finished': homes,

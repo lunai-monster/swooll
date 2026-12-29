@@ -10,6 +10,7 @@ import { sendMessage } from '~/features/messages/messages.functions'
 import { others } from '~/features/messages/others'
 import { threadQuery } from '~/features/messages/queries'
 import { useSession } from '~/features/session/useSession'
+import { RichLine } from '~/features/text/RichText'
 import { ago } from '~/lib/format'
 import { useOutbox } from '~/lib/useOutbox'
 import { useChat } from './-messages/useChat'
@@ -30,7 +31,7 @@ function Bubble({ mine, faded, body, title, children }: BubbleProps) {
         title={title}
         className={`rounded-xl px-4 py-2.5 whitespace-pre-line transition-opacity [overflow-wrap:anywhere] ${mine ? 'bg-volt' : 'bg-soft'} ${faded ? 'opacity-60' : ''}`}
       >
-        {body}
+        <RichLine text={body} />
       </p>
       {children}
     </li>

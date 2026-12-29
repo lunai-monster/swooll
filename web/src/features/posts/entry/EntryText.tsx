@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSession } from '~/features/session/useSession'
+import { plain, readBlocks } from '~/features/text/parse'
+import { RichText } from '~/features/text/RichText'
 
 const LONG = 420
 
@@ -14,18 +16,20 @@ function caption(length: number) {
   return 'text-[1.063rem]/[1.6]'
 }
 
-const SIZES = { headline, caption }
+const SIZES = { headline, caption, structured: () => 'text-lg/[1.5] @xl:text-xl/[1.5]' }
 
-export function EntryText({ text, size, expanded = false }: { text: string; size: keyof typeof SIZES; expanded?: boolean }) {
+export function EntryText({ text, size, expanded = false }: { text: string; size: 'headline' | 'caption'; expanded?: boolean }) {
   const { t } = useSession()
   const [whole, setWhole] = useState(expanded)
-  const cut = text.length > LONG && !whole
+  const { blocks, length } = useMemo(() => ({ blocks: readBlocks(text), length: plain(text).length }), [text])
   if (!text) return null
+  const cut = length > LONG && !whole
+  const structured = blocks.some(({ kind }) => kind !== 'paragraph')
   return (
     <div>
-      <p className={`text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${SIZES[size](text.length)} ${cut ? 'line-clamp-6' : ''}`}>
-        {text}
-      </p>
+      <div className={cut ? 'max-h-[11rem] overflow-hidden' : undefined}>
+        <RichText blocks={blocks} className={`text-pretty ${SIZES[structured ? 'structured' : size](length)}`} />
+      </div>
       {cut ? (
         <button type="button" onClick={() => setWhole(true)} className="mt-1 min-h-11 font-semibold underline underline-offset-4">
           {t('post.expand')}

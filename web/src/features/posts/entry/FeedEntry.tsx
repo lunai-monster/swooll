@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Icon } from '~/components/Icon'
 import { Ticker } from '~/components/Ticker'
 import { ACTION } from '~/features/posts/action'
+import { useBirth } from '~/features/posts/birth/useBirth'
 import { Comments } from '~/features/posts/Comments'
 import { postQuery } from '~/features/posts/queries'
 import { RespectButton } from '~/features/posts/RespectButton'
@@ -27,11 +28,13 @@ function Thread({ post, talk }: { post: Post; talk: Talk }) {
 export function FeedEntry({ post, density = 'cosy' }: { post: Post; density?: Density }) {
   const { t } = useSession()
   const [talking, setTalking] = useState(false)
-  const { ref, near } = useNearby()
+  const card = useRef<HTMLElement>(null)
+  const near = useNearby(card)
+  useBirth(card, post.id)
   const talk = usePostChannel(post.id, near)
   return (
     <EntryCard
-      ref={ref}
+      ref={card}
       post={post}
       density={density}
       photos={<EntryPhotos post={post} shape={density === 'roomy' ? 'portrait' : 'natural'} frame={LinkedFrame} />}
