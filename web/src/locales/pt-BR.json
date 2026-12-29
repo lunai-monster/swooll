@@ -256,5 +256,15 @@
     "sum_one": "{{count}} dia, {{total}} em {{weeks}} semanas",
     "sum_other": "{{count}} dias, {{total}} em {{weeks}} semanas",
     "sum_many": "{{count}} dias, {{total}} em {{weeks}} semanas"
+  },
+  "format": {
+    "tools": "Formatação",
+    "lift": "Série",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "mark": "Destaque",
+    "title": "Título",
+    "bullets": "Lista",
+    "quote": "Citação"
   }
 }
