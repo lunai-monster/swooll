@@ -2,8 +2,9 @@ import { inflateSync } from 'node:zlib'
 import { expect, it, vi } from 'vitest'
 import { renderStill } from './still.server'
 
-const agent = vi.hoisted(() => ({ mobile: '?0' }))
+const agent = vi.hoisted(() => ({ mobile: '?0', cookie: '' }))
 vi.mock('@tanstack/react-start/server', () => ({
+  getCookie: () => agent.cookie,
   getRequestHeader: (name: string) => (name === 'sec-ch-ua-mobile' ? agent.mobile : undefined),
 }))
 
@@ -21,6 +22,12 @@ it('draws a whole frame with every tone', () => {
   expect(rows).toHaveLength(121 * 300)
   const tones = new Set([...rows].flatMap((byte) => [byte >> 6, (byte >> 4) & 3, (byte >> 2) & 3, byte & 3]))
   expect(tones.size).toBe(4)
+})
+
+it('uses the size the browser remembered', () => {
+  agent.cookie = 'page-1920x960'
+  expect(read(renderStill(request))).toMatchObject({ width: 640, height: 320 })
+  agent.cookie = ''
 })
 
 it('fits phones', () => {

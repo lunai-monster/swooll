@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { drawGravity } from './blackHole'
 import { CELL, type Frame, gravityOf } from './scene'
-import { Still, takeOver } from './Still'
+import { rememberSize } from './sizes'
+import { adopt, type Grid, gridOf, replaceStill, Still } from './Still'
 
 type Props = {
   code: number
@@ -24,6 +25,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
   const canvas = useRef<HTMLCanvasElement>(null)
   const wanted = useRef({ mass: level, nova: nova ? 1 : 0 })
   const beat = useRef(-1)
+  const grid = useRef<Grid | null>(null)
   const wake = useRef(() => {})
   const [flat, setFlat] = useState(false)
   const [ax, ay] = at ?? []
@@ -42,7 +44,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
     let frame = 0
     let last = 0
     let clock = 0
-    let fresh = true
+    grid.current ??= gridOf(target)
 
     const paint = () => {
       const { width, height } = target
@@ -59,10 +61,14 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
         clear,
       })
       if (!drawn) return setFlat(true)
-      if (fresh) takeOver(target)
-      fresh = false
+      replaceStill(target)
     }
     const fit = () => {
+      if (still) rememberSize(still, frameBox.clientWidth, frameBox.clientHeight)
+      if (grid.current) {
+        if (target.width !== grid.current.columns) adopt(target, grid.current)
+        return paint()
+      }
       const columns = Math.ceil(frameBox.clientWidth / CELL)
       const rows = Math.ceil(frameBox.clientHeight / CELL)
       if (!columns || !rows) return
@@ -134,7 +140,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
       sight.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [code, clear, ax, ay, moving, flat])
+  }, [code, clear, ax, ay, moving, flat, still])
 
   useEffect(() => {
     wanted.current = { mass: level, nova: nova ? 1 : 0 }
@@ -151,7 +157,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
 
   if (flat) return fallback
   return (
-    <div ref={box} aria-hidden="true" className={`overflow-hidden bg-page ${className}`}>
+    <div ref={box} aria-hidden="true" className={`@container-size overflow-hidden bg-page ${className}`}>
       <Still kind="vortex" code={code} level={level} clear={clear} at={at} nova={nova} frame={still} />
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>

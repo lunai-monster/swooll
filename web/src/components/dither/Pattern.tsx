@@ -3,7 +3,8 @@ import { hash } from '~/lib/hash'
 import { compose, type Field, type Kind, KINDS } from './field'
 import { develop } from './photo'
 import type { Frame, Photo } from './scene'
-import { Still, takeOver } from './Still'
+import { rememberSize } from './sizes'
+import { adopt, type Grid, gridOf, replaceStill, Still } from './Still'
 import { BAYER, BRIGHT, NIGHT } from './tones'
 
 export type Props = {
@@ -41,6 +42,7 @@ export function Pattern({
   const canvas = useRef<HTMLCanvasElement>(null)
   const wanted = useRef(level)
   const wake = useRef(() => {})
+  const grid = useRef<Grid | null>(null)
   const [ax, ay] = at ?? []
 
   useLayoutEffect(() => {
@@ -63,7 +65,7 @@ export function Pattern({
     let frame = 0
     let last = 0
     let clock = 0
-    let fresh = true
+    grid.current ??= gridOf(target)
     let pointer: { x: number; y: number } | null = null
     let warmth = 0
 
@@ -88,8 +90,7 @@ export function Pattern({
         data[i * 4 + 3] = 255
       }
       context.putImageData(pixels, 0, 0)
-      if (fresh) takeOver(target)
-      fresh = false
+      replaceStill(target)
     }
 
     const build = () => {
@@ -100,6 +101,14 @@ export function Pattern({
     }
 
     const fit = () => {
+      if (size) rememberSize(size, frameBox.clientWidth, frameBox.clientHeight)
+      if (grid.current) {
+        const { columns, rows } = grid.current
+        if (target.width !== columns) adopt(target, grid.current)
+        pixels ??= context.createImageData(columns, rows)
+        build()
+        return paint()
+      }
       const columns = Math.ceil(frameBox.clientWidth / cell)
       const rows = Math.ceil(frameBox.clientHeight / cell)
       if (!columns || !rows) return
@@ -134,8 +143,9 @@ export function Pattern({
 
     const follow = (event: PointerEvent) => {
       if (calm || event.pointerType !== 'mouse') return
-      const area = frameBox.getBoundingClientRect()
-      pointer = { x: (event.clientX - area.left) / cell, y: (event.clientY - area.top) / cell }
+      const area = target.getBoundingClientRect()
+      const scale = target.width / area.width
+      pointer = { x: (event.clientX - area.left) * scale, y: (event.clientY - area.top) * scale }
       warmth = Math.max(warmth, 0.02)
       start()
     }
@@ -169,7 +179,7 @@ export function Pattern({
       sight.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [src, focus, kind, seed, clear, ax, ay, bright, moving])
+  }, [src, focus, kind, seed, clear, ax, ay, bright, moving, size])
 
   useEffect(() => {
     wanted.current = level
@@ -177,7 +187,7 @@ export function Pattern({
   }, [level])
 
   return (
-    <div ref={box} aria-hidden="true" className={`overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
+    <div ref={box} aria-hidden="true" className={`@container-size overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
       <Still kind={kind} code={hash(seed)} level={level} clear={clear} at={at} bright={bright} frame={size} photo={still} focus={focus} />
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>

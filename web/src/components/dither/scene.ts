@@ -32,9 +32,9 @@ export const FRAMES = {
 export type Frame = keyof typeof FRAMES
 
 export const PHOTOS = {
-  auth: { wide: '/dither/auth-wide.png', slim: null },
-  end: { wide: '/dither/end-wide.png', slim: '/dither/end-slim.png' },
-  curl: { wide: '/dither/curl-wide.png', slim: '/dither/curl-slim.png' },
+  auth: { wide: { src: '/dither/auth-wide.png', columns: 432, rows: 450 }, slim: null },
+  end: { wide: { src: '/dither/end-wide.png', columns: 490, rows: 450 }, slim: { src: '/dither/end-slim.png', columns: 195, rows: 240 } },
+  curl: { wide: { src: '/dither/curl-wide.png', columns: 399, rows: 128 }, slim: { src: '/dither/curl-slim.png', columns: 179, rows: 128 } },
 } as const
 
 export type Photo = keyof typeof PHOTOS

@@ -151,7 +151,17 @@ html:has(.list) #top { background: var(--color-page); }
   &:hover { background: var(--color-line); }
 }
 
-[data-still] img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+[data-fit] {
+  --cell: max(var(--c), 100cqw / var(--w), var(--down, 100cqh / var(--h)));
+  position: absolute;
+  width: calc(var(--cell) * var(--w));
+  height: calc(var(--cell) * var(--h));
+  max-width: none;
+  left: var(--x);
+  top: var(--y);
+  translate: calc(var(--x) * -1) calc(var(--y) * -1);
+  image-rendering: pixelated;
+}
 
 @keyframes rise { to { transform: translateY(-16rem) rotate(var(--turn)); opacity: 0; } }
 @keyframes land { from { opacity: 0; transform: translateY(0.5rem); } }
