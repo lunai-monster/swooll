@@ -1,4 +1,6 @@
+import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { Dither } from '~/components/dither/Dither'
 import { useSession } from '~/features/session/useSession'
 
@@ -28,6 +30,8 @@ export function Missing() {
 export function Broken() {
   const { t } = useSession()
   const router = useRouter()
+  const { reset } = useQueryErrorResetBoundary()
+  useEffect(reset, [reset])
   return (
     <section className="relative isolate grid flex-1 content-end pb-16 justify-items-start gap-5 px-4 pt-28 md:px-8">
       <Dither kind="ripple" seed="lost" level={0.6} at={[0.72, 0.36]} clear="left bottom top" moving className="absolute inset-0 -z-10" />
