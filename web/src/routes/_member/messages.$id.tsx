@@ -58,7 +58,11 @@ function Thread({ id }: { id: string }) {
   const drafts = outbox.drafts.filter(({ key }) => !messages.some((message) => message.client_id === key))
   const last = messages.at(-1)
   useReading(id, last?.id)
-  const list = useFollow(drafts.at(-1)?.key ?? last?.client_id ?? last?.id, drafts.length > 0 || last?.user.id === account?.id)
+  const { list } = useFollow<HTMLOListElement>({
+    first: messages[0]?.id,
+    last: drafts.at(-1)?.key ?? last?.client_id ?? last?.id,
+    mine: drafts.length > 0 || last?.user.id === account?.id,
+  })
   const seen = messages.findLast(
     (message) => message.user.id === account?.id && people.some(({ last_read_message_id: read }) => read && read >= message.id),
   )?.id

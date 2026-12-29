@@ -26,6 +26,7 @@ export const shortMonth = dates({ month: 'short' })
 export const weekday = dates({ weekday: 'long' })
 export const weekdayLetter = dates({ weekday: 'narrow' })
 
+export const time = dates({ hour: '2-digit', minute: '2-digit' })
 export const number = (value: number, locale: Locale) => numbers(locale).format(value)
 
 export const weight = (value: number, unit: Unit, locale: Locale) => `${number(value, locale)} ${unit}`
