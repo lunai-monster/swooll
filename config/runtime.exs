@@ -8,26 +8,42 @@ config :swooll, SwoollWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
 if config_env() == :prod do
-  database_url =
-    System.get_env("DATABASE_URL") ||
-      raise """
-      environment variable DATABASE_URL is missing.
-      For example: ecto://USER:PASS@HOST/DATABASE
-      """
+  secret = fn name ->
+    case System.get_env(name <> "_FILE") do
+      nil -> System.fetch_env!(name)
+      path -> path |> File.read!() |> String.trim()
+    end
+  end
+
+  database =
+    case System.get_env("DATABASE_URL") do
+      nil ->
+        [
+          hostname: System.fetch_env!("DB_HOST"),
+          database: System.get_env("DB_NAME", "swooll"),
+          username: System.get_env("DB_USER", "swooll"),
+          password: secret.("DB_PASSWORD")
+        ]
+
+      url ->
+        [url: url]
+    end
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
-  config :swooll, Swooll.Repo,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    socket_options: maybe_ipv6
+  config :swooll,
+         Swooll.Repo,
+         database ++
+           [
+             pool_size: String.to_integer(System.get_env("POOL_SIZE", "10")),
+             socket_options: maybe_ipv6
+           ]
 
-  secret_key_base =
-    System.get_env("SECRET_KEY_BASE") ||
-      raise """
-      environment variable SECRET_KEY_BASE is missing.
-      You can generate one by calling: mix phx.gen.secret
-      """
+  config :swooll, :behind_proxy, System.get_env("BEHIND_PROXY") in ~w(true 1)
+
+  config :ex_aws,
+    access_key_id: secret.("AWS_ACCESS_KEY_ID"),
+    secret_access_key: secret.("AWS_SECRET_ACCESS_KEY")
 
   config :swooll, Swooll.Storage, bucket: System.fetch_env!("S3_BUCKET")
   config :ex_aws, region: System.get_env("AWS_REGION", "us-east-1")
@@ -49,7 +65,7 @@ if config_env() == :prod do
     relay: smtp_host,
     port: String.to_integer(System.get_env("SMTP_PORT", "587")),
     username: System.fetch_env!("SMTP_USERNAME"),
-    password: System.fetch_env!("SMTP_PASSWORD"),
+    password: secret.("SMTP_PASSWORD"),
     auth: :always,
     tls: :always,
     tls_options: [
@@ -60,7 +76,7 @@ if config_env() == :prod do
       depth: 5
     ]
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  host = System.fetch_env!("PHX_HOST")
 
   config :swooll, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
@@ -69,5 +85,5 @@ if config_env() == :prod do
     http: [
       ip: {0, 0, 0, 0, 0, 0, 0, 0}
     ],
-    secret_key_base: secret_key_base
+    secret_key_base: secret.("SECRET_KEY_BASE")
 end
