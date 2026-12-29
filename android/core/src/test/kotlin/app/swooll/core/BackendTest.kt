@@ -46,7 +46,8 @@ class BackendTest {
         }
 
         suspend fun close() {
-            runCatching { api.deleteAccount(password) }
+            token = api.login(username, password).token
+            api.deleteAccount(password)
             socket.stop()
             scope.cancel()
             dispatcher.close()
