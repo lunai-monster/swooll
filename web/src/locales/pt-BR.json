@@ -306,5 +306,10 @@
     "self_harm": "Automutilação ou suicídio",
     "impersonation": "Finge ser outra pessoa",
     "other": "Outro motivo"
+  },
+  "audience": {
+    "public": "Qualquer pessoa pode ver",
+    "followers": "Só quem segue você",
+    "private": "Ninguém mais vê"
   }
 }

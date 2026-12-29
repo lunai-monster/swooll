@@ -306,5 +306,10 @@
     "self_harm": "Autolesión o suicidio",
     "impersonation": "Se hace pasar por otra persona",
     "other": "Otro motivo"
+  },
+  "audience": {
+    "public": "Cualquiera puede verlo",
+    "followers": "Solo quienes te siguen",
+    "private": "Nadie más lo ve"
   }
 }

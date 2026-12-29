@@ -50,6 +50,15 @@
 @utility tick-down { display: inline-block; animation: tick-down 360ms var(--ease-glide); }
 @utility stretch { &::after { animation: stretch 460ms var(--ease-glide); } }
 
+@utility gel { animation: gel 520ms var(--ease-glide); }
+@keyframes gel { 30% { scale: 1.16 0.86; } 62% { scale: 0.97 1.04; } }
+@utility whirl { animation: whirl 700ms var(--ease-glide); }
+@keyframes whirl { from { rotate: -200deg; scale: 0.8; } }
+@utility hop { animation: hop 520ms var(--ease-glide); }
+@keyframes hop { 35% { translate: 0 -4px; scale: 1.12; } 70% { translate: 0 1px; } }
+@utility latch { animation: latch 520ms var(--ease-glide); }
+@keyframes latch { 25% { translate: 0 -3px; rotate: -12deg; } 55% { translate: 0 1px; rotate: 7deg; } 80% { rotate: -3deg; } }
+
 @utility glide-in { animation: glide-in 320ms var(--ease-glide) backwards; }
 @keyframes glide-in { from { opacity: 0; translate: var(--from, 1.5rem) 0; } }
 

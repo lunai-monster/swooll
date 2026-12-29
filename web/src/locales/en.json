@@ -306,5 +306,10 @@
     "self_harm": "Self-harm or suicide",
     "impersonation": "Pretends to be someone else",
     "other": "Something else"
+  },
+  "audience": {
+    "public": "Anyone can see it",
+    "followers": "Only people who follow you",
+    "private": "Nobody else sees it"
   }
 }

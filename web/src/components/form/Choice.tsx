@@ -1,6 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { VISIBILITIES, type Visibility } from '~/lib/visibility'
-
 export function Choice<T extends string>({
   label,
   value,
@@ -41,10 +38,4 @@ export function Choice<T extends string>({
       </div>
     </div>
   )
-}
-
-export function VisibilityChoice({ value, onChange }: { value: Visibility; onChange: (value: Visibility) => void }) {
-  const { t } = useTranslation()
-  const options = VISIBILITIES.map((key) => [key, t(`privacy.${key}`)] as const)
-  return <Choice label={t('create.who')} value={value} options={options} onChange={onChange} />
 }

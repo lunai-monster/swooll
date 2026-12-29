@@ -13,7 +13,7 @@ import { useManage } from './useManage'
 type View = 'root' | 'delete' | 'report' | 'block'
 type ItemProps = { icon: 'pencil' | 'link' | 'check' | 'trash' | 'flag' | 'ban'; danger?: boolean; onClick: () => void; children: ReactNode }
 
-const HEIGHT = { mine: 336, other: 448 }
+const HEIGHT = { mine: 368, other: 448 }
 
 function Item({ icon, danger = false, onClick, children }: ItemProps) {
   return (

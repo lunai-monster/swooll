@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { VisibilityChoice } from '~/components/form/Choice'
+import { VisibilityChoice } from '~/components/form/VisibilityChoice'
 import { FormError } from '~/components/form/FormError'
 import { INPUT } from '~/components/form/input'
 import { Attachments } from '~/features/posts/composer/Attachments'

@@ -1,48 +1,51 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
 import { FormError } from '~/components/form/FormError'
-import { Icon } from '~/components/Icon'
+import { VisibilityChoice } from '~/components/form/VisibilityChoice'
 import { editPost } from '~/features/posts/cache'
 import { updatePost } from '~/features/posts/posts.functions'
 import type { Post } from '~/features/posts/types'
-import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
-import { VISIBILITIES, type Visibility } from '~/lib/visibility'
-
-const ICONS = { public: 'globe', followers: 'people', private: 'lock' } as const
+import type { Visibility } from '~/lib/visibility'
 
 export function Audience({ post }: { post: Post }) {
-  const { t } = useSession()
   const client = useQueryClient()
-  const change = useAction(
-    (visibility: Visibility) => updatePost({ data: { id: post.id, visibility } }),
-    (saved) => editPost(client, saved),
-  )
-  const shown = change.sending ?? post.visibility
-  const picked = VISIBILITIES.findIndex((key) => key === shown)
+  const [shown, setShown] = useState(post.visibility)
+  const [known, setKnown] = useState(post.visibility)
+  const wanted = useRef<Visibility | null>(null)
+  const busy = useRef(false)
+  const change = useAction(async (visibility: Visibility) => {
+    let asked = visibility
+    let result = await updatePost({ data: { id: post.id, visibility: asked } }).catch(() => null)
+    while (result?.ok && wanted.current && wanted.current !== asked) {
+      asked = wanted.current
+      result = await updatePost({ data: { id: post.id, visibility: asked } }).catch(() => null)
+    }
+    wanted.current = null
+    busy.current = false
+    if (result?.ok) editPost(client, result.data)
+    else setShown(known)
+    return result ?? { ok: false as const, error: { code: 'unreachable', message: '' } }
+  })
+  if (!change.pending && known !== post.visibility) {
+    setKnown(post.visibility)
+    setShown(post.visibility)
+  }
   return (
-    <div className="grid gap-2 p-1.5">
-      <p className="px-1.5 text-sm font-medium text-mute">{t('create.who')}</p>
-      <div role="group" aria-label={t('create.who')} className="relative isolate grid grid-cols-3 rounded-xl bg-page/50 p-1">
-        <i
-          aria-hidden="true"
-          className="absolute inset-y-1 left-1 -z-10 w-[calc((100%-0.5rem)/3)] rounded-lg bg-volt transition-[translate] duration-450 ease-snap"
-          style={{ translate: `${picked * 100}%` }}
-        />
-        {VISIBILITIES.map((key) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={key === shown}
-            disabled={change.pending}
-            onClick={() => key !== shown && change.run(key)}
-            className="press grid min-w-0 justify-items-center gap-1 rounded-lg px-1 py-2.5 text-sm font-semibold text-mute hover:text-ink aria-pressed:text-white"
-          >
-            <Icon name={ICONS[key]} className="size-5" />
-            <span className="max-w-full truncate">{t(`privacy.${key}`)}</span>
-          </button>
-        ))}
+    <div className="p-1.5 pb-2">
+      <VisibilityChoice
+        value={shown}
+        onChange={(visibility) => {
+          setShown(visibility)
+          wanted.current = visibility
+          if (busy.current) return
+          busy.current = true
+          change.run(visibility)
+        }}
+      />
+      <div className="mt-2 empty:hidden">
+        <FormError error={change.error} />
       </div>
-      <FormError error={change.error} />
     </div>
   )
 }
