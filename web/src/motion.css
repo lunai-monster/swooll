@@ -40,6 +40,8 @@
 @utility drop { animation: drop 320ms var(--ease-glide) backwards; }
 @utility punch { animation: punch 560ms var(--ease-spring); }
 @utility chime { animation: swing 800ms ease-out; transform-origin: 50% 15%; }
+@utility bob { animation: bob 900ms ease-in-out infinite; }
+@keyframes bob { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
 @utility tick-up { display: inline-block; animation: tick-up 360ms var(--ease-glide); }
 @utility tick-down { display: inline-block; animation: tick-down 360ms var(--ease-glide); }
 @utility stretch { &::after { animation: stretch 460ms var(--ease-glide); } }

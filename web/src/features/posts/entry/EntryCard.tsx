@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { tone } from '~/features/posts/tones'
 import type { Post } from '~/features/posts/types'
@@ -29,6 +29,7 @@ const DENSITY = {
 export const isWordsOnly = (post: Post) => !post.workout && !post.media.some((item) => item.url)
 
 type Props = {
+  ref?: Ref<HTMLElement>
   post: Post
   density?: Density
   hero?: boolean
@@ -38,13 +39,13 @@ type Props = {
   children?: ReactNode
 }
 
-export function EntryCard({ post, density = 'cosy', hero, photos, text, actions, children }: Props) {
+export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, actions, children }: Props) {
   const { locale } = useSession()
   const style = DENSITY[density]
   const wordsOnly = isWordsOnly(post)
   const color = wordsOnly && (post.body ?? '').length <= 220 ? tone(post.id) : 'tone-night'
   return (
-    <article data-morph={`post-${post.id}`} data-hero={hero} className={`@container overflow-hidden rounded-3xl ${color}`}>
+    <article ref={ref} data-morph={`post-${post.id}`} data-hero={hero} className={`@container overflow-hidden rounded-3xl ${color}`}>
       <header className={`flex items-center px-5 py-4 ${style.header}`}>
         <Avatar person={post.user} className={style.avatar} />
         <div className="min-w-0 flex-1 leading-tight">

@@ -7,7 +7,12 @@
   "live": {
     "example": "Entrenamiento de ejemplo",
     "squat": "Sentadilla con barra",
-    "title": "Cada serie aparece al instante"
+    "title": "Cada serie aparece al instante",
+    "typing": "{{name}} está escribiendo",
+    "typingMany": "Varias personas están escribiendo",
+    "online": "En línea",
+    "sending": "Enviando…",
+    "retry": "No se envió. Reintentar"
   },
   "gym": {
     "title": "Mira quién está en el gimnasio",
@@ -113,7 +118,10 @@
     "send": "Enviar",
     "loginComment": "Entra para comentar",
     "expand": "Leer todo",
-    "more": "Más de {{name}}"
+    "more": "Más de {{name}}",
+    "share": "Compartir",
+    "copied": "Enlace copiado",
+    "deleteComment": "Eliminar comentario"
   },
   "error": {
     "missing": "No encontramos esta página",
@@ -186,7 +194,8 @@
     "write": "Mensaje",
     "first": "Saluda a {{name}}.",
     "back": "Todos los mensajes",
-    "media": "Foto o vídeo"
+    "media": "Foto o vídeo",
+    "seen": "Visto"
   },
   "activity": {
     "follow": "empezó a seguirte",

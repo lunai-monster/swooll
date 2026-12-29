@@ -1,11 +1,14 @@
 import { Link } from '@tanstack/react-router'
+import type { Ref } from 'react'
 import { Dither } from '~/components/dither/Dither'
 import type { Media } from '~/features/media/types'
 import { Video } from '~/features/media/Video'
 import type { Post } from '~/features/posts/types'
+import { usePostChannel } from '~/features/posts/usePostChannel'
 import { useSession } from '~/features/session/useSession'
 import type { Workout } from '~/features/workouts/types'
 import { hash } from '~/lib/hash'
+import { useNearby } from '~/lib/useNearby'
 import { Byline } from './Byline'
 import { Bars, Lift, NUMBER } from './Lift'
 import { Slide } from './Slide'
@@ -20,10 +23,12 @@ function size(length: number) {
   return 'text-[clamp(1.125rem,min(2.200vw,4dvh),2.250rem)] leading-[1.4] tracking-[-0.01em]'
 }
 
-function TextSlide({ post }: { post: Post }) {
+type Near = { near: Ref<HTMLLIElement> }
+
+function TextSlide({ post, near }: { post: Post } & Near) {
   const body = post.body ?? ''
   return (
-    <Slide morph={`post-${post.id}`} className={darkTone(post.id)}>
+    <Slide ref={near} morph={`post-${post.id}`} className={darkTone(post.id)}>
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         <p
           className={`line-clamp-[12] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length > 160 ? 'max-w-[40em]' : ''}`}
@@ -65,9 +70,9 @@ function Photos({ post, media }: { post: Post; media: Media[] }) {
   )
 }
 
-function MediaSlide({ post, media }: { post: Post; media: Media[] }) {
+function MediaSlide({ post, media, near }: { post: Post; media: Media[] } & Near) {
   return (
-    <Slide className="gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8">
+    <Slide ref={near} className="gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8">
       <div className="min-h-0 flex-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <Photos post={post} media={media} />
       </div>
@@ -86,10 +91,10 @@ function MediaSlide({ post, media }: { post: Post; media: Media[] }) {
   )
 }
 
-function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
+function WorkoutSlide({ post, workout, near }: { post: Post; workout: Workout } & Near) {
   const heaviest = Math.max(0, ...workout.sets.map((set) => set.weight_kg))
   return (
-    <Slide morph={`workout-${workout.id}`}>
+    <Slide ref={near} morph={`workout-${workout.id}`}>
       <Dither frame="screen"
         kind="vortex"
         seed={workout.id}
@@ -119,8 +124,10 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
 }
 
 export function PostSlide({ post }: { post: Post }) {
+  const { ref, near } = useNearby()
+  usePostChannel(post.id, near)
   const media = post.media.filter((item) => item.url)
-  if (media.length > 0) return <MediaSlide post={post} media={media} />
-  if (post.workout) return <WorkoutSlide post={post} workout={post.workout} />
-  return <TextSlide post={post} />
+  if (media.length > 0) return <MediaSlide post={post} near={ref} media={media} />
+  if (post.workout) return <WorkoutSlide post={post} near={ref} workout={post.workout} />
+  return <TextSlide post={post} near={ref} />
 }

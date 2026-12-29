@@ -17,6 +17,7 @@ const PATHS = {
   stage: 'M4.500 7.500h15v9h-15zM8 3.500h8M8 20.500h8',
   down: 'M6 9.5l6 6 6-6',
   up: 'M12 19V5M6 11l6-6 6 6',
+  share: 'M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
   join: 'M12 5v14M5 12h14',
 }
 

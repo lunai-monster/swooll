@@ -31,9 +31,13 @@ export const deletePost = createServerFn({ method: 'POST' })
   .validator(segment)
   .handler(({ data: id }) => call<null>(`/posts/${id}`, { method: 'DELETE' }))
 
-export const addComment = createServerFn({ method: 'POST' })
+export const postComment = createServerFn({ method: 'POST' })
   .validator((data: { id: string; body: string }) => ({ id: segment(data.id), body: text(data.body, 1000) }))
   .handler(({ data }) => call<Comment>(`/posts/${data.id}/comments`, { method: 'POST', body: { body: data.body } }))
+
+export const deleteComment = createServerFn({ method: 'POST' })
+  .validator(segment)
+  .handler(({ data: id }) => call<null>(`/comments/${id}`, { method: 'DELETE' }))
 
 export const setRespect = createServerFn({ method: 'POST' })
   .validator(toggle)

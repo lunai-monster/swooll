@@ -7,7 +7,12 @@
   "live": {
     "example": "Example workout",
     "squat": "Back squat",
-    "title": "Every set shows up live"
+    "title": "Every set shows up live",
+    "typing": "{{name}} is typing",
+    "typingMany": "Several people are typing",
+    "online": "Online now",
+    "sending": "Sending…",
+    "retry": "Not sent. Try again"
   },
   "gym": {
     "title": "Know who is at the gym",
@@ -113,7 +118,10 @@
     "send": "Send",
     "loginComment": "Log in to comment",
     "expand": "Read more",
-    "more": "More from {{name}}"
+    "more": "More from {{name}}",
+    "share": "Share",
+    "copied": "Link copied",
+    "deleteComment": "Delete comment"
   },
   "error": {
     "missing": "We could not find this",
@@ -186,7 +194,8 @@
     "write": "Message",
     "first": "Say hi to {{name}}.",
     "back": "All messages",
-    "media": "Photo or video"
+    "media": "Photo or video",
+    "seen": "Seen"
   },
   "activity": {
     "follow": "started following you",

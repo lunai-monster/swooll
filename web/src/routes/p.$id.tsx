@@ -1,17 +1,16 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { profileQuery } from '~/features/people/queries'
 import { blend } from '~/features/posts/blend'
-import { CommentForm, CommentList } from '~/features/posts/Comments'
+import { Comments } from '~/features/posts/Comments'
 import { postKey } from '~/features/posts/keys'
 import { PostTile } from '~/features/posts/PostTile'
 import { postQuery } from '~/features/posts/queries'
+import { usePostChannel } from '~/features/posts/usePostChannel'
 import { useSession } from '~/features/session/useSession'
 import { WorkoutTile } from '~/features/workouts/WorkoutTile'
-import { useChannel } from '~/lib/channel/useChannel'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
-import { useRefresh } from '~/lib/useRefresh'
 import { PostEntry } from './-post/PostEntry'
 
 export const Route = createFileRoute('/p/$id')({
@@ -35,9 +34,13 @@ function PostPage() {
   const { id } = Route.useParams()
   const { data } = useSuspenseQuery(postQuery(id))
   const { t, account } = useSession()
-  const refresh = useRefresh()
-  useChannel(account ? `post:${id}` : null, {
-    onEvent: () => void refresh(postKey(id)),
+  const client = useQueryClient()
+  const router = useRouter()
+  const mine = data.post.user.id === account?.id
+  const talk = usePostChannel(id, true, () => {
+    if (mine) return
+    client.removeQueries({ queryKey: postKey(id) })
+    void router.invalidate()
   })
   const { data: author } = useQuery(profileQuery(data.post.user.username))
   const more = author
@@ -52,8 +55,7 @@ function PostPage() {
       <div className="grid gap-8">
         <section className="panel grid gap-6 p-5 md:p-7">
           <h2 className="title text-3xl">{t('post.comments')}</h2>
-          <CommentForm id={id} />
-          <CommentList comments={data.comments} />
+          <Comments post={data.post} comments={data.comments} talk={talk} />
         </section>
         {more.length > 0 && (
           <section>

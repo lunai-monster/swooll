@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
 import { Icon } from '~/components/Icon'
+import { Ticker } from '~/components/Ticker'
 import { ACTION } from '~/features/posts/action'
 import { RespectButton } from '~/features/posts/RespectButton'
 import type { Post } from '~/features/posts/types'
@@ -27,7 +28,7 @@ export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
         <Link to="/p/$id" params={{ id: post.id }} className={`${ACTION} bg-current/10 hover:bg-current/20`}>
           <Icon name="comment" />
           <span className="sr-only">{t('post.comments')} </span>
-          <span>{post.comments_count}</span>
+          <Ticker value={post.comments_count} />
         </Link>
       )}
     </header>

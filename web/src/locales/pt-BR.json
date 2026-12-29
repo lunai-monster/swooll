@@ -7,7 +7,12 @@
   "live": {
     "example": "Treino de exemplo",
     "squat": "Agachamento livre",
-    "title": "Cada série aparece na hora"
+    "title": "Cada série aparece na hora",
+    "typing": "{{name}} está digitando",
+    "typingMany": "Várias pessoas estão digitando",
+    "online": "Online agora",
+    "sending": "Enviando…",
+    "retry": "Não enviou. Tentar de novo"
   },
   "gym": {
     "title": "Saiba quem está na academia",
@@ -113,7 +118,10 @@
     "send": "Enviar",
     "loginComment": "Entre para comentar",
     "expand": "Ler tudo",
-    "more": "Mais de {{name}}"
+    "more": "Mais de {{name}}",
+    "share": "Compartilhar",
+    "copied": "Link copiado",
+    "deleteComment": "Apagar comentário"
   },
   "error": {
     "missing": "Não encontramos esta página",
@@ -186,7 +194,8 @@
     "write": "Mensagem",
     "first": "Mande um oi para {{name}}.",
     "back": "Todas as mensagens",
-    "media": "Foto ou vídeo"
+    "media": "Foto ou vídeo",
+    "seen": "Visto"
   },
   "activity": {
     "follow": "começou a seguir você",

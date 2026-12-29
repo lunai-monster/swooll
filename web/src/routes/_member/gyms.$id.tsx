@@ -28,7 +28,7 @@ function GymPage() {
   const { data } = useSuspenseQuery(gymQuery(id))
   const reload = () =>
     refresh(gymKey(id), gymsKey)
-  useChannel(`gym:${id}`, { onEvent: reload })
+  useChannel(`gym:${id}`, { on: { 'checkin.created': reload, 'checkin.ended': reload, 'gym.occupancy': reload } })
   const { gym, checkins } = data
   const { data: all = [] } = useQuery(gymsQuery(''))
   const others = byActivity(all.filter((other) => other.id !== id)).slice(0, 4)

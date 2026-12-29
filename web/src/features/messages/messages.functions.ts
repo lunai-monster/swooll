@@ -22,8 +22,12 @@ export const openConversation = createServerFn({ method: 'POST' })
   .handler(({ data }) => call<Conversation>('/conversations', { method: 'POST', body: { usernames: [data] } }))
 
 export const sendMessage = createServerFn({ method: 'POST' })
-  .validator((data: { id: string; body: string }) => ({ id: segment(data.id), body: text(data.body, 4000) }))
-  .handler(({ data }) => call<Message>(`/conversations/${data.id}/messages`, { method: 'POST', body: { body: data.body } }))
+  .validator((data: { id: string; body: string; client_id: string }) => ({
+    id: segment(data.id),
+    body: text(data.body, 4000),
+    client_id: text(data.client_id),
+  }))
+  .handler(({ data: { id, ...body } }) => call<Message>(`/conversations/${id}/messages`, { method: 'POST', body }))
 
 export const readThread = createServerFn({ method: 'POST' })
   .validator((data: { id: string; message: string }) => ({ id: segment(data.id), message: text(data.message) }))

@@ -4,7 +4,6 @@ import { useChannel } from '~/lib/channel/useChannel'
 import { useRefresh } from '~/lib/useRefresh'
 
 export type Cheer = { key: number; emoji: string; left: number; turn: number }
-const CHANGES = ['set.added', 'set.deleted', 'workout.finished', 'workout.deleted']
 
 export function useWorkoutChannel(id: string, enabled: boolean) {
   const refresh = useRefresh()
@@ -16,21 +15,21 @@ export function useWorkoutChannel(id: string, enabled: boolean) {
 
   const { connected, push } = useChannel(enabled ? `workout:${id}` : null, {
     onJoin: reload,
-    onEvent: (event, payload) => {
-      if (CHANGES.includes(event)) void reload()
-      if (event === 'set.added') setRestEndsAt(null)
-      if (event === 'workout.viewers') setViewers(payload.count)
-      if (event === 'workout.rest') setRestEndsAt(Date.parse(payload.ends_at))
-      if (event === 'workout.cheer') {
-        const cheer = {
-          key: next.current++,
-          emoji: payload.emoji,
-          left: 10 + Math.random() * 80,
-          turn: Math.random() * 50 - 25,
-        }
+    on: {
+      'set.added': () => {
+        void reload()
+        setRestEndsAt(null)
+      },
+      'set.deleted': reload,
+      'workout.finished': reload,
+      'workout.deleted': reload,
+      'workout.viewers': ({ count }: { count: number }) => setViewers(count),
+      'workout.rest': ({ ends_at }: { ends_at: string }) => setRestEndsAt(Date.parse(ends_at)),
+      'workout.cheer': ({ emoji }: { emoji: string }) => {
+        const cheer = { key: next.current++, emoji, left: 10 + Math.random() * 80, turn: Math.random() * 50 - 25 }
         setCheers((all) => [...all.slice(-20), cheer])
         setTimeout(() => setCheers((all) => all.filter(({ key }) => key !== cheer.key)), 1800)
-      }
+      },
     },
   })
 

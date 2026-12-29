@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { homesKey } from '~/features/feed/keys'
 import { profilesKey } from '~/features/people/keys'
+import { removePost } from '~/features/posts/cache'
 import { deletePost } from '~/features/posts/posts.functions'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
@@ -10,6 +12,7 @@ import { useRefresh } from '~/lib/useRefresh'
 
 export function DeleteButton({ post }: { post: Post }) {
   const { t, account } = useSession()
+  const client = useQueryClient()
   const refresh = useRefresh()
   const navigate = useNavigate()
   const [sure, setSure] = useState(false)
@@ -17,6 +20,7 @@ export function DeleteButton({ post }: { post: Post }) {
     () => deletePost({ data: post.id }),
     async () => {
       await navigate({ to: '/@{$username}', params: { username: account!.username } })
+      removePost(client, post.id)
       await refresh(homesKey, profilesKey)
     },
   )
