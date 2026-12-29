@@ -55,14 +55,14 @@ export function Logger({ workout, rest }: { workout: Workout; rest: (seconds: nu
         <Stepper label={t('log.reps')} value={reps} step={1} min={1} onChange={setReps} />
       </div>
       <FormError error={add.error ?? finish.error} />
-      <button type="submit" disabled={add.pending} className="btn btn-main min-h-13 text-lg">
+      <button type="submit" aria-busy={add.pending} disabled={add.pending} className="btn btn-main min-h-13 text-lg">
         {t('log.add')}
       </button>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className="btn btn-soft px-2" onClick={() => rest(90)}>
           {t('log.rest', { seconds: 90 })}
         </button>
-        <button type="button" className="btn btn-soft px-2" disabled={finish.pending} onClick={() => finish.run()}>
+        <button type="button" className="btn btn-soft px-2" aria-busy={finish.pending} disabled={finish.pending} onClick={() => finish.run()}>
           {t('log.finish')}
         </button>
       </div>

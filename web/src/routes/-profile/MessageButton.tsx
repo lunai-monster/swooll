@@ -20,7 +20,7 @@ export function MessageButton({ username }: { username: string }) {
   )
   return (
     <>
-      <button type="button" disabled={open.pending} onClick={() => open.run()} className="btn bg-page/80 hover:bg-page">
+      <button type="button" aria-busy={open.pending} disabled={open.pending} onClick={() => open.run()} className="btn bg-page/80 hover:bg-page">
         <Icon name="comment" className="size-5" />
         {t('profile.message')}
       </button>

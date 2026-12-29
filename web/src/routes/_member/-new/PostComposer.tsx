@@ -34,7 +34,7 @@ export function PostComposer() {
       <div className="empty:hidden">
         <FormError error={composer.error} />
       </div>
-      <button type="submit" disabled={!composer.ready} className="btn btn-main min-h-13 text-lg">
+      <button type="submit" aria-busy={composer.pending} disabled={!composer.ready} className="btn btn-main min-h-13 text-lg">
         {composer.pending ? t('create.publishing') : t('create.publish')}
       </button>
     </form>

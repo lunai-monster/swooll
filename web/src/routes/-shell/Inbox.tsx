@@ -34,12 +34,12 @@ export function Inbox() {
     <>
       <Link to="/messages" aria-label={t('nav.messages')} title={t('nav.messages')} className={TOOL}>
         <Icon name="comment" />
-        {waiting && <i className="absolute top-1.5 right-1.5 size-3 rounded-full border-2 border-page bg-glow" />}
+        {waiting && <i className="pop absolute top-1.5 right-1.5 size-3 rounded-full border-2 border-page bg-glow" />}
       </Link>
       <Link to="/activity" aria-label={t('nav.activity')} title={t('nav.activity')} className={TOOL}>
-        <Icon name="bell" />
+        <Icon key={unread} name="bell" className={unread > 0 ? 'ring size-6' : undefined} />
         {unread > 0 && (
-          <b className="absolute top-0.5 right-0 min-w-5 rounded-md bg-white px-1 text-center text-xs/5 font-semibold text-page">
+          <b key={unread} className="pop absolute top-0.5 right-0 min-w-5 rounded-md bg-white px-1 text-center text-xs/5 font-semibold text-page">
             {Math.min(unread, 99)}
           </b>
         )}

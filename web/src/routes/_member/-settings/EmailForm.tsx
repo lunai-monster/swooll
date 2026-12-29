@@ -14,7 +14,7 @@ export function EmailForm() {
     <section className="grid content-start gap-5 rounded-3xl tone-volt p-5 md:p-6">
       <h2 className="display text-4xl">{t('settings.confirm')}</h2>
       <p>{t('settings.confirmBody')}</p>
-      <button type="button" disabled={request.pending} onClick={() => request.run()} className="btn btn-white justify-self-start">
+      <button type="button" aria-busy={request.pending} disabled={request.pending} onClick={() => request.run()} className="btn btn-white justify-self-start">
         {t('settings.send')}
       </button>
       {request.done && <p role="status">{t('settings.sent')}</p>}
@@ -26,7 +26,7 @@ export function EmailForm() {
         }}
       >
         <Field name="code" label={t('settings.code')} autoComplete="one-time-code" inputMode="numeric" required />
-        <button type="submit" disabled={confirm.pending} className="btn bg-page hover:bg-card">
+        <button type="submit" aria-busy={confirm.pending} disabled={confirm.pending} className="btn bg-page hover:bg-card">
           {t('settings.check')}
         </button>
       </form>

@@ -51,7 +51,7 @@ export function Train() {
           <Field name="title" label={t('create.title')} maxLength={80} required error={fieldError(start.error, 'title')} />
           <VisibilityChoice value={visibility} onChange={setVisibility} />
           <FormError error={start.error} />
-          <button type="submit" disabled={start.pending} className="btn btn-white min-h-13 text-lg">
+          <button type="submit" aria-busy={start.pending} disabled={start.pending} className="btn btn-white min-h-13 text-lg">
             {t('create.start')}
           </button>
         </form>

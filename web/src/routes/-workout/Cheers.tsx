@@ -21,7 +21,7 @@ export function CheerButtons({ connected, onCheer }: { connected: boolean; onChe
           disabled={!connected}
           aria-label={t('workout.cheerWith', { emoji })}
           onClick={() => onCheer(emoji)}
-          className="grid h-14 place-items-center rounded-lg bg-volt text-3xl transition hover:bg-glow active:scale-90 disabled:opacity-40"
+          className="press grid h-14 place-items-center rounded-lg bg-volt text-3xl hover:bg-glow disabled:opacity-40"
         >
           {emoji}
         </button>

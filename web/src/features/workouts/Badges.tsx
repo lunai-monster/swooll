@@ -13,6 +13,6 @@ export function LiveBadge() {
 export function PrBadge() {
   const { t } = useSession()
   return (
-    <span className="rounded-md bg-nova px-2 py-0.5 text-xs font-bold text-page">{t('workout.pr')}</span>
+    <span className="pop inline-block rounded-md bg-nova px-2 py-0.5 text-xs font-bold text-page">{t('workout.pr')}</span>
   )
 }

@@ -29,7 +29,7 @@ function Login() {
         <Field name="login" label={t('auth.login')} autoComplete="username" autoCapitalize="none" required />
         <Field name="password" type="password" label={t('auth.password')} autoComplete="current-password" required />
         <FormError error={error} />
-        <button type="submit" className="btn btn-main" disabled={pending}>
+        <button type="submit" className="btn btn-main" aria-busy={pending} disabled={pending}>
           {t('auth.submitLogin')}
         </button>
       </form>

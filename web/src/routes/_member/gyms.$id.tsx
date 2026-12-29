@@ -58,7 +58,7 @@ function GymPage() {
           <div className="max-w-xs">
             <button
               type="button"
-              disabled={presence.pending}
+              aria-busy={presence.pending} disabled={presence.pending}
               onClick={() => presence.run(!here)}
               className={`btn min-h-13 px-7 text-lg ${here ? 'btn-soft' : 'btn-white'}`}
             >

@@ -46,7 +46,7 @@ export function CommentForm({ id }: { id: string }) {
         onChange={(event) => setBody(event.target.value)}
         className={`${INPUT} h-12 min-w-0 flex-1`}
       />
-      <button type="submit" disabled={comment.pending || !body.trim()} className="btn btn-main min-h-12">
+      <button type="submit" aria-busy={comment.pending} disabled={comment.pending || !body.trim()} className="btn btn-main min-h-12">
         {t('post.send')}
       </button>
       <FormError error={comment.error} />
@@ -60,7 +60,7 @@ export function CommentList({ comments }: { comments: Comment[] }) {
   return (
     <ul className="grid gap-6">
       {comments.map((comment) => (
-        <li key={comment.id} className="flex gap-3">
+        <li key={comment.id} className="land flex gap-3">
           <Avatar person={comment.user} className="size-9 text-sm" />
           <div className="min-w-0">
             <p className="flex flex-wrap items-baseline gap-x-3">

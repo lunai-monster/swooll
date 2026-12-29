@@ -48,7 +48,7 @@ function SettingsPage() {
           <Panel title={t('nav.language')}>
             <LanguageSelect className={`${INPUT} h-12`} />
           </Panel>
-          <button type="button" disabled={logout.pending} onClick={() => logout.run()} className="btn btn-soft min-h-13">
+          <button type="button" aria-busy={logout.pending} disabled={logout.pending} onClick={() => logout.run()} className="btn btn-soft min-h-13">
             <Icon name="logout" />
             {t('nav.logout')}
           </button>

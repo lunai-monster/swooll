@@ -20,9 +20,9 @@ export function FeedSwitch() {
         ref={menu}
         id="feed-style"
         popover="auto"
-        className="fixed inset-auto top-18 right-4 w-60 rounded-3xl bg-soft p-2 text-ink md:right-8"
+        className="unfold fixed inset-auto top-18 right-4 w-60 rounded-3xl bg-soft p-2 text-ink md:right-8"
       >
-        {(['list', 'line', 'stage'] as const).map((style) => (
+        {(['list', 'line', 'stage'] as const).map((style, index) => (
           <button
             key={style}
             type="button"
@@ -31,7 +31,8 @@ export function FeedSwitch() {
               menu.current?.hidePopover()
               if (style !== feed) change(style)
             }}
-            className="flex min-h-13 w-full items-center gap-3.5 rounded-2xl px-3.5 text-lg font-medium hover:bg-line aria-pressed:bg-volt"
+            style={{ ['--i' as string]: index }}
+            className="press flex min-h-13 w-full items-center gap-3.5 rounded-2xl px-3.5 text-lg font-medium hover:bg-line aria-pressed:bg-volt"
           >
             <Icon name={style} />
             {t(`feed.${style}`)}

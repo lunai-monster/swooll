@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Fist } from '~/components/Icon'
+import { Ticker } from '~/components/Ticker'
 import { homesKey } from '~/features/feed/keys'
 import { profilesKey } from '~/features/people/keys'
 import { useSession } from '~/features/session/useSession'
@@ -38,7 +39,7 @@ export function RespectButton({ post }: { post: Post }) {
       }}
       className={`relative ${ACTION} ${respect.active ? 'bg-page text-glow' : 'bg-current/10 hover:bg-current/20'}`}
     >
-      <Fist filled={respect.active} />
+      <Fist key={burst} filled={respect.active} className={burst > 0 ? 'punch size-6' : undefined} />
       {burst > 0 &&
         SPARKS.map(([dx, dy], index) => (
           <i
@@ -48,7 +49,7 @@ export function RespectButton({ post }: { post: Post }) {
           />
         ))}
       <span className="sr-only">{t('post.respect')} </span>
-      <span>{count}</span>
+      <Ticker value={count} />
     </button>
   )
 }

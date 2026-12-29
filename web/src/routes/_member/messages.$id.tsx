@@ -106,7 +106,7 @@ function Thread() {
           onChange={(event) => setBody(event.target.value)}
           className={`${INPUT} h-12 min-w-0 flex-1`}
         />
-        <button type="submit" disabled={send.pending || !body.trim()} className="btn btn-main min-h-12">
+        <button type="submit" aria-busy={send.pending} disabled={send.pending || !body.trim()} className="btn btn-main min-h-12">
           {t('post.send')}
         </button>
         <FormError error={send.error} />

@@ -96,7 +96,7 @@ function Join() {
           {consent && <p className="text-sm text-danger first-letter:uppercase">{consent}</p>}
         </div>
         <FormError error={error} />
-        <button type="submit" className="btn btn-main" disabled={pending}>
+        <button type="submit" className="btn btn-main" aria-busy={pending} disabled={pending}>
           {t('auth.submitJoin')}
         </button>
       </form>

@@ -12,7 +12,7 @@ export function Attachments({ attachments, onRemove, className = '' }: Props) {
       {attachments.map((attachment) => {
         const { file, url } = attachment
         return (
-          <li key={url} className="relative">
+          <li key={url} className="pop relative">
             {file.type.startsWith('video/') ? (
               <video src={url} muted className="aspect-square w-full rounded-lg object-cover" />
             ) : (
@@ -22,7 +22,7 @@ export function Attachments({ attachments, onRemove, className = '' }: Props) {
               type="button"
               aria-label={t('create.remove', { name: file.name })}
               onClick={() => onRemove(attachment)}
-              className="absolute top-1.5 right-1.5 grid size-9 place-items-center rounded-md bg-page/85 hover:bg-page"
+              className="press absolute top-1.5 right-1.5 grid size-9 place-items-center rounded-md bg-page/85 hover:bg-page"
             >
               <Icon name="close" className="size-5" />
             </button>

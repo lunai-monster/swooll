@@ -33,7 +33,7 @@ export function ProfileForm({ account }: { account: Account }) {
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            disabled={photo.pending}
+            aria-busy={photo.pending} disabled={photo.pending}
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0]
@@ -68,7 +68,7 @@ export function ProfileForm({ account }: { account: Account }) {
         />
         <FormError error={save.error} />
         <div className="flex items-center gap-4">
-          <button type="submit" disabled={save.pending} className="btn btn-main px-7">
+          <button type="submit" aria-busy={save.pending} disabled={save.pending} className="btn btn-main px-7">
             {t('settings.save')}
           </button>
           <span role="status">{save.done && !save.pending && t('settings.saved')}</span>

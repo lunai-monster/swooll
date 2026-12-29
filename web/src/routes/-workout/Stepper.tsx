@@ -5,7 +5,7 @@ import { number } from '~/lib/format'
 export function Stepper({ label, value, step, min, onChange }: { label: string; value: number; step: number; min: number; onChange: (value: number) => void }) {
   const { t, locale } = useSession()
   const [draft, setDraft] = useState<string | null>(null)
-  const key = 'grid size-12 shrink-0 place-items-center rounded-lg bg-soft text-2xl hover:bg-line active:scale-95'
+  const key = 'press grid size-12 shrink-0 place-items-center rounded-lg bg-soft text-2xl hover:bg-line'
   return (
     <div>
       <p className="mb-1.5 text-sm text-mute">{label}</p>

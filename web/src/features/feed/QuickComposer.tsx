@@ -56,7 +56,7 @@ export function QuickComposer({ layout }: { layout: Layout }) {
             </option>
           ))}
         </select>
-        <button type="submit" disabled={!composer.ready} className="btn btn-main ml-auto max-sm:px-3.5">
+        <button type="submit" aria-busy={composer.pending} disabled={!composer.ready} className="btn btn-main ml-auto max-sm:px-3.5">
           {composer.pending ? t('create.publishing') : t('create.publish')}
         </button>
       </div>

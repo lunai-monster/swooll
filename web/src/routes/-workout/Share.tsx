@@ -20,7 +20,7 @@ export function Share({ id }: { id: string }) {
   return (
     <div className="grid gap-3">
       <FormError error={share.error} />
-      <button type="button" disabled={share.pending} onClick={() => share.run()} className="btn btn-main min-h-13 text-lg">
+      <button type="button" aria-busy={share.pending} disabled={share.pending} onClick={() => share.run()} className="btn btn-main min-h-13 text-lg">
         {t('log.share')}
       </button>
     </div>

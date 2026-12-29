@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Icon } from '~/components/Icon'
+import { Ticker } from '~/components/Ticker'
 import { ACTION } from '~/features/posts/action'
 import { CommentForm, CommentList } from '~/features/posts/Comments'
 import { postQuery } from '~/features/posts/queries'
@@ -41,7 +42,7 @@ export function FeedEntry({ post, density = 'cosy' }: { post: Post; density?: De
           >
             <Icon name="comment" />
             <span className="sr-only">{t('post.comments')} </span>
-            <span>{post.comments_count}</span>
+            <Ticker value={post.comments_count} />
           </button>
         </>
       }
