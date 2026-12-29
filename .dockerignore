@@ -11,3 +11,4 @@ docker
 docker-compose.yml
 *.dump
 .env*
+web
