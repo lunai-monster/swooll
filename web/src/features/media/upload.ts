@@ -1,9 +1,12 @@
-import type { Result } from '~/lib/result'
+import type { ApiError, Result } from '~/lib/result'
 import { completeUpload, createUpload, getMedia } from './functions'
 import type { Media } from './types'
 
 export const ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime'
-const failed: Result<Media> = { ok: false, error: { code: 'upload_failed', message: '' } }
+const FAILED = 'upload_failed'
+const failed: Result<Media> = { ok: false, error: { code: FAILED, message: '' } }
+
+export const explainUpload = (error: ApiError | null, message: string) => (error?.code === FAILED ? { ...error, message } : error)
 
 export async function upload(file: File): Promise<Result<Media>> {
   const slot = await createUpload({ data: { content_type: file.type, byte_size: file.size } })
