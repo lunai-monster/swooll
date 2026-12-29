@@ -145,6 +145,7 @@ test('two people post, react, comment and chat live', async ({ browser }) => {
   await one.goto(`/@${ana.username}`)
   await one.waitForLoadState('networkidle')
   await one.getByRole('link', { name: words }).click()
+  await one.getByRole('button', { name: 'Opções do post' }).click()
   await one.getByRole('button', { name: 'Excluir post' }).click()
   await one.getByRole('button', { name: 'Excluir de vez' }).click()
   await expect(one).toHaveURL(new RegExp(`/@${ana.username}$`))
