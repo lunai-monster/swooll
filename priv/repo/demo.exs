@@ -413,4 +413,49 @@ unless Repo.exists?(from c in Swooll.Floor.Circle, where: c.user_id == ^bia.id) 
   open.(mateo, "Música para el último set", "chat", nil)
 end
 
+homes =
+  Repo.all(from c in Swooll.Floor.Circle, where: c.home, select: {c.topic, c.id}) |> Map.new()
+
+spoken? =
+  Repo.exists?(
+    from r in Swooll.Floor.Remark,
+      join: c in Swooll.Floor.Circle,
+      on: c.id == r.circle_id,
+      where: c.home and r.user_id == ^bia.id
+  )
+
+unless spoken? do
+  say = fn topic, user, body, reply_to ->
+    {:ok, remark} =
+      Swooll.Floor.speak(user, homes[topic], %{
+        "body" => body,
+        "reply_to_id" => reply_to && reply_to.id
+      })
+
+    remark
+  end
+
+  cheer = fn remark, emoji, people ->
+    for person <- people, do: {:ok, _} = Swooll.Floor.react(person, remark.id, emoji, true)
+  end
+
+  say.(:chat, caio, "Hoje é playlist de rock antigo. Sem discussão.", nil)
+  song = say.(:chat, mateo, "Yo pongo cumbia para el cardio y se pasa volando.", nil)
+  cheer.(song, "😂", [bia, caio, lena])
+  say.(:chat, lena, "Podcast on leg day. Don't judge me.", song)
+  plan = "Quatro dias: dois de perna, dois de cima. **Quarta é sagrada**, descanso."
+  week = say.(:training, bia, plan, nil)
+  cheer.(week, "🔥", [davi, yara, caio])
+  cheer.(week, "💪", [ines])
+  say.(:training, davi, "Aqui são três, corpo todo. Faço 100kg x 5 no terra e vou feliz.", nil)
+  say.(:training, yara, "Dá para progredir com dois de perna?", week)
+  say.(:training, bia, "Dá! Um pesado e um leve.", nil)
+  say.(:training, bia, "O leve é quase só técnica, saio de lá inteira.", nil)
+  plate = say.(:nutrition, yara, "Arroz, feijão, ovo e couve. O clássico não falha.", nil)
+  cheer.(plate, "🔥", [bia, mateo])
+  say.(:nutrition, sam, "Oats, yogurt and way too much peanut butter.", nil)
+  say.(:recovery, ines, "Siete horas por fin. Se nota en todo.", nil)
+  say.(:gear, sam, "Chalk, tape and a spare shirt.", nil)
+end
+
 IO.puts("demo ready: #{Repo.aggregate(Post, :count)} posts")
