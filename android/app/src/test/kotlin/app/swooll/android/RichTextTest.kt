@@ -8,6 +8,7 @@ class RichTextTest {
     @Test
     fun hidesMarkersAndKeepsText() {
         assertEquals("Dia bom\n• com @ana\nvai 100kg x 5", rich("# Dia **bom**\n- com ==@ana==\n*vai* 100kg x 5").text)
+        assertEquals("A\n———\n☐ b\n☑ c d e", rich("## A\n---\n- [ ] b\n[x] ~~c~~ `d` [e](https://f.co)").text)
         assertEquals("5*5*5 ** a@ana.com", rich("5*5*5 ** a@ana.com").text)
     }
 
