@@ -12,9 +12,9 @@ import { threadQuery } from '~/features/messages/queries'
 import { useSession } from '~/features/session/useSession'
 import { RichLine } from '~/features/text/RichText'
 import { ago } from '~/lib/format'
+import { useFollow } from '~/lib/useFollow'
 import { useOutbox } from '~/lib/useOutbox'
 import { useChat } from './-messages/useChat'
-import { useFollow } from './-messages/useFollow'
 import { useReading } from './-messages/useReading'
 
 export const Route = createFileRoute('/_member/messages/$id')({
