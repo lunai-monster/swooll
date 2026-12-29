@@ -43,6 +43,16 @@ test.afterAll(async () => {
   }
 })
 
+test('a guest returns to the requested page after signing in', async ({ page }) => {
+  await page.goto('/gyms')
+  await expect(page).toHaveURL(/\/login\?redirect=/)
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel('E-mail ou nome de usuário').fill(lifter.username)
+  await page.getByLabel('Senha').fill(password)
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page).toHaveURL(/\/gyms$/)
+})
+
 test('a visitor reads public pages, signs up and cheers live', async ({ page, context }) => {
   const problems: string[] = []
   page.on('pageerror', ({ message }) => {
@@ -98,7 +108,7 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await page.getByRole('button', { name: 'Criar conta' }).click()
   await expect(page).toHaveURL(new RegExp(`/@${fan.username}$`))
 
-  const session = (await context.cookies()).find(({ name }) => name === 'swooll_session')
+  const session = (await context.cookies()).find(({ name }) => name.endsWith('swooll_session'))
   expect(session?.httpOnly).toBe(true)
   expect(await page.content()).not.toContain(session!.value)
 
