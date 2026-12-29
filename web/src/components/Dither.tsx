@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Gravity } from './Gravity'
 
 const NIGHT = [
   [6, 10, 28],
@@ -34,6 +35,8 @@ type Props = {
   at?: readonly [number, number]
   bright?: boolean
   moving?: boolean
+  pulse?: number
+  nova?: boolean
   name?: string
   className?: string
 }
@@ -146,7 +149,26 @@ function compose(kind: Kind, columns: number, rows: number, code: number, level:
   return field
 }
 
-export function Dither({
+export function Dither({ pulse, nova, ...props }: Props) {
+  if (props.kind !== 'vortex') return <Pattern {...props} />
+  const { seed = '', level = 0.5, clear = '', at, moving = false, name, className = '' } = props
+  return (
+    <Gravity
+      code={hash(seed)}
+      level={level}
+      clear={clear}
+      at={at}
+      moving={moving}
+      pulse={pulse}
+      nova={nova}
+      name={name}
+      className={className}
+      fallback={<Pattern {...props} />}
+    />
+  )
+}
+
+function Pattern({
   src,
   focus = '50% 50%',
   kind,
@@ -158,7 +180,7 @@ export function Dither({
   moving = false,
   name,
   className = '',
-}: Props) {
+}: Omit<Props, 'pulse' | 'nova'>) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const wanted = useRef(level)
