@@ -26,7 +26,7 @@ const RICH = 'text/x-swooll'
 const SHORTCUTS: Record<string, Style> = { b: 'bold', i: 'italic', h: 'mark', e: 'code' }
 const FORMATS: Record<string, Style> = { formatBold: 'bold', formatItalic: 'italic', formatStrikeThrough: 'strike' }
 
-type Options = { limit: number; onChange: (text: string) => void; onMove: (state: State | null, styles: Style[]) => void }
+type Options = { limit: number; onChange: (text: string) => void; onMove: (state: State | null, styles: Style[], typed: boolean) => void }
 export type EditorHandle = ReturnType<typeof mountEditor>
 
 export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Options) {
@@ -44,12 +44,12 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
     if (focus) place(root, state.doc, state.from, state.to)
   }
 
-  const tell = () => onMove(state, ink ?? sharedStyles(state))
+  const tell = (typed = false) => onMove(state, ink ?? sharedStyles(state), typed)
 
   const publish = () => {
     written = writeDoc(state.doc)
     onChange(written)
-    tell()
+    tell(true)
   }
 
   const remember = (typing: boolean) => {
@@ -221,7 +221,7 @@ export function mountEditor(root: HTMLElement, { limit, onChange, onMove }: Opti
   }
 
   const leave = () => {
-    onMove(null, [])
+    onMove(null, [], false)
   }
 
   const tick = (event: PointerEvent) => {

@@ -14,20 +14,21 @@ type Props = {
   onChange: (value: string) => void
   limit: number
   open: boolean
+  tinted?: boolean
   className: string
   extra?: ReactNode
   footer?: ReactNode
 }
 
-export function Editor({ label, value, onChange, limit, open, className, extra, footer }: Props) {
+export function Editor({ label, value, onChange, limit, open, tinted = false, className, extra, footer }: Props) {
   const { t } = useSession()
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const editor = useRef<EditorHandle>(null)
   const menu = useMenu(() => editor.current)
   const [active, setActive] = useState<{ kind: Kind | null; styles: Style[] }>({ kind: null, styles: [] })
-  const look = (surface: HTMLElement, state: State | null, styles: Style[]) => {
-    menu.look(surface, state)
+  const look = (surface: HTMLElement, state: State | null, styles: Style[], typed: boolean) => {
+    menu.look(surface, state, typed)
     setActive({ kind: state && blockAt(state.doc, state.from.block).kind, styles })
   }
   const latest = useRef({ onChange, look })
@@ -43,7 +44,7 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
     const mounted = mountEditor(surface, {
       limit,
       onChange: (text) => latest.current.onChange(text),
-      onMove: (state, styles) => latest.current.look(surface, state, styles),
+      onMove: (state, styles, typed) => latest.current.look(surface, state, styles, typed),
     })
     editor.current = mounted
     return mounted.destroy
@@ -52,6 +53,7 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
     editor.current?.load(value)
   }, [value])
 
+  const tint = tinted ? 'tinted' : ''
   return (
     <div className={`grid min-w-0 gap-x-3 gap-y-2 ${open ? 'grid-cols-[minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_auto] items-center'}`}>
       <div className="relative min-w-0">
@@ -68,10 +70,10 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
           aria-activedescendant={listed ? `${id}-${menu.active}` : undefined}
           spellCheck
           onKeyDown={menu.onKeyDown}
-          className={`${className} max-h-96 cursor-text overflow-y-auto whitespace-pre-wrap caret-glow outline-none [overflow-wrap:anywhere] [scrollbar-width:none]`}
+          className={`${className} ${tinted ? 'tinted max-h-[60dvh]' : 'max-h-96'} cursor-text overflow-y-auto whitespace-pre-wrap caret-glow outline-none [overflow-wrap:anywhere] [scrollbar-width:none]`}
         />
         {value === '' && (
-          <div aria-hidden="true" className={`${className} pointer-events-none absolute inset-0 truncate border-transparent bg-transparent text-mute`}>
+          <div aria-hidden="true" className={`${className} ${tint} pointer-events-none absolute inset-0 truncate border-transparent bg-transparent text-mute`}>
             {open ? t('format.hint') : label}
           </div>
         )}
@@ -86,7 +88,7 @@ export function Editor({ label, value, onChange, limit, open, className, extra, 
       )}
       {extra}
       <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
-        {open && <Tools {...active} onStyle={(style) => editor.current?.format(style)} onEdit={(edit) => editor.current?.change(edit)} />}
+        {open && <Tools {...active} onStyle={(style) => editor.current?.format(style)} onEdit={(edit) => editor.current?.change(edit)} className={tint} />}
         {footer}
       </div>
     </div>

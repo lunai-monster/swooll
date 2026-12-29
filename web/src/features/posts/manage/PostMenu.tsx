@@ -6,7 +6,6 @@ import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { Audience } from './Audience'
 import { Confirm } from './Confirm'
-import { EditDialog } from './EditDialog'
 import { Report } from './Report'
 import { useManage } from './useManage'
 
@@ -30,7 +29,7 @@ function Item({ icon, danger = false, onClick, children }: ItemProps) {
   )
 }
 
-export function PostMenu({ post, className }: { post: Post; className: string }) {
+export function PostMenu({ post, onEdit, className }: { post: Post; onEdit: () => void; className: string }) {
   const { t, account } = useSession()
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -40,7 +39,6 @@ export function PostMenu({ post, className }: { post: Post; className: string })
   const [view, setView] = useState<View>('root')
   const [moved, setMoved] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [editing, setEditing] = useState(false)
   const [spot, setSpot] = useState<CSSProperties>({})
   const { remove, block } = useManage(post, menu)
   const mine = account?.id === post.user.id
@@ -79,7 +77,7 @@ export function PostMenu({ post, className }: { post: Post; className: string })
             icon="pencil"
             onClick={() => {
               menu.current?.hidePopover()
-              setEditing(true)
+              onEdit()
             }}
           >
             {t('post.edit')}
@@ -160,7 +158,6 @@ export function PostMenu({ post, className }: { post: Post; className: string })
           </div>
         )}
       </div>
-      {editing && <EditDialog post={post} onClose={() => setEditing(false)} />}
     </>
   )
 }

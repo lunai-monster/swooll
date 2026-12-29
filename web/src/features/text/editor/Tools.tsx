@@ -7,12 +7,12 @@ import { runCommand } from './useMenu'
 const TOOLS = ['lift', 'bold', 'italic', 'mark', 'title', 'bullets', 'todo'] as const
 const KINDS: Partial<Record<Kind, string>> = { title: 'title', bullet: 'bullets', todo: 'todo' }
 
-type Props = { kind: Kind | null; styles: Style[]; onStyle: (style: Style) => void; onEdit: (edit: (state: State) => State) => void }
+type Props = { kind: Kind | null; styles: Style[]; onStyle: (style: Style) => void; onEdit: (edit: (state: State) => State) => void; className?: string }
 
-export function Tools({ kind, styles, onStyle, onEdit }: Props) {
+export function Tools({ kind, styles, onStyle, onEdit, className = '' }: Props) {
   const { t, unit } = useSession()
   return (
-    <div role="toolbar" aria-label={t('format.tools')} className="-ml-2 flex max-sm:w-full max-sm:justify-between sm:gap-0.5">
+    <div role="toolbar" aria-label={t('format.tools')} className={`-ml-2 flex max-sm:w-full max-sm:justify-between sm:gap-0.5 ${className}`}>
       {TOOLS.map((name, index) => (
         <button
           key={name}

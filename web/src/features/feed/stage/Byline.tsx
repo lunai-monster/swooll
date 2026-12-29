@@ -9,7 +9,7 @@ import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
 
-export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
+export function Byline({ post, onEdit, open = false }: { post: Post; onEdit: () => void; open?: boolean }) {
   const { t, locale } = useSession()
   return (
     <header className="flex items-center gap-2">
@@ -32,7 +32,7 @@ export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
           <Ticker value={post.comments_count} />
         </Link>
       )}
-      <PostMenu post={post} className="bg-current/10 hover:bg-current/20" />
+      <PostMenu post={post} onEdit={onEdit} className="bg-current/10 hover:bg-current/20" />
     </header>
   )
 }

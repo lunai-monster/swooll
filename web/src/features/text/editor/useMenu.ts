@@ -43,10 +43,11 @@ export function useMenu(editor: () => EditorHandle | null) {
 
   const close = () => setOpen(null)
 
-  const look = (root: HTMLElement, state: State | null) => {
+  const look = (root: HTMLElement, state: State | null, typed: boolean) => {
     const found = state && queryAt(state)
     if (!found) return close()
     setOpen((before) => {
+      if (!before && !typed) return null
       if (before?.query.term !== found.term || before.query.kind !== found.kind) setActive(0)
       return { query: found, caret: state.to, ...pixelOf(root, found.from) }
     })

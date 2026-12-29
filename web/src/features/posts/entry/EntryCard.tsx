@@ -2,11 +2,14 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode, Ref } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { Icon } from '~/components/Icon'
+import { InlineEditor } from '~/features/posts/manage/InlineEditor'
 import { PostMenu } from '~/features/posts/manage/PostMenu'
+import { useEditing } from '~/features/posts/manage/useEditing'
 import { tone } from '~/features/posts/tones'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
+import { lookOf } from './EntryText'
 import { EntryWorkout } from './EntryWorkout'
 
 export type Density = 'cosy' | 'roomy'
@@ -44,11 +47,12 @@ type Props = {
 export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, actions, children }: Props) {
   const { t, locale } = useSession()
   const seal = post.visibility === 'private' ? 'lock' : post.visibility === 'followers' ? 'people' : null
+  const { editing, start, stop } = useEditing(post.id, post.body)
   const style = DENSITY[density]
   const wordsOnly = isWordsOnly(post)
   const color = wordsOnly && (post.body ?? '').length <= 220 ? tone(post.id) : 'tone-night'
   return (
-    <article ref={ref} data-entry={post.id} data-morph={`post-${post.id}`} data-hero={hero} className={`@container relative overflow-hidden rounded-3xl ${color}`}>
+    <article ref={ref} data-entry={post.id} data-morph={`post-${post.id}`} data-hero={hero} className={`@container relative rounded-3xl ${editing ? 'z-10' : 'overflow-hidden'} ${color}`}>
       <header className={`flex items-center px-5 py-4 ${style.header}`}>
         <Avatar person={post.user} className={style.avatar} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -67,13 +71,19 @@ export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, act
           </span>
           {post.edited_at && <span className="block text-right text-xs">{t('post.edited')}</span>}
         </Link>
-        <PostMenu post={post} className="-mr-2.5 hover:bg-current/10 aria-expanded:bg-current/10" />
+        <PostMenu post={post} onEdit={start} className="-mr-2.5 hover:bg-current/10 aria-expanded:bg-current/10" />
       </header>
       {photos}
       {post.workout ? <EntryWorkout workout={post.workout} /> : null}
       <div className={`grid gap-5 px-5 pb-5 ${style.content} ${wordsOnly ? `pt-3 ${style.words}` : `pt-5 ${style.caption}`}`}>
-        {text}
-        <div className="flex items-center gap-2">{actions}</div>
+        {editing ? (
+          <InlineEditor post={post} look={(body) => lookOf(body, wordsOnly ? 'headline' : 'caption')} onDone={stop} />
+        ) : (
+          <>
+            {text}
+            <div className="flex items-center gap-2">{actions}</div>
+          </>
+        )}
       </div>
       {children}
     </article>

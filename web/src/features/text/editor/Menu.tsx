@@ -41,7 +41,7 @@ export function Menu({ id, items, active, x, y, onChoose }: Props) {
       id={id}
       role="listbox"
       aria-label={t('format.menu')}
-      className="drop absolute z-20 max-h-72 w-72 max-w-full overflow-y-auto rounded-xl border border-line bg-soft p-1.5 shadow-2xl"
+      className="drop absolute z-20 max-h-72 w-72 max-w-full overflow-y-auto rounded-xl border border-line bg-soft p-1.5 font-normal tracking-normal text-ink shadow-2xl"
       style={{ top: y + 6, left: `min(${x}px, max(0px, 100% - 18rem))` }}
     >
       {items.map((item, index) => (

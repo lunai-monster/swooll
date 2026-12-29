@@ -3,6 +3,8 @@ import { type Ref, useMemo, useRef } from 'react'
 import { Dither } from '~/components/dither/Dither'
 import type { Media } from '~/features/media/types'
 import { Video } from '~/features/media/Video'
+import { InlineEditor } from '~/features/posts/manage/InlineEditor'
+import { useEditing } from '~/features/posts/manage/useEditing'
 import type { Post } from '~/features/posts/types'
 import { usePostChannel } from '~/features/posts/usePostChannel'
 import { useSession } from '~/features/session/useSession'
@@ -25,14 +27,24 @@ function size(length: number) {
   return 'text-[clamp(1.125rem,min(2.200vw,4dvh),2.250rem)] leading-[1.4] tracking-[-0.01em]'
 }
 
-type Near = { near: Ref<HTMLLIElement> }
+const RICH = 'text-[clamp(1.250rem,min(3vw,4.500dvh),2.750rem)] leading-[1.25] font-medium tracking-[-0.02em]'
+const CAPTION = 'prose text-xl/snug md:text-2xl/snug'
+const isSimple = (text: string) => plain(text) === text && readBlocks(text).every(({ kind }) => kind === 'paragraph')
+const stageLook = (text: string) => (isSimple(text) ? `font-semibold ${size(text.length)}` : RICH)
 
-function TextSlide({ post, near }: { post: Post } & Near) {
+type Shared = { near: Ref<HTMLLIElement>; editing: boolean; start: () => void; stop: () => void }
+
+function TextSlide({ post, near, editing, start, stop }: { post: Post } & Shared) {
   const body = plain(post.body ?? '')
   const blocks = useMemo(() => readBlocks(post.body ?? ''), [post.body])
-  const simple = body === post.body && blocks.every(({ kind }) => kind === 'paragraph')
+  const simple = isSimple(post.body ?? '')
   return (
     <Slide ref={near} morph={`post-${post.id}`} className={darkTone(post.id)}>
+      {editing ? (
+        <div className="flex min-h-0 flex-1 items-center py-6">
+          <InlineEditor post={post} look={stageLook} onDone={stop} />
+        </div>
+      ) : (
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         {simple ? (
         <p
@@ -54,11 +66,12 @@ function TextSlide({ post, near }: { post: Post } & Near) {
           <RichText
             blocks={blocks}
             links={false}
-            className="max-h-full w-full max-w-[60rem] overflow-hidden text-[clamp(1.250rem,min(3vw,4.500dvh),2.750rem)] leading-[1.25] font-medium tracking-[-0.02em]"
+            className={`max-h-full w-full max-w-[60rem] overflow-hidden ${RICH}`}
           />
         )}
       </Link>
-      <Byline post={post} />
+      )}
+      <Byline post={post} onEdit={start} />
     </Slide>
   )
 }
@@ -82,7 +95,7 @@ function Photos({ post, media }: { post: Post; media: Media[] }) {
   )
 }
 
-function MediaSlide({ post, media, near }: { post: Post; media: Media[] } & Near) {
+function MediaSlide({ post, media, near, editing, start, stop }: { post: Post; media: Media[] } & Shared) {
   return (
     <Slide ref={near} className="gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8">
       <div className="min-h-0 flex-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -90,7 +103,7 @@ function MediaSlide({ post, media, near }: { post: Post; media: Media[] } & Near
       </div>
       <div className="grid gap-6 lg:col-start-1 lg:row-start-1 lg:self-end">
         {post.workout && <Lift workout={post.workout} className="figure block text-6xl lg:text-7xl" />}
-        {post.body && (
+        {editing ? <InlineEditor post={post} look={() => CAPTION} onDone={stop} /> : post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
             <p className="line-clamp-3 pb-[0.1em] prose text-xl/snug lg:line-clamp-6 lg:text-[clamp(1.750rem,3.300vw,4rem)]/[1.1] lg:font-semibold lg:tracking-[-0.03em]">
               {plain(post.body)}
@@ -98,12 +111,12 @@ function MediaSlide({ post, media, near }: { post: Post; media: Media[] } & Near
           </Link>
         )}
       </div>
-      <Byline post={post} />
+      <Byline post={post} onEdit={start} />
     </Slide>
   )
 }
 
-function WorkoutSlide({ post, workout, near }: { post: Post; workout: Workout } & Near) {
+function WorkoutSlide({ post, workout, near, editing, start, stop }: { post: Post; workout: Workout } & Shared) {
   const heaviest = Math.max(0, ...workout.sets.map((set) => set.weight_kg))
   return (
     <Slide ref={near} morph={`workout-${workout.id}`}>
@@ -120,7 +133,7 @@ function WorkoutSlide({ post, workout, near }: { post: Post; workout: Workout } 
       <div className="grid flex-1 content-end gap-5 pb-6 lg:grid-cols-2 lg:items-end lg:gap-8">
         <div className="grid gap-5">
         <Lift workout={workout} className={`${NUMBER} mt-3`} />
-        {post.body && (
+        {editing ? <InlineEditor post={post} look={() => CAPTION} onDone={stop} /> : post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
             <p className="line-clamp-3 max-w-[26em] prose text-xl/snug md:text-3xl/snug">
               {plain(post.body)}
@@ -130,7 +143,7 @@ function WorkoutSlide({ post, workout, near }: { post: Post; workout: Workout } 
         </div>
         <Bars workout={workout} />
       </div>
-      <Byline post={post} />
+      <Byline post={post} onEdit={start} />
     </Slide>
   )
 }
@@ -139,8 +152,9 @@ export function PostSlide({ post }: { post: Post }) {
   const ref = useRef<HTMLLIElement>(null)
   const near = useNearby(ref)
   usePostChannel(post.id, near)
+  const shared = { post, near: ref, ...useEditing(post.id, post.body) }
   const media = post.media.filter((item) => item.url)
-  if (media.length > 0) return <MediaSlide post={post} near={ref} media={media} />
-  if (post.workout) return <WorkoutSlide post={post} near={ref} workout={post.workout} />
-  return <TextSlide post={post} near={ref} />
+  if (media.length > 0) return <MediaSlide {...shared} media={media} />
+  if (post.workout) return <WorkoutSlide {...shared} workout={post.workout} />
+  return <TextSlide {...shared} />
 }

@@ -18,7 +18,14 @@ function caption(length: number) {
 
 const SIZES = { headline, caption, structured: () => 'text-lg/[1.5] @xl:text-xl/[1.5]' }
 
-export function EntryText({ text, size, expanded = false }: { text: string; size: 'headline' | 'caption'; expanded?: boolean }) {
+type Size = 'headline' | 'caption'
+
+export function lookOf(text: string, size: Size) {
+  const structured = readBlocks(text).some(({ kind }) => kind !== 'paragraph')
+  return SIZES[structured ? 'structured' : size](plain(text).length)
+}
+
+export function EntryText({ text, size, expanded = false }: { text: string; size: Size; expanded?: boolean }) {
   const { t } = useSession()
   const [whole, setWhole] = useState(expanded)
   const { blocks, length } = useMemo(() => ({ blocks: readBlocks(text), length: plain(text).length }), [text])

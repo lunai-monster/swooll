@@ -25,6 +25,8 @@
 
 @layer base {
   html {
+    --fore: var(--color-ink);
+    --back: var(--color-page);
     background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -126,22 +128,39 @@ html:has(.list) #top { background: var(--color-page); }
   border-radius: 1.500rem;
 }
 
+@utility tinted {
+  --color-ink: var(--fore);
+  --color-glow: var(--fore);
+  --color-page: var(--back);
+  --color-mute: color-mix(in oklab, var(--fore) 72%, transparent);
+  --color-line: color-mix(in oklab, var(--fore) 18%, transparent);
+  --color-volt: color-mix(in oklab, var(--fore) 24%, transparent);
+}
+
 @utility tone-volt {
+  --fore: white;
+  --back: var(--color-volt);
   color: white;
   background: var(--color-volt);
 }
 
 @utility tone-night {
+  --fore: var(--color-ink);
+  --back: var(--color-card);
   color: var(--color-ink);
   background: var(--color-card);
 }
 
 @utility tone-glow {
+  --fore: var(--color-page);
+  --back: var(--color-glow);
   color: var(--color-page);
   background: var(--color-glow);
 }
 
 @utility tone-ice {
+  --fore: #10238a;
+  --back: var(--color-ice);
   color: #10238a;
   background: var(--color-ice);
 }
