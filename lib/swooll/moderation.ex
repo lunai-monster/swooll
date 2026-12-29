@@ -1,6 +1,6 @@
 defmodule Swooll.Moderation do
   import Ecto.Query
-  alias Swooll.{Accounts, Chat, Events, Feed, Gyms, Page, RateLimiter, Repo}
+  alias Swooll.{Accounts, Chat, Events, Feed, Floor, Gyms, Page, RateLimiter, Repo}
   alias Swooll.Accounts.User
   alias Swooll.Moderation.{Decision, Report}
 
@@ -81,6 +81,20 @@ defmodule Swooll.Moderation do
     end
   end
 
+  defp find_target(user, :circle, id) do
+    with {:ok, %{user_id: owner_id} = circle} when owner_id != nil <- Floor.fetch_circle(user, id) do
+      {:ok, owner_id, %{"body" => circle.title}}
+    else
+      {:ok, _ownerless} -> {:error, :not_found}
+      error -> error
+    end
+  end
+
+  defp find_target(user, :remark, id) do
+    with {:ok, remark} <- Floor.fetch_remark(user, id),
+         do: {:ok, remark.user_id, %{"body" => remark.body}}
+  end
+
   defp find_target(_user, :user, id) do
     with {:ok, target} <- Repo.fetch(User, id) do
       snapshot = %{"username" => target.username, "name" => target.name, "bio" => target.bio}
@@ -126,6 +140,8 @@ defmodule Swooll.Moderation do
   defp remove(:post, id), do: Feed.remove_post(id)
   defp remove(:comment, id), do: Feed.remove_comment(id)
   defp remove(:message, id), do: Chat.remove_message(id)
+  defp remove(:circle, id), do: Floor.remove_circle(id)
+  defp remove(:remark, id), do: Floor.remove_remark(id)
 
   defp close(moderator, report, decision) do
     Repo.update_all(open_reports(report),

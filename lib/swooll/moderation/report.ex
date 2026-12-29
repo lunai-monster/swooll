@@ -2,7 +2,7 @@ defmodule Swooll.Moderation.Report do
   use Swooll.Schema
 
   schema "reports" do
-    field :target_kind, Ecto.Enum, values: [:post, :comment, :message, :user]
+    field :target_kind, Ecto.Enum, values: [:post, :comment, :message, :circle, :remark, :user]
     field :target_id, Ecto.UUID
 
     field :reason, Ecto.Enum,
