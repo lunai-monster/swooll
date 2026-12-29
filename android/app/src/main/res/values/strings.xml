@@ -154,6 +154,8 @@
     <string name="notifications_none">Nothing new.</string>
     <string name="notif_respect">%1$s respected your post</string>
     <string name="notif_comment">%1$s commented on your post</string>
+    <string name="notif_reply">%1$s replied to you</string>
+    <string name="notif_mention">%1$s mentioned you</string>
     <string name="notif_follow">%1$s started following you</string>
     <string name="settings">Settings</string>
     <string name="settings_photo">Change photo</string>

@@ -226,6 +226,8 @@ fun NotificationsScreen(nav: Navigator) {
             val label = when (item.kind) {
                 "respect" -> R.string.notif_respect
                 "comment" -> R.string.notif_comment
+                "remark_reply" -> R.string.notif_reply
+                "remark_mention" -> R.string.notif_mention
                 else -> R.string.notif_follow
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {

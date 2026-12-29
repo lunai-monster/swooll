@@ -153,6 +153,8 @@
     <string name="notifications_none">Nada nuevo.</string>
     <string name="notif_respect">%1$s le dio respeto a tu publicación</string>
     <string name="notif_comment">%1$s comentó tu publicación</string>
+    <string name="notif_reply">%1$s te respondió</string>
+    <string name="notif_mention">%1$s te mencionó</string>
     <string name="notif_follow">%1$s empezó a seguirte</string>
     <string name="settings">Configuración</string>
     <string name="settings_photo">Cambiar foto</string>
