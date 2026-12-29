@@ -104,9 +104,11 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await page.getByRole('button', { name: 'Seguir' }).click()
   await expect(page.getByRole('button', { name: 'Seguindo' })).toBeEnabled()
   await expect(page.getByText('1 seguidor', { exact: true })).toBeVisible()
+  await shot(page, 'profile')
+  await page.getByRole('link', { name: 'Hoje a barra subiu fácil.' }).click()
+  await expect(page).toHaveURL(new RegExp(`/p/${post.id}$`))
   await page.getByRole('button', { name: 'Respeito 0' }).click()
   await expect(page.getByRole('button', { name: 'Respeito 1' })).toBeEnabled()
-  await shot(page, 'profile')
 
   await page.getByRole('link', { name: 'Início', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Treinando agora' })).toBeVisible()
@@ -114,8 +116,9 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await expect(page.getByText('Hoje a barra subiu fácil.')).toBeVisible()
   await shot(page, 'feed')
   await page.getByRole('link', { name: 'Explorar', exact: true }).click()
-  await expect(page).toHaveURL(/explore$/)
+  await expect(page.getByRole('heading', { name: 'Explorar' })).toBeAttached()
   await expect(page.getByText('Hoje a barra subiu fácil.').first()).toBeVisible()
+  await shot(page, 'explore')
 
   await page.goto(`/w/${workout.id}`)
   await expect(page.getByText('1 assistindo')).toBeVisible()
@@ -131,7 +134,7 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await expect(page.getByText('Ao vivo')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Sair' }).click()
-  await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeVisible()
   await page.getByLabel('Idioma').selectOption('es')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrena en compañía, en vivo.')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
