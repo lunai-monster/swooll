@@ -45,7 +45,9 @@ test.afterAll(async () => {
 
 test('a visitor reads public pages, signs up and cheers live', async ({ page, context }) => {
   const problems: string[] = []
-  page.on('pageerror', (error) => problems.push(error.message))
+  page.on('pageerror', ({ message }) => {
+    if (message !== 'Transition was skipped. New ViewTransition started') problems.push(message)
+  })
   page.on('console', (message) => {
     if (message.type() === 'error' && !message.text().includes('404')) problems.push(message.text())
   })
@@ -111,6 +113,16 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await page.getByRole('button', { name: 'Respeito 0' }).click()
   await expect(page.getByRole('button', { name: 'Respeito 1' })).toBeEnabled()
 
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel('Escreva um comentário').fill('Que série bonita!')
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page.getByText('Que série bonita!')).toBeVisible()
+  expect((await api('GET', '/notifications', lifter.token)).map((item: { kind: string }) => item.kind)).toEqual([
+    'comment',
+    'respect',
+    'follow',
+  ])
+
   await page.getByRole('link', { name: 'Início', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Treinando agora' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Bia Souza 120 kg × 5' })).toBeVisible()
@@ -134,8 +146,28 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await api('POST', `/workouts/${workout.id}/finish`, lifter.token)
   await expect(page.getByText('Ao vivo')).toHaveCount(0)
 
+  await page.getByRole('link', { name: 'Criar', exact: true }).click()
+  await page.getByLabel('Nome do treino').fill('Primeiro treino')
+  await page.getByRole('button', { name: 'Começar treino' }).click()
+  await expect(page).toHaveURL(/\/w\//)
+  await page.getByLabel('Exercício').selectOption(exercise.id)
+  await page.getByRole('button', { name: 'Aumentar Carga (kg)' }).click()
+  await page.getByRole('button', { name: 'Registrar série' }).click()
+  await expect(page.getByText('22,5 kg× 8')).toBeVisible()
+  await shot(page, 'logger')
+  await page.getByRole('button', { name: 'Finalizar treino' }).click()
+  await page.getByRole('button', { name: 'Publicar treino' }).click()
+  await expect(page).toHaveURL(/\/p\//)
+
+  await page.goto('/settings')
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible()
+  await page.getByLabel('Bio').fill('Começando hoje.')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Salvo')).toBeVisible()
   await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeVisible()
+  await page.waitForLoadState('networkidle')
   await page.getByLabel('Idioma').selectOption('es')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrena en compañía, en vivo.')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
