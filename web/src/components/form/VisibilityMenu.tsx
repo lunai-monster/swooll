@@ -38,7 +38,7 @@ export function VisibilityMenu({ value, onChange, className = '' }: Props) {
         aria-label={t('create.who')}
         onBeforeToggle={(event) => {
           const opening = event.newState === 'open'
-          if (opening && trigger.current) setSpot(anchor(trigger.current.getBoundingClientRect(), 232, 320))
+          if (opening && trigger.current) setSpot(anchor(trigger.current.getBoundingClientRect(), 248, 320))
           setOpen(opening)
         }}
         style={spot}

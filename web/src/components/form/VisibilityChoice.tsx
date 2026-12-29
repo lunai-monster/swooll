@@ -67,7 +67,7 @@ export function VisibilityChoice({ value, onChange }: { value: string; onChange:
             )
           })}
         </div>
-        <div className="grid px-3 pt-0.5 pb-3 text-center text-sm text-mute" aria-live="polite">
+        <div className="grid px-3 pt-2.5 pb-4 text-center text-sm text-mute" aria-live="polite">
           {VISIBILITIES.map((key, index) => (
             <span
               key={key}
