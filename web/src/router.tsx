@@ -17,7 +17,12 @@ export function getRouter() {
     defaultErrorComponent: Broken,
     defaultNotFoundComponent: Missing,
   })
-  if (typeof document !== 'undefined') router.startViewTransition = travel
+  if (typeof document !== 'undefined')
+    router.startViewTransition = (change) => {
+      const still = router.shouldViewTransition === false
+      router.shouldViewTransition = undefined
+      return still ? change() : travel(change)
+    }
   setupRouterSsrQueryIntegration({ router, queryClient })
   return router
 }
