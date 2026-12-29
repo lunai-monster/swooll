@@ -80,7 +80,7 @@ export function Composer({ compact = false }: { compact?: boolean }) {
         onChange={(event) => setBody(event.target.value)}
         className={
           compact
-            ? 'field-sizing-content max-h-72 w-full resize-none bg-transparent py-2 text-2xl/snug font-medium tracking-[-0.03em] outline-none placeholder:text-mute'
+            ? 'field-sizing-content max-h-72 w-full resize-none bg-transparent py-2 text-xl/normal prose outline-none placeholder:text-mute'
             : `${INPUT} resize-y py-3.5 text-xl/snug`
         }
       />

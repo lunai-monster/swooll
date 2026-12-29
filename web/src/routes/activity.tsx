@@ -27,7 +27,7 @@ function Activity() {
   }, [client, newest])
   return (
     <div className="px-4 pt-24 pb-12 md:px-8 md:pt-28">
-      <h1 className="display mb-8 text-[clamp(3.500rem,11vw,10rem)]">{t('nav.activity')}</h1>
+      <h1 className="display mb-8 text-headline">{t('nav.activity')}</h1>
       {data.length === 0 && <p className="max-w-[34ch] text-2xl/snug">{t('activity.empty')}</p>}
       <ul className="divide-y divide-line">
         {data.map((item) => {

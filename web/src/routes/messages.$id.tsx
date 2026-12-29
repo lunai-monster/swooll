@@ -73,7 +73,7 @@ function Thread() {
       </header>
       <ol ref={list} aria-live="polite" className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-6 md:px-8">
         {messages.length === 0 && people[0] && (
-          <li className="display my-auto max-w-[10ch] text-6xl">{t('chat.first', { name: people[0].name })}</li>
+          <li className="display my-auto max-w-[14ch] text-section">{t('chat.first', { name: people[0].name })}</li>
         )}
         {messages.map((message) => {
           const mine = message.user.id === account?.id

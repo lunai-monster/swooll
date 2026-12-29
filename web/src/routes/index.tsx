@@ -49,7 +49,7 @@ function LiveTag() {
         </h2>
         <LiveBadge />
       </header>
-      <p className="led mt-6 text-8xl"><Load value={weight(pick(last, unit), unit, locale)} /></p>
+      <p className="figure mt-6 text-8xl"><Load value={weight(pick(last, unit), unit, locale)} /></p>
       <div role="group" aria-label={t('workout.cheer')} className="mt-6 grid grid-cols-4 gap-2">
         {CHEERS.map((emoji) => (
           <button
@@ -131,16 +131,16 @@ function Tour() {
         <li className="@container relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-card">
           <Dither kind="vortex" seed="sample" level={0.6} clear="bottom" moving className="absolute inset-0 -z-10" />
           <p className="px-[6cqw] text-[6cqw] font-medium">{t('live.squat')}</p>
-          <p className="led px-[6cqw] pb-[6cqw] text-[24cqw]">
+          <p className="figure px-[6cqw] pb-[6cqw] text-[20cqw]">
             <Load value={weight(pick(last, unit), unit, locale)} />
           </p>
         </li>
       </ul>
-      <h2 className="display mt-20 mb-10 max-w-[12ch] text-[clamp(3.200rem,8.500vw,8.500rem)] md:mt-32">{t('tour.title')}</h2>
+      <h2 className="display mt-20 mb-10 max-w-[12ch] text-hero md:mt-32">{t('tour.title')}</h2>
       <dl className="divide-y divide-line border-y border-line">
         {FEATURES.map((key) => (
           <div key={key} className="grid items-baseline gap-x-10 gap-y-2 py-7 md:grid-cols-[3fr_2fr]">
-            <dt className="text-3xl/tight font-medium tracking-[-0.04em] md:text-5xl">{t(`tour.${key}`)}</dt>
+            <dt className="title text-2xl md:text-3xl">{t(`tour.${key}`)}</dt>
             <dd className="max-w-[44ch] text-lg/snug text-mute">{t(`tour.${key}Body`)}</dd>
           </div>
         ))}
@@ -162,7 +162,7 @@ function Welcome() {
         />
         <div className="grid items-end gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
-            <h1 className="display -ml-[0.05em] max-w-[8ch] text-[clamp(4rem,10vw,10.500rem)]">{t('hero.title')}</h1>
+            <h1 className="display max-w-[8ch] text-hero">{t('hero.title')}</h1>
             <div className="mt-8 flex flex-col items-start gap-x-8 gap-y-5 lg:flex-row lg:items-center">
               <Link to="/signup" className="btn btn-white min-h-13 px-7 text-lg">
                 {t('hero.join')}
@@ -175,13 +175,13 @@ function Welcome() {
       </section>
       <div className="grid gap-3 px-4 pb-4 md:px-8 md:pb-8 lg:grid-cols-12">
         <section className="flex min-h-120 flex-col justify-between gap-10 rounded-card bg-ice p-6 text-page lg:col-span-7">
-          <h2 className="display max-w-[11ch] text-5xl md:text-7xl">{t('live.title')}</h2>
+          <h2 className="display max-w-[11ch] text-section">{t('live.title')}</h2>
           <SetBars sets={EXAMPLE} top={pick(EXAMPLE.at(-1)!, unit)} unit={unit} className="h-60" />
         </section>
         <Privacy />
         <section className="relative isolate grid min-h-110 overflow-hidden rounded-card bg-volt lg:col-span-12 lg:grid-cols-2">
           <div className="flex flex-col justify-between gap-8 p-6">
-            <h2 className="display max-w-[11ch] text-5xl md:text-7xl">{t('gym.title')}</h2>
+            <h2 className="display max-w-[11ch] text-section">{t('gym.title')}</h2>
             <p className="max-w-[40ch] text-xl/snug">{t('gym.body')}</p>
           </div>
           <div className="relative min-h-80">

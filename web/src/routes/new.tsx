@@ -36,7 +36,7 @@ function Train() {
     <section className="relative isolate flex flex-col justify-end gap-7 overflow-hidden px-4 pt-72 pb-8 md:px-8 lg:min-h-dvh">
       <Dither kind="rays" seed="train" level={0.7} at={[0.7, 0.34]} bright moving clear="bottom top" className="absolute inset-0 -z-10" />
       <div>
-        <h2 className="display text-[clamp(3.500rem,7.500vw,8rem)]">{t('create.train')}</h2>
+        <h2 className="display text-hero">{t('create.train')}</h2>
         <p className="mt-4 max-w-[38ch] text-lg/snug">
           {running ? t('create.running', { title: running.title ?? t('workout.untitled') }) : t('create.trainBody')}
         </p>
@@ -72,7 +72,7 @@ function Create() {
       <h1 className="sr-only">{t('nav.new')}</h1>
       <Train />
       <section className="flex flex-col justify-end gap-5 px-4 pt-14 pb-8 md:px-8 lg:pt-28">
-        <h2 className="display text-[clamp(3rem,5vw,5rem)]">{t('create.post')}</h2>
+        <h2 className="display text-section">{t('create.post')}</h2>
         <Composer />
       </section>
     </div>

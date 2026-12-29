@@ -15,7 +15,7 @@ export function Logo() {
         <path d="M16 5a11 11 0 1 1-11 11" />
         <path d="M16 11.500a4.500 4.500 0 1 1-4.500 4.500" />
       </svg>
-      <span className="text-2xl font-semibold tracking-[-0.03em]">Swooll</span>
+      <span className="text-2xl font-semibold tracking-[-0.025em]">Swooll</span>
     </span>
   )
 }

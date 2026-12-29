@@ -37,7 +37,7 @@ function PostPage() {
     <div className="grid w-full items-start gap-x-12 gap-y-8 px-4 pt-24 pb-12 md:px-8 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)]">
       <PostCard post={data.post} open />
       <section>
-        <h2 className="display text-5xl">{t('post.comments')}</h2>
+        <h2 className="display text-section">{t('post.comments')}</h2>
         <div className="mt-6 grid gap-8">
           <CommentForm id={id} />
           <CommentList comments={data.comments} />

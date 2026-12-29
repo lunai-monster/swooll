@@ -119,13 +119,13 @@ export const tone = (seed: string) =>
 export function Words({ text, className }: { text: string; className: string }) {
   const size =
     text.length <= 45
-      ? 'text-[max(1rem,13.500cqw)] leading-[0.94]'
+      ? 'text-[max(1.050rem,11cqw)] leading-[1.1]'
       : text.length <= 100
-        ? 'text-[max(0.95rem,10cqw)] leading-[0.98]'
-        : 'text-[max(0.85rem,8cqw)] leading-[1.04]'
+        ? 'text-[max(1rem,8.500cqw)] leading-[1.16]'
+        : 'text-[max(0.95rem,6.800cqw)] leading-[1.24]'
   return (
     <div className={`@container flex flex-col justify-between overflow-hidden rounded-card ${className}`}>
-      <p className={`line-clamp-6 m-[7cqw] pb-[0.15em] font-medium tracking-[-0.05em] text-pretty break-words ${size}`}>{text}</p>
+      <p className={`line-clamp-6 m-[7cqw] pb-[0.1em] prose tracking-[-0.022em] ${size}`}>{text}</p>
     </div>
   )
 }

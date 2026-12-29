@@ -49,7 +49,7 @@ function Live({ live }: { live: Workout[] }) {
                   <span className="truncate">{workout.user.name}</span>
                 </span>{' '}
                 <span>
-                  <span className="led block text-4xl">
+                  <span className="figure block text-4xl">
                     {last ? <Load value={weight(pick(last, unit), unit, locale)} /> : (workout.title ?? t('workout.untitled'))}
                   </span>
                   {last && (
@@ -131,7 +131,7 @@ function Lifted({ workout }: { workout: Workout }) {
       </span>
       {best && (
         <>
-          <span className="led mt-4 mb-5 block text-7xl md:text-8xl">
+          <span className="figure mt-3 mb-5 block text-6xl md:text-7xl">
             <Load value={weight(pick(best, unit), unit, locale)} />
           </span>
           <SetBars sets={sets.slice(-4)} top={pick(best, unit)} unit={unit} className="h-28" />
@@ -147,13 +147,13 @@ function Body({ text }: { text: string }) {
   const long = text.length > 420
   const size =
     text.length <= 90
-      ? 'text-[1.750rem] leading-[1.12] tracking-[-0.04em] md:text-4xl/[1.08]'
+      ? 'text-[1.375rem]/[1.35] md:text-[1.625rem]/[1.35]'
       : text.length <= 220
-        ? 'text-2xl/[1.2] tracking-[-0.03em]'
-        : 'text-lg/relaxed'
+        ? 'text-xl/[1.45]'
+        : 'text-[1.063rem]/[1.6]'
   return (
     <div>
-      <p className={`font-medium text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size} ${long && !open ? 'line-clamp-6' : ''}`}>
+      <p className={`prose whitespace-pre-line ${size} ${long && !open ? 'line-clamp-6' : ''}`}>
         {text}
       </p>
       {long && !open && (

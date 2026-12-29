@@ -33,7 +33,7 @@ function useStoreAccount() {
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid content-start gap-5 rounded-card border border-line p-5 md:p-6">
-      <h2 className="text-2xl font-medium tracking-tight">{title}</h2>
+      <h2 className="text-2xl title">{title}</h2>
       {children}
     </section>
   )
@@ -149,7 +149,7 @@ function SettingsPage() {
   if (!account) return null
   return (
     <div className="px-4 pt-24 pb-12 md:px-8 md:pt-28">
-      <h1 className="display mb-8 text-[clamp(3.500rem,11vw,10rem)]">{t('nav.settings')}</h1>
+      <h1 className="display mb-8 text-headline">{t('nav.settings')}</h1>
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_26rem]">
         <ProfileForm account={account} />
         <div className="grid gap-3">

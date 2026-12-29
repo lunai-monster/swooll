@@ -35,7 +35,7 @@ export function Load({ value }: { value: string }) {
   return (
     <>
       {amount}
-      {unit && <span className="text-[0.5em] tracking-[-0.1em]">{unit}</span>}
+      {unit && <span className="ml-[0.04em] text-[0.42em] font-medium tracking-[-0.01em] opacity-75">{unit}</span>}
     </>
   )
 }
@@ -97,7 +97,7 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
         <span className="line-clamp-1 text-[max(0.8rem,4.500cqw)] font-medium">
           {best?.exercise.name ?? workout.title ?? t('workout.untitled')}
         </span>
-        <span className="led mt-[1cqw] block text-[26cqw]">
+        <span className="figure mt-[1cqw] block text-[21cqw]">
           <Load value={weight(best ? pick(best, unit) : volume(workout, unit), unit, locale)} />
         </span>
       </span>
@@ -108,7 +108,7 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
 export function Figure({ value, label }: { value: string; label: string }) {
   return (
     <span className="flex flex-col gap-0.5">
-      <span className="led text-4xl" suppressHydrationWarning>
+      <span className="figure text-3xl" suppressHydrationWarning>
         <Load value={value} />
       </span>{' '}
       <span className="text-sm opacity-80">{label}</span>

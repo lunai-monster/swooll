@@ -10,7 +10,6 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/doto": "^6.0.0",
     "@fontsource-variable/host-grotesk": "^6.0.0",
     "@tanstack/react-query": "5.109.0",
     "@tanstack/react-router": "1.172.1",

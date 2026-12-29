@@ -38,7 +38,7 @@ export function Discover() {
   const wanted = useDeferredValue(term.trim())
   return (
     <div className="px-4 pt-24 pb-12 md:px-8 md:pt-28">
-      <h1 className="display mb-8 text-[clamp(3.500rem,11vw,10rem)]">{t('nav.explore')}</h1>
+      <h1 className="display mb-8 text-headline">{t('nav.explore')}</h1>
       <Search label={t('search.people')} value={term} onChange={setTerm} />
       <div className="mt-6">
         {wanted ? (

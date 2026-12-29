@@ -117,7 +117,7 @@ function ProfilePage() {
             {account && account.id !== profile.id && <MessageButton username={profile.username} />}
           </div>
           <h1
-            className={`display mt-8 -ml-[0.04em] break-words ${profile.name.length > 16 ? 'text-[clamp(3rem,8vw,7.500rem)]' : 'text-[clamp(4rem,13vw,12.500rem)]'}`}
+            className={`display mt-8 break-words ${profile.name.length > 16 ? 'text-headline' : 'text-hero'}`}
           >
             {profile.name}
           </h1>
@@ -135,7 +135,7 @@ function ProfilePage() {
                   <span className="min-w-0 text-sm text-mute">
                     <span className="block truncate text-base text-ink">{record.exercise.name}</span>× {record.reps}
                   </span>
-                  <span className="led text-4xl"><Load value={weight(pick(record, unit), unit, locale)} />
+                  <span className="figure text-4xl"><Load value={weight(pick(record, unit), unit, locale)} />
                   </span>
                 </li>
               ))}
@@ -155,7 +155,7 @@ function ProfilePage() {
               aria-selected={tab === value}
               aria-controls="panel"
               onClick={() => setTab(value)}
-              className="flex min-h-12 items-center gap-2.5 text-2xl font-medium tracking-tight text-mute hover:text-ink aria-selected:text-ink"
+              className="flex min-h-12 items-center gap-2.5 text-2xl title text-mute hover:text-ink aria-selected:text-ink"
             >
               {t(`profile.${value}`)}
             </button>

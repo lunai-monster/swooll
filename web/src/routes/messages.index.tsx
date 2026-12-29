@@ -7,7 +7,7 @@ function Pick() {
   const { t } = useSession()
   return (
     <section className="flex items-end p-8 max-md:hidden">
-      <p className="display max-w-[10ch] text-6xl">{t('chat.pick')}</p>
+      <p className="display max-w-[14ch] text-section">{t('chat.pick')}</p>
     </section>
   )
 }

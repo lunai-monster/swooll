@@ -47,11 +47,11 @@ function GymPage() {
         />
         <div>
           <p className="text-xl">{[gym.city, gym.region].filter(Boolean).join(', ')}</p>
-          <h1 className="display mt-2 max-w-[12ch] text-[clamp(3.200rem,8vw,8rem)] break-words">{gym.name}</h1>
+          <h1 className="display mt-2 max-w-[12ch] text-hero break-words">{gym.name}</h1>
         </div>
         <div className="flex flex-wrap items-end gap-x-10 gap-y-6">
           <p>
-            <span className="led block text-8xl">{gym.active_count}</span>
+            <span className="figure block text-8xl">{gym.active_count}</span>
             <span className="mt-2 block">{t('gyms.here', { count: gym.active_count })}</span>
           </p>
           <div className="max-w-xs">

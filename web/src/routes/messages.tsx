@@ -21,7 +21,7 @@ function Messages() {
   return (
     <div className="grid flex-1 pt-18 md:h-dvh md:grid-cols-[22rem_minmax(0,1fr)]">
       <section className={`flex min-h-0 flex-col overflow-y-auto border-line px-4 md:border-r md:px-8 ${open ? 'max-md:hidden' : ''}`}>
-        <h1 className="display py-6 text-5xl">{t('nav.messages')}</h1>
+        <h1 className="display py-6 text-4xl">{t('nav.messages')}</h1>
         {conversations.length === 0 && <p className="text-lg text-mute">{t('chat.empty')}</p>}
         <ul className="-mx-3 grid gap-1 pb-6">
           {conversations.map((conversation) => {

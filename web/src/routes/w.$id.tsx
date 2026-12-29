@@ -126,7 +126,7 @@ function WorkoutPage() {
               </span>
               {shown.is_pr && <PrBadge />}
             </p>
-            <p key={shown.id} className="led land mt-2 -ml-[0.04em] text-[clamp(5.500rem,17vw,17rem)]">
+            <p key={shown.id} className="figure land mt-2 text-score">
               <Load value={weight(pick(shown, unit), unit, locale)} />
               <span className="mt-[0.5em] block text-[0.32em]">× {shown.reps}</span>
             </p>
@@ -135,7 +135,7 @@ function WorkoutPage() {
             </div>
           </>
         ) : (
-          <p className="display max-w-[14ch] text-[clamp(2.500rem,6vw,6rem)]">
+          <p className="display max-w-[14ch] text-headline">
             {workout.live ? t('workout.waiting') : t('workout.empty')}
           </p>
         )}

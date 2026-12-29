@@ -13,7 +13,7 @@ import { More } from './More'
 import { art, Byline, tone } from './Post'
 import { Load } from './Workout'
 
-const NUMBER = 'led block text-[clamp(5rem,min(17vw,30dvh),16rem)]'
+const NUMBER = 'figure block text-score'
 
 function Slide({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
@@ -66,10 +66,10 @@ function LiveSlide({ workout }: { workout: Workout }) {
 }
 
 function size(length: number) {
-  if (length <= 70) return 'text-[clamp(3.2rem,min(8.500vw,15dvh),9rem)] leading-[0.94] tracking-[-0.055em]'
-  if (length <= 160) return 'text-[clamp(2.4rem,min(6vw,11dvh),6.500rem)] leading-[0.98] tracking-[-0.05em]'
-  if (length <= 400) return 'text-[clamp(1.500rem,min(3.200vw,5.500dvh),3.200rem)] leading-[1.12] tracking-[-0.035em]'
-  return 'text-[clamp(1.200rem,min(2.200vw,3.600dvh),2.100rem)] leading-[1.25] tracking-[-0.02em]'
+  if (length <= 70) return 'text-[clamp(2.500rem,min(6.200vw,11dvh),6.500rem)] leading-[1.08] tracking-[-0.03em]'
+  if (length <= 160) return 'text-[clamp(2rem,min(4.400vw,8dvh),4.500rem)] leading-[1.14] tracking-[-0.026em]'
+  if (length <= 400) return 'text-[clamp(1.375rem,min(2.500vw,4.600dvh),2.500rem)] leading-[1.32] tracking-[-0.016em]'
+  return 'text-[clamp(1.125rem,min(1.700vw,3.200dvh),1.625rem)] leading-[1.5] tracking-[-0.01em]'
 }
 
 function TextSlide({ post }: { post: Post }) {
@@ -78,7 +78,7 @@ function TextSlide({ post }: { post: Post }) {
     <Slide className={tone(post.id)}>
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         <p
-          className={`line-clamp-[12] max-w-[22em] pb-[0.15em] font-medium text-pretty whitespace-pre-line break-words ${size(body.length)} ${body.length <= 160 ? 'lg:max-w-[14em]' : ''}`}
+          className={`line-clamp-[12] max-w-[22em] pb-[0.1em] prose whitespace-pre-line ${size(body.length)} ${body.length <= 160 ? 'lg:max-w-[18em]' : ''}`}
         >
           {body}
         </p>
@@ -139,10 +139,10 @@ function MediaSlide({ post, media }: { post: Post; media: Media[] }) {
         <Photos post={post} media={media} />
       </div>
       <div className="grid gap-6 lg:col-start-1 lg:row-start-1 lg:self-center">
-        {post.workout && <Lift workout={post.workout} className="led block text-6xl lg:text-8xl" />}
+        {post.workout && <Lift workout={post.workout} className="figure block text-6xl lg:text-7xl" />}
         {post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
-            <p className="line-clamp-3 pb-[0.15em] text-2xl/tight font-medium tracking-[-0.04em] text-pretty break-words lg:line-clamp-6 lg:text-[clamp(2.500rem,4.200vw,4.500rem)] lg:leading-[1]">
+            <p className="line-clamp-3 pb-[0.1em] prose text-xl/snug lg:line-clamp-6 lg:text-[clamp(1.750rem,2.800vw,3rem)]/[1.2]">
               {post.body}
             </p>
           </Link>
@@ -170,7 +170,7 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
         <Lift workout={workout} className={`${NUMBER} mt-3`} />
         {post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
-            <p className="line-clamp-3 max-w-[26em] text-2xl/tight font-medium tracking-[-0.035em] text-pretty break-words md:text-4xl/tight">
+            <p className="line-clamp-3 max-w-[26em] prose text-xl/snug md:text-3xl/snug">
               {post.body}
             </p>
           </Link>
@@ -201,7 +201,7 @@ export function StageFeed() {
       <ul ref={list} className="feed">
         {posts.length === 0 || suggested ? (
           <Slide className="justify-end gap-8">
-            <p className="max-w-[16em] text-[clamp(2.200rem,min(5vw,9dvh),5rem)] leading-none font-medium tracking-[-0.05em] text-pretty">
+            <p className="max-w-[16em] display text-section">
               {suggested && posts.length > 0 ? t('home.suggested') : t('home.empty')}
             </p>
             <Link to="/explore" className="btn btn-white min-h-13 self-start px-7 text-lg">
