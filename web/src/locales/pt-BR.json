@@ -209,7 +209,8 @@
     "none": "Nenhuma academia encontrada.",
     "note": "Seus seguidores veem você aqui. Termina sozinho depois de 3 horas.",
     "now": "Academias agora",
-    "other": "Outras academias"
+    "other": "Outras academias",
+    "calm": "Ninguém por aqui agora"
   },
   "chat": {
     "empty": "Nenhuma conversa ainda. Abra o perfil de alguém e mande uma mensagem.",
@@ -226,7 +227,17 @@
     "comment": "comentou no seu post",
     "empty": "Nada ainda. Respeitos, comentários e novos seguidores aparecem aqui.",
     "remark_reply": "respondeu você nas Rodas",
-    "remark_mention": "mencionou você nas Rodas"
+    "remark_mention": "mencionou você nas Rodas",
+    "fresh": "Novas",
+    "seen": "Antes",
+    "more_one": "mais {{count}}",
+    "more_other": "mais {{count}}",
+    "more_many": "mais {{count}}",
+    "follow_all": "começaram a seguir você",
+    "respect_all": "respeitaram seu post",
+    "comment_all": "comentaram no seu post",
+    "remark_reply_all": "responderam você nas Rodas",
+    "remark_mention_all": "mencionaram você nas Rodas"
   },
   "settings": {
     "edit": "Editar perfil",

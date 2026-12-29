@@ -209,7 +209,8 @@
     "none": "No gym found.",
     "note": "Your followers see you here. It ends on its own after 3 hours.",
     "now": "Gyms right now",
-    "other": "Other gyms"
+    "other": "Other gyms",
+    "calm": "Nobody here right now"
   },
   "chat": {
     "empty": "No conversations yet. Open someone’s profile and send a message.",
@@ -226,7 +227,17 @@
     "comment": "commented on your post",
     "empty": "Nothing yet. Respects, comments and new followers show up here.",
     "remark_reply": "replied to you on the floor",
-    "remark_mention": "mentioned you on the floor"
+    "remark_mention": "mentioned you on the floor",
+    "fresh": "New",
+    "seen": "Earlier",
+    "more_one": "{{count}} other",
+    "more_other": "{{count}} others",
+    "more_many": "{{count}} others",
+    "follow_all": "started following you",
+    "respect_all": "respected your post",
+    "comment_all": "commented on your post",
+    "remark_reply_all": "replied to you on the floor",
+    "remark_mention_all": "mentioned you on the floor"
   },
   "settings": {
     "edit": "Edit profile",

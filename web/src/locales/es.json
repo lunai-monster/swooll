@@ -209,7 +209,8 @@
     "none": "No se encontró ningún gimnasio.",
     "note": "Tus seguidores te ven aquí. Termina solo después de 3 horas.",
     "now": "Gimnasios ahora",
-    "other": "Otros gimnasios"
+    "other": "Otros gimnasios",
+    "calm": "Nadie por aquí ahora"
   },
   "chat": {
     "empty": "Aún no hay conversaciones. Abre el perfil de alguien y envía un mensaje.",
@@ -226,7 +227,17 @@
     "comment": "comentó tu publicación",
     "empty": "Nada todavía. Respetos, comentarios y nuevos seguidores aparecen aquí.",
     "remark_reply": "te respondió en las Ruedas",
-    "remark_mention": "te mencionó en las Ruedas"
+    "remark_mention": "te mencionó en las Ruedas",
+    "fresh": "Nuevas",
+    "seen": "Antes",
+    "more_one": "{{count}} más",
+    "more_other": "{{count}} más",
+    "more_many": "{{count}} más",
+    "follow_all": "empezaron a seguirte",
+    "respect_all": "respetaron tu publicación",
+    "comment_all": "comentaron tu publicación",
+    "remark_reply_all": "te respondieron en las Ruedas",
+    "remark_mention_all": "te mencionaron en las Ruedas"
   },
   "settings": {
     "edit": "Editar perfil",
