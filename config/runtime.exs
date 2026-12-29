@@ -36,6 +36,10 @@ if config_env() == :prod do
     config :ex_aws, :s3, scheme: "https://", host: s3_host
   end
 
+  config :swooll, :legal,
+    terms_url: System.fetch_env!("TERMS_URL"),
+    privacy_url: System.fetch_env!("PRIVACY_URL")
+
   smtp_host = System.fetch_env!("SMTP_HOST")
 
   config :swooll, :mail_from, {"Swooll", System.fetch_env!("MAIL_FROM")}

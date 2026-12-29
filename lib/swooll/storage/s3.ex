@@ -23,6 +23,9 @@ defmodule Swooll.Storage.S3 do
   end
 
   @impl true
+  def presign_get(key, ttl), do: presign(:get, key, expires_in: ttl)
+
+  @impl true
   def size(key) do
     with {:ok, %{headers: headers}} <- bucket() |> ExAws.S3.head_object(key) |> ExAws.request() do
       Enum.find_value(headers, {:error, :no_content_length}, fn {name, value} ->

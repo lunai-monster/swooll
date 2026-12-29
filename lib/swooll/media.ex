@@ -103,6 +103,11 @@ defmodule Swooll.Media do
   def url(%Media{status: :ready} = media), do: Storage.presign_get(main_key(media.id, media.kind))
   def url(%Media{}), do: nil
 
+  def url(%Media{status: :ready} = media, ttl),
+    do: Storage.presign_get(main_key(media.id, media.kind), ttl)
+
+  def url(%Media{}, _ttl), do: nil
+
   def thumbnail_url(%Media{status: :ready, id: id}), do: thumbnail_url(id)
   def thumbnail_url(id) when is_binary(id), do: Storage.presign_get(thumbnail_key(id))
   def thumbnail_url(_), do: nil

@@ -22,6 +22,9 @@ defmodule Swooll.FakeStorage do
   def presign_get(key), do: "https://storage.test/#{key}?signed"
 
   @impl true
+  def presign_get(key, ttl), do: "https://storage.test/#{key}?signed=#{ttl}"
+
+  @impl true
   def size(key) do
     case get(key) do
       [] -> {:error, :not_found}

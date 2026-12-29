@@ -135,6 +135,12 @@ defmodule Swooll.Accounts do
     end
   end
 
+  def accept_terms(user) do
+    user = user |> User.terms_changeset() |> Repo.update!()
+    announce_update(user)
+    {:ok, user}
+  end
+
   defp announce_update(user) do
     Events.relations_changed([user.id])
     Events.broadcast("user:" <> user.id, "account.updated", %{user: user})
@@ -165,6 +171,7 @@ defmodule Swooll.Accounts do
 
       Repo.transact(fn ->
         Swooll.Media.purge(Swooll.Media.ids_of_user(user.id))
+        Swooll.Exports.purge(user)
         Repo.delete_all(from u in User, where: u.id == ^user.id)
         {:ok, ids}
       end)
@@ -224,7 +231,7 @@ defmodule Swooll.Accounts do
     ids
   end
 
-  defp verify_password(user, password) do
+  def verify_password(user, password) do
     if is_binary(password) and Bcrypt.verify_pass(password, user.password_hash),
       do: :ok,
       else: {:error, :invalid_credentials}

@@ -15,12 +15,19 @@ config :swooll, Oban,
   plugins: [
     {Oban.Plugins.Pruner, max_age: 86_400},
     {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(15)},
-    {Oban.Plugins.Cron, crontab: [{"@hourly", Swooll.Media.OrphanWorker}]}
+    {Oban.Plugins.Cron,
+     crontab: [{"@hourly", Swooll.Media.OrphanWorker}, {"@hourly", Swooll.Exports.ExpireWorker}]}
   ]
 
 config :swooll, Swooll.Storage, adapter: Swooll.Storage.S3
 
 config :ex_aws, http_client: ExAws.Request.Req, json_codec: Jason
+
+config :swooll, :legal,
+  min_age: 16,
+  terms_version: "2026-12-29",
+  terms_url: nil,
+  privacy_url: nil
 
 config :swooll, Swooll.Mailer, adapter: Swoosh.Adapters.Local
 
