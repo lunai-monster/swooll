@@ -9,6 +9,7 @@ export function GymTile({ gym, className = '' }: { gym: Gym; className?: string 
     <Link
       to="/gyms/$id"
       params={{ id: gym.id }}
+      data-morph={`gym-${gym.id}`}
       className={`relative isolate flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-3xl bg-card p-5 md:p-6 ${className}`}
     >
       <Dither
@@ -18,7 +19,6 @@ export function GymTile({ gym, className = '' }: { gym: Gym; className?: string 
         at={[0.78, 0.62]}
         clear="left"
         moving={gym.active_count > 0}
-        name={`gym-${gym.id}`}
         className="absolute inset-0 -z-10"
       />
       <span>

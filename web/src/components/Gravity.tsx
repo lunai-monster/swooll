@@ -9,7 +9,6 @@ type Props = {
   moving: boolean
   pulse?: number
   nova?: boolean
-  name?: string
   className: string
   fallback: ReactNode
 }
@@ -18,7 +17,7 @@ const CELL = 3
 let pace = 40
 let late = 0
 
-export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = false, name, className, fallback }: Props) {
+export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = false, className, fallback }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const wanted = useRef({ mass: level, nova: nova ? 1 : 0 })
@@ -147,7 +146,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
 
   if (flat) return fallback
   return (
-    <div ref={box} aria-hidden="true" style={{ viewTransitionName: name }} className={`overflow-hidden bg-page ${className}`}>
+    <div ref={box} aria-hidden="true" className={`overflow-hidden bg-page ${className}`}>
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>
   )

@@ -84,7 +84,7 @@ function WorkoutPage() {
   const rest = channel.restEndsAt ? channel.restEndsAt - now : 0
 
   return (
-    <article className="relative isolate flex flex-1 flex-col justify-between gap-10 overflow-hidden px-4 pt-22 pb-6 md:px-8 md:pb-8">
+    <article data-morph={`workout-${workout.id}`} data-hero className="relative isolate flex flex-1 flex-col justify-between gap-10 overflow-hidden px-4 pt-22 pb-6 md:px-8 md:pb-8">
       <Dither
         kind="vortex"
         seed={workout.id}
@@ -94,7 +94,6 @@ function WorkoutPage() {
         moving={workout.live}
         pulse={sets.length * 1000 + (channel.cheers.at(-1)?.key ?? 0)}
         nova={shown?.is_pr}
-        name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
       <header className="flex flex-wrap items-center justify-between gap-4">

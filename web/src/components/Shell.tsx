@@ -113,7 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link to="/" aria-label={t('nav.home')}>
           <Logo />
         </Link>
-        <nav className="flex border-line max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-page md:ml-auto md:items-center md:gap-8">
+        <nav className="flex border-line max-md:[view-transition-name:tabs] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-page md:ml-auto md:items-center md:gap-8">
           <Link to="/" className={ITEM}>
                 <Icon name="home" className="size-5 md:hidden" />
                 {t('nav.start')}

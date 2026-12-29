@@ -77,6 +77,7 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
     <Link
       to="/w/$id"
       params={{ id: workout.id }}
+      data-morph={`workout-${workout.id}`}
       className={`@container relative isolate flex flex-col justify-end overflow-hidden rounded-card ${className}`}
     >
       <Dither
@@ -86,7 +87,6 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
         clear="bottom"
         moving={workout.live}
         nova={best?.is_pr}
-        name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
       {workout.live && (

@@ -37,7 +37,6 @@ type Props = {
   moving?: boolean
   pulse?: number
   nova?: boolean
-  name?: string
   className?: string
 }
 
@@ -151,7 +150,7 @@ function compose(kind: Kind, columns: number, rows: number, code: number, level:
 
 export function Dither({ pulse, nova, ...props }: Props) {
   if (props.kind !== 'vortex') return <Pattern {...props} />
-  const { seed = '', level = 0.5, clear = '', at, moving = false, name, className = '' } = props
+  const { seed = '', level = 0.5, clear = '', at, moving = false, className = '' } = props
   return (
     <Gravity
       code={hash(seed)}
@@ -161,7 +160,7 @@ export function Dither({ pulse, nova, ...props }: Props) {
       moving={moving}
       pulse={pulse}
       nova={nova}
-      name={name}
+     
       className={className}
       fallback={<Pattern {...props} />}
     />
@@ -178,7 +177,7 @@ function Pattern({
   at,
   bright = false,
   moving = false,
-  name,
+ 
   className = '',
 }: Omit<Props, 'pulse' | 'nova'>) {
   const box = useRef<HTMLDivElement>(null)
@@ -317,7 +316,7 @@ function Pattern({
   }, [level])
 
   return (
-    <div ref={box} aria-hidden="true" style={{ viewTransitionName: name }} className={`overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
+    <div ref={box} aria-hidden="true" className={`overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>
   )

@@ -10,14 +10,15 @@ import { pick, volume } from '~/lib/weight'
 import { Avatar } from './Avatar'
 import { Dither } from './Dither'
 import { More } from './More'
-import { art, Byline, darkTone } from './Post'
+import { Byline, darkTone } from './Post'
 import { Load, SetBars } from './Workout'
 
 const NUMBER = 'figure block text-score'
 
-function Slide({ children, className = '' }: { children: ReactNode; className?: string }) {
+function Slide({ children, className = '', morph }: { children: ReactNode; className?: string; morph?: string }) {
   return (
     <li
+      data-morph={morph}
       className={`relative isolate flex h-[calc(100dvh-3.5rem)] snap-start snap-always flex-col overflow-hidden px-4 pt-20 pb-5 md:h-dvh md:px-8 md:pb-8 ${className}`}
     >
       {children}
@@ -29,7 +30,7 @@ function LiveSlide({ workout }: { workout: Workout }) {
   const { t, unit, locale } = useSession()
   const last = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
   return (
-    <Slide>
+    <Slide morph={`workout-${workout.id}`}>
       <Dither
         kind="vortex"
         seed={workout.id}
@@ -39,7 +40,6 @@ function LiveSlide({ workout }: { workout: Workout }) {
         moving
         nova={last?.is_pr}
         pulse={workout.sets.length}
-        name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
       <h2 className="flex items-center gap-2.5 text-lg font-semibold">
@@ -94,7 +94,7 @@ function Bars({ workout }: { workout: Workout }) {
 function TextSlide({ post }: { post: Post }) {
   const body = post.body ?? ''
   return (
-    <Slide className={darkTone(post.id)}>
+    <Slide morph={`post-${post.id}`} className={darkTone(post.id)}>
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         <p
           className={`line-clamp-[12] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length > 160 ? 'max-w-[40em]' : ''}`}
@@ -120,7 +120,7 @@ function TextSlide({ post }: { post: Post }) {
 function Photos({ post, media }: { post: Post; media: Media[] }) {
   const { t } = useSession()
   return (
-    <div style={art(post)} className="flex size-full snap-x snap-mandatory gap-2 overflow-x-auto rounded-card [scrollbar-width:none]">
+    <div data-morph={`post-${post.id}`} className="flex size-full snap-x snap-mandatory gap-2 overflow-x-auto rounded-card [scrollbar-width:none]">
       {media.map((item) => {
         const label = item.alt ?? t('post.media', { name: post.user.name })
         const shape = `h-full shrink-0 snap-start rounded-card object-cover ${media.length > 1 ? 'w-[92%]' : 'w-full'}`
@@ -185,7 +185,7 @@ function MediaSlide({ post, media }: { post: Post; media: Media[] }) {
 function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
   const heaviest = Math.max(0, ...workout.sets.map((set) => set.weight_kg))
   return (
-    <Slide>
+    <Slide morph={`workout-${workout.id}`}>
       <Dither
         kind="vortex"
         seed={workout.id}
@@ -194,7 +194,6 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
         nova={workout.sets.some((set) => set.is_pr && set.weight_kg === heaviest)}
         at={[0.76, 0.36]}
         clear="half top bottom"
-        name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
       <div className="grid flex-1 content-end gap-5 pb-6 lg:grid-cols-2 lg:items-end lg:gap-8">

@@ -10,14 +10,14 @@ import { Avatar } from './Avatar'
 import { CommentForm, CommentList } from './Comments'
 import { Dither } from './Dither'
 import { Icon } from './Icon'
-import { ACTION, art, DeleteButton, RespectButton, tone } from './Post'
+import { ACTION, DeleteButton, RespectButton, tone } from './Post'
 import { Load, PrBadge, SetBars } from './Workout'
 
 function Photos({ post, media, open, tall }: { post: Post; media: Media[]; open: boolean; tall: boolean }) {
   const { t } = useSession()
   const many = media.length > 1
   return (
-    <div style={art(post)} className={`grid gap-0.5 ${many ? 'grid-cols-2' : ''}`}>
+    <div className={`grid gap-0.5 ${many ? 'grid-cols-2' : ''}`}>
       {media.map((item, index) => {
         const label = item.alt ?? t('post.media', { name: post.user.name })
         const natural = item.width && item.height ? item.width / item.height : 1
@@ -63,7 +63,7 @@ function Lifted({ workout }: { workout: Workout }) {
     .filter((set) => set.exercise.id === best?.exercise.id)
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
   return (
-    <Link to="/w/$id" params={{ id: workout.id }} className="block bg-page">
+    <Link to="/w/$id" params={{ id: workout.id }} data-morph={`workout-${workout.id}`} className="block bg-page">
       <span className="relative isolate flex h-88 flex-col justify-end overflow-hidden px-5 pb-6 @xl:h-104 md:px-7">
         <Dither
           kind="vortex"
@@ -73,7 +73,6 @@ function Lifted({ workout }: { workout: Workout }) {
           clear="bottom"
           moving
           nova={best?.is_pr}
-          name={`art-${workout.id}`}
           className="absolute inset-0 -z-10"
         />
         <span className="flex items-center gap-3 text-lg font-semibold">
@@ -139,7 +138,7 @@ export function Entry({ post, open = false, tall = false }: { post: Post; open?:
   const alone = media.length === 0 && !post.workout
   const color = alone && body.length <= 220 ? tone(post.id) : 'tone-night'
   return (
-    <article style={alone ? art(post) : undefined} className={`@container overflow-hidden rounded-3xl ${color}`}>
+    <article data-morph={`post-${post.id}`} data-hero={open || undefined} className={`@container overflow-hidden rounded-3xl ${color}`}>
       <header className={`flex items-center px-5 py-4 ${tall ? 'gap-4 md:p-8' : 'gap-3 md:px-7 md:py-5'}`}>
         <Avatar person={post.user} className={tall ? 'size-11 text-base md:size-14 md:text-xl' : 'size-11 text-base'} />
         <div className="min-w-0 flex-1 leading-tight">

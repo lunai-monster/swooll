@@ -67,6 +67,7 @@ export function Live({ live, tall = false }: { live: Workout[]; tall?: boolean }
               <Link
                 to="/w/$id"
                 params={{ id: workout.id }}
+                data-morph={`workout-${workout.id}`}
                 className={`relative isolate flex flex-col justify-between overflow-hidden panel ${tall ? 'min-h-40 p-4 lg:h-full lg:min-h-64 lg:p-6' : 'min-h-40 p-4'}`}
               >
                 <Dither
@@ -78,7 +79,6 @@ export function Live({ live, tall = false }: { live: Workout[]; tall?: boolean }
                   moving
                   nova={last?.is_pr}
                   pulse={workout.sets.length}
-                  name={`art-${workout.id}`}
                   className="absolute inset-0 -z-10"
                 />
                 <span className="flex items-center gap-2.5 font-semibold">

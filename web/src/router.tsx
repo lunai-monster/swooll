@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 import { Broken, Missing } from './components/States'
+import { travel } from './lib/travel'
 import { routeTree } from './routeTree.gen'
 
 export function getRouter() {
@@ -16,6 +17,7 @@ export function getRouter() {
     defaultErrorComponent: Broken,
     defaultNotFoundComponent: Missing,
   })
+  if (typeof document !== 'undefined') router.startViewTransition = travel
   setupRouterSsrQueryIntegration({ router, queryClient })
   return router
 }

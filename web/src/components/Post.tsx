@@ -11,8 +11,6 @@ import { hash } from './Dither'
 import { Fist, Icon } from './Icon'
 import { WorkoutTile } from './Workout'
 
-export const art = (post: Post) => ({ viewTransitionName: `post-${post.id}` })
-
 export const ACTION = 'flex h-11 items-center gap-2 rounded-xl px-3.5 font-semibold tabular-nums transition active:scale-95'
 
 const SPARKS = Array.from({ length: 16 }, (_, index) => {
@@ -118,9 +116,7 @@ export function Words({ text, className, by }: { text: string; className: string
 
 function PostWords({ post }: { post: Post }) {
   return (
-    <div style={art(post)}>
-      <Words text={post.body ?? ''} by={post.user.name} className={`aspect-square ${tone(post.id)}`} />
-    </div>
+    <Words text={post.body ?? ''} by={post.user.name} className={`aspect-square ${tone(post.id)}`} />
   )
 }
 
@@ -131,9 +127,9 @@ export function PostTile({ post }: { post: Post }) {
   const label = cover?.alt ?? t('post.media', { name: post.user.name })
   const image = cover?.kind === 'image' ? cover.url : cover?.thumbnail_url
   return (
-    <Link to="/p/$id" params={{ id: post.id }} className="block">
+    <Link to="/p/$id" params={{ id: post.id }} data-morph={`post-${post.id}`} className="block">
       {image ? (
-        <img style={art(post)} src={image} alt={label} className="aspect-square w-full rounded-card object-cover" />
+        <img src={image} alt={label} className="aspect-square w-full rounded-card object-cover" />
       ) : cover ? (
         <video src={cover.url!} preload="metadata" muted playsInline aria-label={label} className="aspect-square w-full rounded-card bg-black object-cover" />
       ) : (

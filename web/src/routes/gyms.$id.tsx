@@ -40,7 +40,7 @@ function GymPage() {
   const presence = useAction((active: boolean) => setCheckin({ data: { id, active } }), refresh)
   return (
     <div className="flex flex-1 flex-col">
-      <section className="relative isolate flex min-h-[min(34rem,62dvh)] flex-col justify-end gap-8 overflow-hidden px-4 pt-24 pb-8 md:px-8">
+      <section data-morph={`gym-${gym.id}`} data-hero className="relative isolate flex min-h-[min(34rem,62dvh)] flex-col justify-end gap-8 overflow-hidden px-4 pt-24 pb-8 md:px-8">
         <Dither
           kind="ripple"
           seed={gym.id}
@@ -48,7 +48,6 @@ function GymPage() {
           at={[0.76, 0.42]}
           clear="half top"
           moving
-          name={`gym-${gym.id}`}
           className="absolute inset-0 -z-10"
         />
         <div>
