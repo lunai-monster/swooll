@@ -18,7 +18,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {t('nav.skip')}
       </a>
       <header id="top" style={{ viewTransitionName: 'header' }} className="absolute inset-x-0 top-0 z-30 flex h-18 items-center justify-between gap-6 px-4 md:px-8">
-        <Link to="/" aria-label={t('nav.home')}>
+        <Link to="/" aria-label={t('nav.home')} className="-ml-1.5 grid size-11 shrink-0 place-items-center">
           <Logo />
         </Link>
         <Navigation />
