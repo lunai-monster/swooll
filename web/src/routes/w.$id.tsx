@@ -63,7 +63,6 @@ function WorkoutPage() {
         level={0.2 + (shown?.weight_kg ?? 0) / 220}
         at={[0.77, logging ? 0.24 : 0.38]}
         clear="half top"
-        moving={workout.live}
         pulse={sets.length * 1000 + (channel.cheers.at(-1)?.key ?? 0)}
         nova={shown?.is_pr}
         className="absolute inset-0 -z-10"

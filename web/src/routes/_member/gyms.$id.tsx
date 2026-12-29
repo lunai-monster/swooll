@@ -43,7 +43,6 @@ function GymPage() {
           level={0.25 + gym.active_count / 8}
           at={[0.76, 0.42]}
           clear="half top"
-          moving
           className="absolute inset-0 -z-10"
         />
         <div>

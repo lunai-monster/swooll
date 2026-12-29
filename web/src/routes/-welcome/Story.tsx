@@ -37,7 +37,6 @@ export function Story({ sets }: { sets: Row[] }) {
           level={0.08 + ((step + 1) / sets.length) * 0.92}
           at={[0.7, 0.42]}
           clear="half low top bottom"
-          moving
           pulse={step}
           nova={set.is_pr}
           className="absolute inset-0 -z-10"

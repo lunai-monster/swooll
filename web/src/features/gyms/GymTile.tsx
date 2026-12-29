@@ -19,7 +19,6 @@ export function GymTile({ gym, className = '' }: { gym: Gym; className?: string 
         level={gym.active_count / 8}
         at={[0.78, 0.62]}
         clear="left"
-        moving={gym.active_count > 0}
         className="absolute inset-0 -z-10"
       />
       <span>

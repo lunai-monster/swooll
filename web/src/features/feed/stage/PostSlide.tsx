@@ -114,7 +114,6 @@ function WorkoutSlide({ post, workout, near, editing, start, stop }: { post: Pos
         kind="vortex"
         seed={workout.id}
         level={heaviest / 200}
-        moving
         nova={workout.sets.some((set) => set.is_pr && set.weight_kg === heaviest)}
         at={[0.76, 0.36]}
         clear="half top bottom"

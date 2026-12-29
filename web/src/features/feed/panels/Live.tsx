@@ -56,7 +56,6 @@ export function Live({ live, variant }: { live: Workout[]; variant: keyof typeof
                   level={(last?.weight_kg ?? 0) / 200}
                   at={[0.84, 0.34]}
                   clear={style.clear}
-                  moving
                   nova={last?.is_pr}
                   pulse={workout.sets.length}
                   className="absolute inset-0 -z-10"

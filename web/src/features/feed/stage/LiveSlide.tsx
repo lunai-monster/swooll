@@ -21,7 +21,6 @@ export function LiveSlide({ workout }: { workout: Workout }) {
         level={(last?.weight_kg ?? 0) / 200}
         at={[0.76, 0.4]}
         clear="half top"
-        moving
         nova={last?.is_pr}
         pulse={workout.sets.length}
         className="absolute inset-0 -z-10"

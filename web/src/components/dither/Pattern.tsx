@@ -18,11 +18,12 @@ export type Props = {
   clear?: string
   at?: readonly [number, number]
   bright?: boolean
-  moving?: boolean
   pulse?: number
   nova?: boolean
   className?: string
 }
+
+const PERIOD = { vortex: 620, ridge: 780, ripple: 520, rays: 480, photo: 700 }
 
 export function Pattern({
   src,
@@ -35,7 +36,6 @@ export function Pattern({
   clear = '',
   at,
   bright = false,
-  moving = false,
   className = '',
 }: Omit<Props, 'pulse' | 'nova'>) {
   const box = useRef<HTMLDivElement>(null)
@@ -72,10 +72,20 @@ export function Pattern({
     const paint = () => {
       if (!pixels || (src ? !photo : !field)) return
       const { width, height, data } = pixels
+      const force = Math.min(1, clock)
+      const swell = src || shape !== 'ridge' ? 0 : height * 0.085 * force
       for (let i = 0; i < width * height; i++) {
         const x = i % width
         const y = (i / width) | 0
-        let value = photo ? photo[i]! : field!.base[i]! + field!.gain[i]! * Math.sin(field!.phase[i]! - clock)
+        let value: number
+        if (photo) {
+          value = photo[i]!
+          if (value > 0.03) value += 0.13 * force * Math.sin(x * 0.034 + y * 0.018 - clock)
+        } else {
+          const rise = swell ? Math.round(swell * Math.sin((x / width) * 7 - clock)) : 0
+          const from = Math.max(0, Math.min(height - 1, y + rise)) * width + x
+          value = field!.base[from]! + field!.gain[from]! * Math.sin(field!.phase[from]! - clock * 1.6)
+        }
         if (pointer && warmth > 0.01) {
           const dx = x - pointer.x
           const dy = y - pointer.y
@@ -125,7 +135,7 @@ export function Pattern({
       frame = 0
       const growing = Math.abs(wanted.current - shown) > 0.004
       if (now - last > 66) {
-        if (last && !calm) clock += Math.min(250, now - last) / 900
+        if (last && !calm) clock += Math.min(250, now - last) / PERIOD[src ? 'photo' : shape]
         last = now
         if (growing) {
           shown = calm ? wanted.current : shown + (wanted.current - shown) * 0.22
@@ -134,7 +144,7 @@ export function Pattern({
         warmth += ((pointer && zone.matches(':hover') ? 1 : 0) - warmth) * 0.25
         paint()
       }
-      if (visible && ((moving && !calm && !src) || growing || warmth > 0.01)) frame = requestAnimationFrame(loop)
+      if (visible && (!calm || growing || warmth > 0.01)) frame = requestAnimationFrame(loop)
     }
     const start = () => {
       if (visible && !frame) frame = requestAnimationFrame(loop)
@@ -179,7 +189,7 @@ export function Pattern({
       sight.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [src, focus, kind, seed, clear, ax, ay, bright, moving, size])
+  }, [src, focus, kind, seed, clear, ax, ay, bright, size])
 
   useEffect(() => {
     wanted.current = level

@@ -52,12 +52,12 @@ export function compose(kind: Kind, columns: number, rows: number, code: number,
           (tall ? 0.4 : 0.62) - level * 0.25 + 0.13 * Math.sin(across * 5 + shift) + 0.06 * Math.sin(across * 13 + shift * 2) + 0.02 * Math.sin(across * 31)
         const depth = y / rows - crest
         base = depth > 0 ? 0.92 * Math.exp(-depth * 4.2) : 0.75 * Math.exp(depth * 13)
-        gain = depth > 0 ? 0.24 * Math.exp(-depth * 2) : 0.12 * Math.exp(depth * 9)
+        gain = depth > 0 ? 0.36 * Math.exp(-depth * 2) : 0.2 * Math.exp(depth * 9)
         phase = across * 16 * spin + depth * 26
       }
       const keep =
         edge(clear, x / columns, y / rows, tall) *
-        (tall && kind === 'ridge' ? smooth((x / columns - 0.4) * 2.2) * smooth((0.52 - y / rows) * 4) : 1)
+        (tall && kind === 'ridge' ? smooth((x / columns - 0.2) * 2) * smooth((0.62 - y / rows) * 4) : 1)
       field.base[i] = base * keep
       field.gain[i] = gain * keep
       field.phase[i] = phase

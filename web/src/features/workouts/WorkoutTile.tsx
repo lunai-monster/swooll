@@ -23,7 +23,6 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
         seed={workout.id}
         level={(best?.weight_kg ?? 0) / 200}
         clear="bottom"
-        moving={workout.live}
         nova={best?.is_pr}
         className="absolute inset-0 -z-10"
       />

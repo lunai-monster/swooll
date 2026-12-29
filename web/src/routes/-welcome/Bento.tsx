@@ -59,7 +59,7 @@ function Records() {
   const { t, unit, locale } = useSession()
   return (
     <section className="panel relative isolate flex min-h-110 flex-col justify-between overflow-hidden p-6 md:p-8 lg:col-span-5">
-      <Dither frame="panel" kind="vortex" seed="nova" level={0.62} at={[0.6, 0.6]} clear="top" moving nova className="absolute inset-0 -z-10" />
+      <Dither frame="panel" kind="vortex" seed="nova" level={0.62} at={[0.6, 0.6]} clear="top" nova className="absolute inset-0 -z-10" />
       <div>
         <h3 className="title text-3xl">{t('tour.records')}</h3>
         <p className="mt-2 max-w-[34ch] text-lg/snug">{t('tour.recordsBody')}</p>

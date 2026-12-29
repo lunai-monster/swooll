@@ -26,7 +26,7 @@ export function Tour() {
           </li>
         ))}
         <li className="@container relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-card">
-          <Dither kind="vortex" seed="sample" level={0.6} clear="bottom" moving className="absolute inset-0 -z-10" />
+          <Dither kind="vortex" seed="sample" level={0.6} clear="bottom" className="absolute inset-0 -z-10" />
           <p className="px-[6cqw] text-[6cqw] font-medium">{t('live.squat')}</p>
           <p className="figure px-[6cqw] pb-[6cqw] text-[20cqw]">
             <Load value={weight(pick(last, unit), unit, locale)} />

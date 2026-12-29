@@ -13,7 +13,7 @@ export function Me({ account }: { account: Account }) {
   const { data } = useQuery(profileQuery(account.username))
   return (
     <Link to="/@{$username}" params={{ username: account.username }} className="tone-volt relative isolate flex min-h-80 flex-1 flex-col overflow-hidden rounded-3xl p-7">
-      <Dither frame="portrait" kind="ridge" seed={account.id} level={0.75} clear="top bottom" bright moving className="absolute inset-0 -z-10" />
+      <Dither frame="portrait" kind="ridge" seed={account.id} level={0.75} clear="top bottom" bright className="absolute inset-0 -z-10" />
       <Avatar person={account} className="size-20 text-3xl" />
       <span className="title mt-auto block truncate pb-[0.1em] text-4xl">{account.name}</span>
       <span className="block truncate opacity-80">@{account.username}</span>

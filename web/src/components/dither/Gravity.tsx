@@ -9,7 +9,6 @@ type Props = {
   level: number
   clear: string
   at?: readonly [number, number]
-  moving: boolean
   pulse?: number
   nova?: boolean
   frame?: Frame
@@ -20,7 +19,7 @@ type Props = {
 let pace = 40
 let late = 0
 
-export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = false, frame: still, className, fallback }: Props) {
+export function Gravity({ code, level, clear, at, pulse = 0, nova = false, frame: still, className, fallback }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const wanted = useRef({ mass: level, nova: nova ? 1 : 0 })
@@ -104,7 +103,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
         }
         paint()
       }
-      if (visible && ((moving && !calm) || !settled())) frame = requestAnimationFrame(loop)
+      if (visible && (!calm || !settled())) frame = requestAnimationFrame(loop)
     }
     const start = () => {
       if (visible && !frame) frame = requestAnimationFrame(loop)
@@ -140,7 +139,7 @@ export function Gravity({ code, level, clear, at, moving, pulse = 0, nova = fals
       sight.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [code, clear, ax, ay, moving, flat, still])
+  }, [code, clear, ax, ay, flat, still])
 
   useEffect(() => {
     wanted.current = { mass: level, nova: nova ? 1 : 0 }

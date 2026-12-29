@@ -32,6 +32,8 @@ export function mountReach(canvas: HTMLCanvasElement, core: HTMLElement, count: 
   let frame = 0
   let last = 0
   let waveAt = -Infinity
+  let visible = false
+  let drawn = 0
 
   const paint = (now: number) => {
     if (!context || !picture) return
@@ -47,7 +49,8 @@ export function mountReach(canvas: HTMLCanvasElement, core: HTMLElement, count: 
         const grain = quiet ? 0.5 : ((BAYER[(row % 8) * 8 + (column % 8)] ?? 0) + 0.5) / 64
         const crest = wave < 1 ? Math.max(0, 1 - Math.abs(far - front) / 22) * (1 - wave) : 0
         const glow = 1 - far / (CORE + reach.at * 0.09) + crest * 0.75
-        const volt = 1.12 - far / Math.max(1, reach.at) + crest
+        const breath = calm ? 0 : 0.1 * Math.sin(far * 0.07 - now / 420)
+        const volt = 1.12 - far / Math.max(1, reach.at) + crest + breath
         const tone = glow > grain ? GLOW : volt > grain ? VOLT : null
         const at = (row * columns + column) * 4
         if (tone) pixels.set(tone, at)
@@ -73,8 +76,11 @@ export function mountReach(canvas: HTMLCanvasElement, core: HTMLElement, count: 
       reach.at = reach.goal
       x.speed = reach.speed = 0
     }
-    paint(now)
-    frame = done ? 0 : requestAnimationFrame(step)
+    if (!done || now - drawn > 66) {
+      drawn = now
+      paint(now)
+    }
+    frame = visible && !(done && calm) ? requestAnimationFrame(step) : 0
   }
 
   const aim = () => {
@@ -101,6 +107,13 @@ export function mountReach(canvas: HTMLCanvasElement, core: HTMLElement, count: 
   }
   const observer = new ResizeObserver(measure)
   observer.observe(canvas)
+  const sight = new IntersectionObserver(([entry]) => {
+    visible = entry?.isIntersecting ?? false
+    if (!visible || frame || calm) return
+    last = performance.now()
+    frame = requestAnimationFrame(step)
+  })
+  sight.observe(canvas)
 
   return {
     go(index: number, share: number, animate: boolean) {
@@ -116,6 +129,7 @@ export function mountReach(canvas: HTMLCanvasElement, core: HTMLElement, count: 
     },
     destroy() {
       observer.disconnect()
+      sight.disconnect()
       cancelAnimationFrame(frame)
     },
   }

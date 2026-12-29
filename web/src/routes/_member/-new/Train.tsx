@@ -30,7 +30,7 @@ export function Train() {
   return (
     <section className="flex flex-col overflow-hidden rounded-3xl bg-volt text-white">
       <div className={`relative isolate min-h-36 lg:min-h-44 ${running ? 'flex-1' : ''}`}>
-        <Dither frame="panel" kind="rays" seed="train" level={0.7} at={[0.62, 0.42]} bright moving clear="bottom" className="absolute inset-0 -z-10" />
+        <Dither frame="panel" kind="rays" seed="train" level={0.7} at={[0.62, 0.42]} bright clear="bottom" className="absolute inset-0 -z-10" />
       </div>
       <div className={`flex flex-col gap-5 p-5 pt-4 md:p-6 md:pt-4 ${running ? '' : 'flex-1'}`}>
         <div>

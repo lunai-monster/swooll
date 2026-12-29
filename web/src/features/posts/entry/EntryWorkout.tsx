@@ -22,7 +22,6 @@ export function EntryWorkout({ workout }: { workout: Workout }) {
           level={0.3 + (best?.weight_kg ?? 0) / 260}
           at={[0.66, 0.4]}
           clear="bottom"
-          moving
           nova={best?.is_pr}
           className="absolute inset-0 -z-10"
         />
