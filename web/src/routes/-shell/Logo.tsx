@@ -1,14 +1,32 @@
 const ARC = 'M84-22A82 82 0 0 0-79.5-13C-79.5 1-72 10-57 11L-25.2 13A38 38 0 1 1 39.4-22Z'
+const PIXELS = [
+  'M-26.73 -98h8.91v8.91h-8.91zM-8.91 -98h8.91v8.91h-8.91zM8.91 -98h8.91v8.91h-8.91zM26.73 -98h8.91v8.91h-8.91zM44.55 -98h8.91v8.91h-8.91zM-8.91 -80.18h8.91v8.91h-8.91zM8.91 -80.18h8.91v8.91h-8.91zM26.73 -80.18h8.91v8.91h-8.91zM44.55 -80.18h8.91v8.91h-8.91zM62.36 -80.18h8.91v8.91h-8.91zM-26.73 -62.36h8.91v8.91h-8.91zM-8.91 -62.36h8.91v8.91h-8.91zM8.91 -62.36h8.91v8.91h-8.91zM26.73 -62.36h8.91v8.91h-8.91zM44.55 -62.36h8.91v8.91h-8.91zM62.36 -62.36h8.91v8.91h-8.91zM80.18 -62.36h8.91v8.91h-8.91zM-8.91 -44.55h8.91v8.91h-8.91zM8.91 -44.55h8.91v8.91h-8.91zM26.73 -44.55h8.91v8.91h-8.91zM44.55 -44.55h8.91v8.91h-8.91zM62.36 -44.55h8.91v8.91h-8.91zM80.18 -44.55h8.91v8.91h-8.91zM26.73 -26.73h8.91v8.91h-8.91zM44.55 -26.73h8.91v8.91h-8.91zM62.36 -26.73h8.91v8.91h-8.91zM80.18 -26.73h8.91v8.91h-8.91zM26.73 -8.91h8.91v8.91h-8.91zM44.55 -8.91h8.91v8.91h-8.91zM62.36 -8.91h8.91v8.91h-8.91zM80.18 -8.91h8.91v8.91h-8.91z',
+  'M17.82 -89.09h8.91v8.91h-8.91zM35.64 -89.09h8.91v8.91h-8.91zM53.45 -89.09h8.91v8.91h-8.91zM-0 -71.27h8.91v8.91h-8.91zM17.82 -71.27h8.91v8.91h-8.91zM35.64 -71.27h8.91v8.91h-8.91zM53.45 -71.27h8.91v8.91h-8.91zM71.27 -71.27h8.91v8.91h-8.91zM17.82 -53.45h8.91v8.91h-8.91zM35.64 -53.45h8.91v8.91h-8.91zM53.45 -53.45h8.91v8.91h-8.91zM71.27 -53.45h8.91v8.91h-8.91zM89.09 -53.45h8.91v8.91h-8.91zM-0 -35.64h8.91v8.91h-8.91zM17.82 -35.64h8.91v8.91h-8.91zM35.64 -35.64h8.91v8.91h-8.91zM53.45 -35.64h8.91v8.91h-8.91zM71.27 -35.64h8.91v8.91h-8.91zM89.09 -35.64h8.91v8.91h-8.91zM35.64 -17.82h8.91v8.91h-8.91zM53.45 -17.82h8.91v8.91h-8.91zM71.27 -17.82h8.91v8.91h-8.91zM89.09 -17.82h8.91v8.91h-8.91z',
+  'M71.27 -80.18h8.91v8.91h-8.91zM53.45 -62.36h8.91v8.91h-8.91zM71.27 -62.36h8.91v8.91h-8.91zM35.64 -44.55h8.91v8.91h-8.91zM53.45 -44.55h8.91v8.91h-8.91zM71.27 -44.55h8.91v8.91h-8.91zM89.09 -44.55h8.91v8.91h-8.91zM17.82 -26.73h8.91v8.91h-8.91zM35.64 -26.73h8.91v8.91h-8.91zM53.45 -26.73h8.91v8.91h-8.91zM71.27 -26.73h8.91v8.91h-8.91zM89.09 -26.73h8.91v8.91h-8.91zM35.64 -8.91h8.91v8.91h-8.91zM53.45 -8.91h8.91v8.91h-8.91zM71.27 -8.91h8.91v8.91h-8.91zM89.09 -8.91h8.91v8.91h-8.91z',
+  'M80.18 -53.45h8.91v8.91h-8.91zM62.36 -35.64h8.91v8.91h-8.91zM26.73 -17.82h8.91v8.91h-8.91zM44.55 -17.82h8.91v8.91h-8.91zM62.36 -17.82h8.91v8.91h-8.91zM80.18 -17.82h8.91v8.91h-8.91z',
+]
+
+function Half({ className, pixels, turn }: { className: string; pixels: string; turn: number }) {
+  return (
+    <g transform={`rotate(${turn})`}>
+      <path d={ARC} className={className} />
+      <g clipPath="url(#logo-arc)" className={pixels}>
+        {PIXELS.map((path, level) => (
+          <path key={level} d={path} className="logo-pixels" style={{ ['--level' as string]: level }} />
+        ))}
+      </g>
+    </g>
+  )
+}
 
 export function Logo() {
   return (
-    <svg
-      viewBox="-98 -98 196 196"
-      className="size-11 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:rotate-180"
-      aria-hidden="true"
-    >
-      <path fill="currentColor" d={ARC} />
-      <path transform="rotate(180)" d={ARC} className="fill-glow" />
+    <svg viewBox="-98 -98 196 196" className="logo size-11" aria-hidden="true">
+      <clipPath id="logo-arc">
+        <path d={ARC} />
+      </clipPath>
+      <Half className="fill-current" pixels="fill-glow" turn={0} />
+      <Half className="fill-glow" pixels="fill-volt" turn={180} />
     </svg>
   )
 }
