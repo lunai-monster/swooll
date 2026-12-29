@@ -1,0 +1,124 @@
+{
+  "hero": {
+    "title": "Lift heavy. Cheered live.",
+    "body": "Log each set and the people who train with you see it the moment the bar goes down.",
+    "join": "Create account",
+    "load": "Load the bar",
+    "clear": "Empty the bar",
+    "add": "Add {{plate}} {{unit}} on each side",
+    "full": "The bar is full"
+  },
+  "live": {
+    "title": "Every set lands as it happens",
+    "body": "Open a live workout and watch the weight go up. Send a cheer and it shows on the lifter's screen between sets.",
+    "example": "Example workout",
+    "exampleTitle": "Heavy legs",
+    "squat": "Back squat"
+  },
+  "gym": {
+    "title": "Know who is at the gym",
+    "body": "Check in when you arrive. People at your gym see you there, and it ends on its own when you leave or forget."
+  },
+  "privacy": {
+    "title": "You pick who watches",
+    "public": "Everyone",
+    "publicBody": "Anyone on the internet, with or without an account.",
+    "followers": "Followers",
+    "followersBody": "Only people who follow you. New workouts start here.",
+    "private": "Only you",
+    "privateBody": "Your log, nobody else's business."
+  },
+  "close": {
+    "title": "Your next set has an audience"
+  },
+  "nav": {
+    "login": "Log in",
+    "join": "Create account",
+    "logout": "Log out",
+    "profile": "Your profile",
+    "language": "Language",
+    "home": "Swooll, home page",
+    "skip": "Skip to content"
+  },
+  "auth": {
+    "loginTitle": "Back to the bar",
+    "joinTitle": "Get under the bar",
+    "login": "Email or username",
+    "name": "Name",
+    "username": "Username",
+    "usernameHint": "Your address: swooll/@{{username}}",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "show": "Show",
+    "hide": "Hide",
+    "birth": "Date of birth",
+    "birthHint": "You need to be {{age}} or older. Never shown on your profile.",
+    "accept": "I have read and accept the terms of use and the privacy policy",
+    "terms": "Terms of use",
+    "policy": "Privacy policy",
+    "submitLogin": "Log in",
+    "submitJoin": "Create account",
+    "toJoin": "New here? Create an account",
+    "toLogin": "Already have an account? Log in"
+  },
+  "profile": {
+    "follow": "Follow",
+    "following": "Following",
+    "followers_one": "follower",
+    "followers_other": "followers",
+    "followers_many": "followers",
+    "followingCount": "following",
+    "since": "Training here since {{date}}",
+    "records": "Best lifts",
+    "posts": "Posts",
+    "workouts": "Workouts",
+    "noPosts": "No posts you can see yet.",
+    "noWorkouts": "No workouts you can see yet.",
+    "description": "Workouts, best lifts and posts by {{name}} on Swooll."
+  },
+  "workout": {
+    "untitled": "Workout",
+    "live": "Live",
+    "now": "On the bar",
+    "lifted": "Volume",
+    "sets": "Sets",
+    "time": "Time",
+    "top": "Top set",
+    "waiting": "The first set shows up here as soon as it is logged.",
+    "empty": "This workout has no sets.",
+    "pr": "PR",
+    "cheer": "Send a cheer",
+    "cheerWith": "Cheer with {{emoji}}",
+    "cheerLogin": "Log in to cheer",
+    "rest": "Resting",
+    "watching_one": "{{count}} watching",
+    "watching_other": "{{count}} watching",
+    "watching_many": "{{count}} watching",
+    "perSide": "{{plates}} on each side",
+    "barOnly": "Empty bar",
+    "under": "Lighter than the bar",
+    "description": "{{sets}} sets, {{volume}} lifted by {{name}}."
+  },
+  "post": {
+    "title": "{{name}} on Swooll",
+    "respect": "Respect",
+    "comments": "Comments",
+    "noComments": "No comments yet.",
+    "media": "Media shared by {{name}}"
+  },
+  "error": {
+    "missing": "Nothing on this rack",
+    "missingBody": "The link is wrong, the content was removed, or it is not open to everyone.",
+    "missingLogin": "If you follow this person, log in to see it.",
+    "broken": "The bar slipped",
+    "brokenBody": "We could not load this page. Try again in a moment.",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "offline": "Could not reach Swooll. Check your connection and try again."
+  },
+  "meta": {
+    "title": "Swooll: train together, live",
+    "description": "The social network for people who lift. Log sets, follow friends and cheer live."
+  }
+}

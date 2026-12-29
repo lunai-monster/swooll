@@ -1,0 +1,124 @@
+{
+  "hero": {
+    "title": "Treino pesado. Torcida ao vivo.",
+    "body": "Registre cada série e quem treina com você vê na hora em que a barra desce.",
+    "join": "Criar conta",
+    "load": "Monte a barra",
+    "clear": "Esvaziar a barra",
+    "add": "Adicionar {{plate}} {{unit}} de cada lado",
+    "full": "A barra está cheia"
+  },
+  "live": {
+    "title": "Cada série aparece na hora",
+    "body": "Abra um treino ao vivo e veja a carga subir. Mande uma força e ela aparece na tela de quem está treinando, entre uma série e outra.",
+    "example": "Treino de exemplo",
+    "exampleTitle": "Perna pesada",
+    "squat": "Agachamento livre"
+  },
+  "gym": {
+    "title": "Saiba quem está na academia",
+    "body": "Faça check-in ao chegar. Quem treina lá vê você, e ele termina sozinho se você esquecer de sair."
+  },
+  "privacy": {
+    "title": "Você escolhe quem vê",
+    "public": "Todos",
+    "publicBody": "Qualquer pessoa na internet, com ou sem conta.",
+    "followers": "Seguidores",
+    "followersBody": "Só quem segue você. Treinos novos começam aqui.",
+    "private": "Só você",
+    "privateBody": "Seu registro, e de mais ninguém."
+  },
+  "close": {
+    "title": "Sua próxima série tem plateia"
+  },
+  "nav": {
+    "login": "Entrar",
+    "join": "Criar conta",
+    "logout": "Sair",
+    "profile": "Seu perfil",
+    "language": "Idioma",
+    "home": "Swooll, página inicial",
+    "skip": "Ir para o conteúdo"
+  },
+  "auth": {
+    "loginTitle": "De volta à barra",
+    "joinTitle": "Entre embaixo da barra",
+    "login": "E-mail ou nome de usuário",
+    "name": "Nome",
+    "username": "Nome de usuário",
+    "usernameHint": "Seu endereço: swooll/@{{username}}",
+    "email": "E-mail",
+    "password": "Senha",
+    "passwordHint": "Pelo menos 8 caracteres",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "birth": "Data de nascimento",
+    "birthHint": "É preciso ter {{age}} anos ou mais. Nunca aparece no seu perfil.",
+    "accept": "Li e aceito os termos de uso e a política de privacidade",
+    "terms": "Termos de uso",
+    "policy": "Política de privacidade",
+    "submitLogin": "Entrar",
+    "submitJoin": "Criar conta",
+    "toJoin": "Primeira vez aqui? Crie uma conta",
+    "toLogin": "Já tem conta? Entre"
+  },
+  "profile": {
+    "follow": "Seguir",
+    "following": "Seguindo",
+    "followers_one": "seguidor",
+    "followers_other": "seguidores",
+    "followers_many": "seguidores",
+    "followingCount": "seguindo",
+    "since": "Treinando aqui desde {{date}}",
+    "records": "Melhores cargas",
+    "posts": "Posts",
+    "workouts": "Treinos",
+    "noPosts": "Nenhum post que você possa ver ainda.",
+    "noWorkouts": "Nenhum treino que você possa ver ainda.",
+    "description": "Treinos, melhores cargas e posts de {{name}} no Swooll."
+  },
+  "workout": {
+    "untitled": "Treino",
+    "live": "Ao vivo",
+    "now": "Na barra",
+    "lifted": "Volume",
+    "sets": "Séries",
+    "time": "Tempo",
+    "top": "Maior carga",
+    "waiting": "A primeira série aparece aqui assim que for registrada.",
+    "empty": "Este treino não tem séries.",
+    "pr": "Recorde",
+    "cheer": "Mande uma força",
+    "cheerWith": "Torcer com {{emoji}}",
+    "cheerLogin": "Entre para torcer",
+    "rest": "Descansando",
+    "watching_one": "{{count}} assistindo",
+    "watching_other": "{{count}} assistindo",
+    "watching_many": "{{count}} assistindo",
+    "perSide": "{{plates}} de cada lado",
+    "barOnly": "Barra vazia",
+    "under": "Mais leve que a barra",
+    "description": "{{sets}} séries, {{volume}} levantados por {{name}}."
+  },
+  "post": {
+    "title": "{{name}} no Swooll",
+    "respect": "Respeito",
+    "comments": "Comentários",
+    "noComments": "Nenhum comentário ainda.",
+    "media": "Mídia publicada por {{name}}"
+  },
+  "error": {
+    "missing": "Nada neste suporte",
+    "missingBody": "O link está errado, o conteúdo foi removido ou não está aberto a todos.",
+    "missingLogin": "Se você segue essa pessoa, entre para ver.",
+    "broken": "A barra escorregou",
+    "brokenBody": "Não conseguimos carregar esta página. Tente de novo em instantes.",
+    "retry": "Tentar de novo",
+    "home": "Ir para a página inicial",
+    "offline": "Não foi possível falar com o Swooll. Confira sua conexão e tente de novo."
+  },
+  "meta": {
+    "title": "Swooll: treine junto, ao vivo",
+    "description": "A rede social de quem treina. Registre séries, siga amigos e torça ao vivo."
+  }
+}
