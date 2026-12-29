@@ -159,7 +159,7 @@ defmodule Swooll.Feed do
   defp insert_post(user, changeset) do
     Repo.transact(fn ->
       with {:ok, post} <- Repo.insert(changeset),
-           {:ok, _} <- Media.attach(user, post.media_ids, post.id),
+           {:ok, _} <- Media.attach(user, post.media_ids, {:post_id, post.id}),
            do: {:ok, post}
     end)
   end

@@ -18,6 +18,7 @@ defmodule Swooll.Media.Media do
     field :failure, :string
     field :position, :integer
     field :post_id, Ecto.UUID
+    field :message_id, Ecto.UUID
     belongs_to :user, Swooll.Accounts.User
     timestamps()
   end

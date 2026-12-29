@@ -1,6 +1,6 @@
 defmodule Swooll.Chat do
   import Ecto.Query
-  alias Swooll.{Events, Page, Repo, Social}
+  alias Swooll.{Events, Media, Page, Repo, Social}
   alias Swooll.Accounts.User
   alias Swooll.Chat.{Conversation, Message, Participant}
 
@@ -94,15 +94,40 @@ defmodule Swooll.Chat do
 
   def fetch_message(user, id) do
     mine = from p in Participant, where: p.user_id == ^user.id, select: p.conversation_id
-    Repo.fetch(from(m in Message, where: m.conversation_id in subquery(mine)), id)
+
+    Repo.fetch(
+      from(m in Message, where: m.conversation_id in subquery(mine), preload: :media),
+      id
+    )
   end
 
-  def remove_message(id) do
-    with {:ok, message} <- Repo.fetch(Message, id) do
-      Repo.delete_all(from m in Message, where: m.id == ^message.id)
-      Events.broadcast("chat:" <> message.conversation_id, "message.deleted", %{id: message.id})
-      :ok
+  def delete_message(user, id),
+    do: remove_message(from(m in Message, where: m.user_id == ^user.id), id)
+
+  def remove_message(query \\ Message, id) do
+    with {:ok, message} <- Repo.fetch(query, id) do
+      {:ok, _} =
+        Repo.transact(fn ->
+          media_ids = Media.ids_of_message(message.id)
+          Repo.delete_all(from m in Media.Media, where: m.id in ^media_ids)
+          Repo.delete_all(from m in Message, where: m.id == ^message.id)
+          {:ok, Media.purge(media_ids)}
+        end)
+
+      announce_deletion(message)
     end
+  end
+
+  defp announce_deletion(%{id: id, conversation_id: conversation_id}) do
+    payload = %{id: id, conversation_id: conversation_id}
+    Events.broadcast("chat:" <> conversation_id, "message.deleted", payload)
+
+    members =
+      Repo.all(
+        from p in Participant, where: p.conversation_id == ^conversation_id, select: p.user_id
+      )
+
+    Enum.each(members, &Events.broadcast("user:" <> &1, "message.deleted", payload))
   end
 
   def mark_read(user, conversation_id, message_id) do
@@ -133,7 +158,7 @@ defmodule Swooll.Chat do
   end
 
   defp messages(conversation_id) do
-    from m in Message, where: m.conversation_id == ^conversation_id, preload: :user
+    from m in Message, where: m.conversation_id == ^conversation_id, preload: [:user, :media]
   end
 
   defp validate(user, conversation, attrs) do
@@ -155,23 +180,25 @@ defmodule Swooll.Chat do
 
     row = Map.take(message, [:id, :conversation_id, :user_id, :client_id, :body, :created_at])
 
-    {:ok, inserted} =
+    result =
       Repo.transact(fn ->
-        {inserted, _} = Repo.insert_all(Message, [row], on_conflict: :nothing)
-
-        if inserted == 1 do
+        with {1, _} <- Repo.insert_all(Message, [row], on_conflict: :nothing),
+             {:ok, media} <- Media.attach(user, message.media_ids, {:message_id, message.id}) do
           Repo.update_all(
             from(c in Conversation,
               where: c.id == ^conversation.id and c.activity_id < ^message.id
             ),
             set: [activity_id: message.id]
           )
-        end
 
-        {:ok, inserted}
+          {:ok, %{message | media: media}}
+        else
+          {0, _} -> {:error, :already_sent}
+          error -> error
+        end
       end)
 
-    if inserted == 1 do
+    with {:ok, message} <- result do
       Events.broadcast("chat:" <> conversation.id, "message.created", %{message: message})
 
       for participant <- conversation.participants do
@@ -183,13 +210,15 @@ defmodule Swooll.Chat do
 
       {:ok, message}
     else
-      original =
-        Repo.one!(
+      {:error, :already_sent} ->
+        original =
           from m in messages(conversation.id),
             where: m.user_id == ^user.id and m.client_id == ^message.client_id
-        )
 
-      {:ok, original}
+        {:ok, Repo.one!(original)}
+
+      error ->
+        error
     end
   end
 
@@ -268,10 +297,23 @@ defmodule Swooll.Chat do
       |> Repo.all()
       |> Map.new()
 
-    activity_ids = Enum.map(conversations, & &1.activity_id)
+    newest =
+      from m in Message,
+        where: m.conversation_id == parent_as(:conversation).id,
+        order_by: [desc: m.id],
+        limit: 1,
+        select: m.id
+
+    last_ids =
+      from c in Conversation,
+        as: :conversation,
+        where: c.id in ^ids,
+        inner_lateral_join: n in subquery(newest),
+        on: true,
+        select: n.id
 
     last =
-      from(m in Message, where: m.id in ^activity_ids, preload: :user)
+      from(m in Message, where: m.id in subquery(last_ids), preload: [:user, :media])
       |> Repo.all()
       |> Map.new(&{&1.conversation_id, &1})
 

@@ -66,8 +66,7 @@ defmodule Swooll.Moderation do
 
   defp find_target(user, :post, id) do
     with {:ok, post} <- Feed.fetch_post(user, id) do
-      media = Enum.map(post.media, &%{"id" => &1.id, "kind" => to_string(&1.kind)})
-      {:ok, post.user_id, %{"body" => post.body, "media" => media}}
+      {:ok, post.user_id, %{"body" => post.body, "media" => evidence(post.media)}}
     end
   end
 
@@ -77,8 +76,9 @@ defmodule Swooll.Moderation do
   end
 
   defp find_target(user, :message, id) do
-    with {:ok, message} <- Chat.fetch_message(user, id),
-         do: {:ok, message.user_id, %{"body" => message.body}}
+    with {:ok, message} <- Chat.fetch_message(user, id) do
+      {:ok, message.user_id, %{"body" => message.body, "media" => evidence(message.media)}}
+    end
   end
 
   defp find_target(_user, :user, id) do
@@ -87,6 +87,8 @@ defmodule Swooll.Moderation do
       {:ok, target.id, snapshot}
     end
   end
+
+  defp evidence(media), do: Enum.map(media, &%{"id" => &1.id, "kind" => to_string(&1.kind)})
 
   defp check_not_self(%{id: id}, id), do: {:error, :cannot_target_self}
   defp check_not_self(_, _), do: :ok

@@ -21,17 +21,9 @@ defmodule Swooll.Feed.Post do
     |> validate_length(:body, max: 2000)
     |> validate_inclusion(:visibility, Swooll.Schema.visibilities())
     |> validate_length(:media_ids, max: 10)
-    |> validate_unique_media()
+    |> Swooll.Media.validate_unique_ids()
     |> require_content()
     |> unique_constraint(:workout_id)
-  end
-
-  defp validate_unique_media(changeset) do
-    validate_change(changeset, :media_ids, fn :media_ids, ids ->
-      if ids == Enum.uniq(ids),
-        do: [],
-        else: [media_ids: {"has duplicates", validation: :duplicates}]
-    end)
   end
 
   defp require_content(changeset) do

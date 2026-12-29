@@ -40,7 +40,7 @@ defmodule Swooll.Media do
   def delete(user, id) do
     with {:ok, media} <- fetch(user, id),
          :ok <- check_unused(user, media) do
-      unused = from m in Media, where: m.id == ^media.id and is_nil(m.post_id)
+      unused = from m in unattached(), where: m.id == ^media.id
 
       Repo.transact(fn ->
         case Repo.delete_all(unused) do
@@ -55,19 +55,18 @@ defmodule Swooll.Media do
     end
   end
 
-  def attach(_user, [], _post_id), do: {:ok, []}
+  def attach(_user, [], _owner), do: {:ok, []}
 
-  def attach(user, ids, post_id) do
+  def attach(user, ids, owner) do
     ids
     |> Enum.with_index()
     |> Enum.reduce_while({:ok, []}, fn {id, position}, {:ok, attached} ->
       free =
-        from m in Media,
-          where: m.id == ^id and m.user_id == ^user.id,
-          where: m.status == :ready and is_nil(m.post_id),
+        from m in unattached(),
+          where: m.id == ^id and m.user_id == ^user.id and m.status == :ready,
           select: m
 
-      case Repo.update_all(free, set: [post_id: post_id, position: position]) do
+      case Repo.update_all(free, set: [owner, position: position]) do
         {1, [media]} -> {:cont, {:ok, attached ++ [media]}}
         {0, _} -> {:halt, {:error, :media_unavailable}}
       end
@@ -82,8 +81,19 @@ defmodule Swooll.Media do
     )
   end
 
+  def validate_unique_ids(changeset) do
+    Ecto.Changeset.validate_change(changeset, :media_ids, fn :media_ids, ids ->
+      if ids == Enum.uniq(ids),
+        do: [],
+        else: [media_ids: {"has duplicates", validation: :duplicates}]
+    end)
+  end
+
   def ids_of_post(post_id),
     do: Repo.all(from m in Media, where: m.post_id == ^post_id, select: m.id)
+
+  def ids_of_message(message_id),
+    do: Repo.all(from m in Media, where: m.message_id == ^message_id, select: m.id)
 
   def ids_of_user(user_id),
     do: Repo.all(from m in Media, where: m.user_id == ^user_id, select: m.id)
@@ -133,8 +143,8 @@ defmodule Swooll.Media do
     avatars = from u in User, where: not is_nil(u.avatar_media_id), select: u.avatar_media_id
 
     orphans =
-      from m in Media,
-        where: is_nil(m.post_id) and m.updated_at < ^limit,
+      from m in unattached(),
+        where: m.updated_at < ^limit,
         where: m.id not in subquery(avatars),
         select: m.id
 
@@ -147,6 +157,8 @@ defmodule Swooll.Media do
 
     count
   end
+
+  defp unattached, do: from(m in Media, where: is_nil(m.post_id) and is_nil(m.message_id))
 
   defp transcode(media, dir) do
     source = Path.join(dir, "source")
@@ -208,7 +220,7 @@ defmodule Swooll.Media do
     avatar? =
       Repo.exists?(from u in User, where: u.id == ^user.id and u.avatar_media_id == ^media.id)
 
-    if media.post_id || avatar?, do: {:error, :media_in_use}, else: :ok
+    if media.post_id || media.message_id || avatar?, do: {:error, :media_in_use}, else: :ok
   end
 
   defp upload_key(id), do: "uploads/#{id}"
