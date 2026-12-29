@@ -10,8 +10,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "6.0.1",
-    "@fontsource/anton": "6.0.1",
+    "@fontsource-variable/urbanist": "^6.0.1",
     "@tanstack/react-query": "5.109.0",
     "@tanstack/react-router": "1.172.1",
     "@tanstack/react-router-ssr-query": "1.167.4",

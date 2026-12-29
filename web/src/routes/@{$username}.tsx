@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { PostCard } from '~/components/Post'
-import { LoadedBar, WorkoutCard } from '~/components/Workout'
+import { Figure, Loadout, WorkoutCard } from '~/components/Workout'
 import { month, number, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { profileQuery } from '~/lib/queries'
@@ -37,7 +37,11 @@ function FollowButton({ profile }: { profile: Profile }) {
       const result = await setFollow({ data: { id: profile.username, active } })
       if (!result.ok) throw new Error(result.error.code)
     },
-    onSettled: () => client.invalidateQueries({ queryKey: ['profile', profile.username] }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['profile', profile.username] }),
+        client.invalidateQueries({ queryKey: ['home'] }),
+      ]),
   })
   if (account?.id === profile.id) return null
   const active = follow.isPending ? follow.variables : profile.followed_by_me
@@ -47,7 +51,7 @@ function FollowButton({ profile }: { profile: Profile }) {
       aria-pressed={active}
       disabled={follow.isPending}
       onClick={() => (account ? follow.mutate(!profile.followed_by_me) : navigate({ to: '/login' }))}
-      className={`btn ${active ? 'btn-line' : 'btn-main'}`}
+      className={`btn ${active ? 'glass rounded-xl' : 'btn-white'}`}
     >
       {active ? t('profile.following') : t('profile.follow')}
     </button>
@@ -63,49 +67,48 @@ function ProfilePage() {
   const [tab, setTab] = useState<'posts' | 'workouts'>(posts.length || !workouts.length ? 'posts' : 'workouts')
 
   return (
-    <>
-      <section className="knurl">
-        <div className="wrap grid gap-8 py-10 lg:grid-cols-[auto_1fr_auto] lg:items-end lg:gap-10 lg:py-16">
-          <Avatar person={profile} className="size-32 text-5xl lg:size-44 lg:text-7xl" />
-          <div className="min-w-0">
-            <h1 className="display text-[clamp(3rem,8vw,7rem)] break-words">{profile.name}</h1>
-            <p className="mt-2 text-lg text-mute">@{profile.username}</p>
-            {profile.bio && <p className="mt-4 max-w-[60ch] text-lg whitespace-pre-line">{profile.bio}</p>}
-            <p className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
-              <span>
-                <b className="tabular">{number(profile.followers_count, locale)}</b>{' '}
-                {t('profile.followers', { count: profile.followers_count })}
-              </span>
-              <span>
-                <b className="tabular">{number(profile.following_count, locale)}</b> {t('profile.followingCount')}
-              </span>
-              <span className="text-mute">{t('profile.since', { date: month(profile.created_at, locale) })}</span>
-            </p>
-          </div>
+    <div className="mx-auto grid w-full max-w-6xl gap-3">
+      <section className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7 px-1 pt-8 pb-8 text-white md:pt-20 md:pb-12">
+        <div className="min-w-0">
+          <Avatar person={profile} className="size-20 rounded-2xl text-3xl sm:size-24 sm:text-4xl" />
+          <h1 className="display mt-5 text-5xl break-words sm:text-7xl">{profile.name}</h1>
+          <p className="mt-2 text-white/85">
+            @{profile.username} · {t('profile.since', { date: month(profile.created_at, locale) })}
+          </p>
+          {profile.bio && <p className="mt-4 max-w-[55ch] text-lg whitespace-pre-line">{profile.bio}</p>}
+        </div>
+        <div className="glass flex flex-wrap items-center gap-x-9 gap-y-5 p-5 max-sm:w-full">
+          <Figure
+            value={number(profile.followers_count, locale)}
+            label={t('profile.followers', { count: profile.followers_count })}
+          />
+          <Figure value={number(profile.following_count, locale)} label={t('profile.followingCount')} />
           <FollowButton profile={profile} />
         </div>
       </section>
 
       {records.length > 0 && (
-        <section className="wrap py-10">
-          <h2 className="display text-3xl">{t('profile.records')}</h2>
-          <ul className="-mx-5 mt-6 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-3">
+        <section className="grid gap-3">
+          <h2 className="px-1 text-xl font-semibold tracking-tight text-white">{t('profile.records')}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {records.map((record) => (
-              <li key={record.id} className="w-72 shrink-0 snap-start rounded-lg bg-floor p-6">
-                <p className="truncate font-bold">{record.exercise.name}</p>
-                <p className="display tabular mt-2 mb-4 text-5xl">
+              <li key={record.id} className="card p-5">
+                <p className="truncate font-semibold">{record.exercise.name}</p>
+                <p className="display mt-6 text-4xl">
                   {weight(pick(record, unit), unit, locale)}
-                  <span className="ml-2 text-xl text-mute">× {record.reps}</span>
+                  <span className="ml-1.5 text-xl text-mute">× {record.reps}</span>
                 </p>
-                <LoadedBar total={pick(record, unit)} unit={unit} />
+                <div className="mt-1.5 text-sm">
+                  <Loadout total={pick(record, unit)} unit={unit} />
+                </div>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="wrap max-w-3xl! py-6">
-        <div role="tablist" className="flex gap-8 border-b border-edge">
+      <section className="mt-5 w-full max-w-3xl">
+        <div role="tablist" className="glass inline-flex gap-1 p-1">
           {(['posts', 'workouts'] as const).map((value) => (
             <button
               key={value}
@@ -115,30 +118,27 @@ function ProfilePage() {
               aria-selected={tab === value}
               aria-controls="panel"
               onClick={() => setTab(value)}
-              className="display -mb-px border-b-4 border-transparent py-3 text-2xl text-mute hover:text-chalk aria-selected:border-glow aria-selected:text-chalk"
+              className="min-h-10 rounded-xl px-5 font-semibold text-white/85 hover:text-white aria-selected:bg-white aria-selected:text-ink"
             >
               {t(`profile.${value}`)}
             </button>
           ))}
         </div>
-        <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-          {tab === 'posts' ? (
-            posts.length ? (
+        <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-3 grid gap-3">
+          {tab === 'posts' &&
+            (posts.length ? (
               posts.map((post) => <PostCard key={post.id} post={post} />)
             ) : (
-              <p className="py-12 text-mute">{t('profile.noPosts')}</p>
-            )
-          ) : workouts.length ? (
-            <div className="grid gap-4 py-8">
-              {workouts.map((workout) => (
-                <WorkoutCard key={workout.id} workout={workout} />
-              ))}
-            </div>
-          ) : (
-            <p className="py-12 text-mute">{t('profile.noWorkouts')}</p>
-          )}
+              <p className="card p-6 text-mute">{t('profile.noPosts')}</p>
+            ))}
+          {tab === 'workouts' &&
+            (workouts.length ? (
+              workouts.map((workout) => <WorkoutCard key={workout.id} workout={workout} />)
+            ) : (
+              <p className="card p-6 text-mute">{t('profile.noWorkouts')}</p>
+            ))}
         </div>
       </section>
-    </>
+    </div>
   )
 }

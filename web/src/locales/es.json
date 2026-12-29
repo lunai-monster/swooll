@@ -1,19 +1,14 @@
 {
   "hero": {
-    "title": "Entrena fuerte. Ánimo en vivo.",
+    "title": "Entrena en compañía, en vivo.",
     "body": "Registra cada serie y quienes entrenan contigo la ven en cuanto baja la barra.",
     "join": "Crear cuenta",
-    "load": "Carga la barra",
-    "clear": "Vaciar la barra",
-    "add": "Añadir {{plate}} {{unit}} a cada lado",
-    "full": "La barra está llena"
+    "photoLive": "Mujer entrenando con mancuernas"
   },
   "live": {
-    "title": "Cada serie aparece al instante",
-    "body": "Abre un entrenamiento en vivo y mira subir la carga. Manda ánimos y aparecen en la pantalla de quien entrena, entre serie y serie.",
     "example": "Entrenamiento de ejemplo",
-    "exampleTitle": "Pierna pesada",
-    "squat": "Sentadilla con barra"
+    "squat": "Sentadilla con barra",
+    "title": "Cada serie aparece al instante"
   },
   "gym": {
     "title": "Mira quién está en el gimnasio",
@@ -28,9 +23,6 @@
     "private": "Solo tú",
     "privateBody": "Tu registro, y de nadie más."
   },
-  "close": {
-    "title": "Tu próxima serie tiene público"
-  },
   "nav": {
     "login": "Entrar",
     "join": "Crear cuenta",
@@ -38,11 +30,13 @@
     "profile": "Tu perfil",
     "language": "Idioma",
     "home": "Swooll, página de inicio",
-    "skip": "Ir al contenido"
+    "skip": "Ir al contenido",
+    "start": "Inicio",
+    "explore": "Explorar"
   },
   "auth": {
-    "loginTitle": "De vuelta a la barra",
-    "joinTitle": "Ponte bajo la barra",
+    "loginTitle": "Qué bueno verte de vuelta",
+    "joinTitle": "Crea tu cuenta",
     "login": "Correo o nombre de usuario",
     "name": "Nombre",
     "username": "Nombre de usuario",
@@ -75,12 +69,13 @@
     "workouts": "Entrenamientos",
     "noPosts": "Aún no hay publicaciones que puedas ver.",
     "noWorkouts": "Aún no hay entrenamientos que puedas ver.",
-    "description": "Entrenamientos, mejores cargas y publicaciones de {{name}} en Swooll."
+    "description": "Entrenamientos, mejores cargas y publicaciones de {{name}} en Swooll.",
+    "followers_zero": "seguidores"
   },
   "workout": {
     "untitled": "Entrenamiento",
     "live": "En vivo",
-    "now": "En la barra",
+    "now": "Última serie",
     "lifted": "Volumen",
     "sets": "Series",
     "time": "Tiempo",
@@ -108,10 +103,10 @@
     "media": "Contenido publicado por {{name}}"
   },
   "error": {
-    "missing": "Nada en este soporte",
+    "missing": "No encontramos esta página",
     "missingBody": "El enlace es incorrecto, el contenido se eliminó o no está abierto a todos.",
     "missingLogin": "Si sigues a esta persona, entra para verlo.",
-    "broken": "La barra se resbaló",
+    "broken": "Algo salió mal",
     "brokenBody": "No pudimos cargar esta página. Inténtalo de nuevo en un momento.",
     "retry": "Intentar de nuevo",
     "home": "Ir a la página de inicio",
@@ -120,5 +115,11 @@
   "meta": {
     "title": "Swooll: entrena en compañía, en vivo",
     "description": "La red social de quienes entrenan. Registra series, sigue a tus amigos y anima en vivo."
+  },
+  "home": {
+    "live": "Entrenando ahora",
+    "nobody": "Nadie a quien sigues está entrenando ahora.",
+    "empty": "Tu feed está vacío. Encuentra personas para seguir y sus publicaciones aparecerán aquí.",
+    "quiet": "Aún no hay publicaciones públicas."
   }
 }

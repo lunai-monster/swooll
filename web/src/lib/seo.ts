@@ -12,7 +12,7 @@ export function seo(session: Session | undefined, { title, description, path, im
       { property: 'og:type', content: 'website' },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
-      { property: 'og:image', content: image ?? `${origin}/og.png` },
+      { property: 'og:image', content: image ?? `${origin}/og.jpg` },
       { name: 'twitter:card', content: 'summary_large_image' },
       ...(path === undefined ? [] : [{ property: 'og:url', content: origin + path }]),
       ...(hidden ? [{ name: 'robots', content: 'noindex' }] : []),

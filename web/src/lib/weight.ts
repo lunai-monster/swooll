@@ -20,14 +20,6 @@ export function platesPerSide(weight: number, unit: Unit): number[] {
   return loaded
 }
 
-export function plateColor(plate: number, unit: Unit): string {
-  const colors: Record<Unit, Record<number, string>> = {
-    kg: { 25: 'var(--color-red)', 20: 'var(--color-blue)', 15: 'var(--color-yellow)', 10: 'var(--color-green)' },
-    lb: { 55: 'var(--color-red)', 45: 'var(--color-blue)', 35: 'var(--color-yellow)', 25: 'var(--color-green)' },
-  }
-  return colors[unit][plate] ?? 'var(--color-steel)'
-}
-
 export const pick = (item: { weight_kg: number; weight_lb: number }, unit: Unit) =>
   unit === 'kg' ? item.weight_kg : item.weight_lb
 

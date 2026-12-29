@@ -86,7 +86,7 @@ function Join() {
         />
         <div className="grid gap-2">
           <label className="flex items-start gap-3">
-            <input name="accept_terms" type="checkbox" className="mt-0.5 size-6 shrink-0 accent-glow" required />
+            <input name="accept_terms" type="checkbox" className="mt-0.5 size-6 shrink-0 accent-deep" required />
             {t('auth.accept')}
           </label>
           {documents.length > 0 && (
@@ -98,7 +98,7 @@ function Join() {
               ))}
             </p>
           )}
-          {consent && <p className="text-sm text-glow first-letter:uppercase">{consent}</p>}
+          {consent && <p className="text-sm text-danger first-letter:uppercase">{consent}</p>}
         </div>
         <FormError error={error} />
         <button type="submit" className="btn btn-main" disabled={pending}>

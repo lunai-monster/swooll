@@ -1,19 +1,14 @@
 {
   "hero": {
-    "title": "Lift heavy. Cheered live.",
+    "title": "Train together, live.",
     "body": "Log each set and the people who train with you see it the moment the bar goes down.",
     "join": "Create account",
-    "load": "Load the bar",
-    "clear": "Empty the bar",
-    "add": "Add {{plate}} {{unit}} on each side",
-    "full": "The bar is full"
+    "photoLive": "Woman training with dumbbells"
   },
   "live": {
-    "title": "Every set lands as it happens",
-    "body": "Open a live workout and watch the weight go up. Send a cheer and it shows on the lifter's screen between sets.",
     "example": "Example workout",
-    "exampleTitle": "Heavy legs",
-    "squat": "Back squat"
+    "squat": "Back squat",
+    "title": "Every set shows up live"
   },
   "gym": {
     "title": "Know who is at the gym",
@@ -28,9 +23,6 @@
     "private": "Only you",
     "privateBody": "Your log, nobody else's business."
   },
-  "close": {
-    "title": "Your next set has an audience"
-  },
   "nav": {
     "login": "Log in",
     "join": "Create account",
@@ -38,11 +30,13 @@
     "profile": "Your profile",
     "language": "Language",
     "home": "Swooll, home page",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "start": "Home",
+    "explore": "Explore"
   },
   "auth": {
-    "loginTitle": "Back to the bar",
-    "joinTitle": "Get under the bar",
+    "loginTitle": "Good to see you back",
+    "joinTitle": "Create your account",
     "login": "Email or username",
     "name": "Name",
     "username": "Username",
@@ -75,12 +69,13 @@
     "workouts": "Workouts",
     "noPosts": "No posts you can see yet.",
     "noWorkouts": "No workouts you can see yet.",
-    "description": "Workouts, best lifts and posts by {{name}} on Swooll."
+    "description": "Workouts, best lifts and posts by {{name}} on Swooll.",
+    "followers_zero": "followers"
   },
   "workout": {
     "untitled": "Workout",
     "live": "Live",
-    "now": "On the bar",
+    "now": "Latest set",
     "lifted": "Volume",
     "sets": "Sets",
     "time": "Time",
@@ -108,10 +103,10 @@
     "media": "Media shared by {{name}}"
   },
   "error": {
-    "missing": "Nothing on this rack",
+    "missing": "We could not find this",
     "missingBody": "The link is wrong, the content was removed, or it is not open to everyone.",
     "missingLogin": "If you follow this person, log in to see it.",
-    "broken": "The bar slipped",
+    "broken": "Something went wrong",
     "brokenBody": "We could not load this page. Try again in a moment.",
     "retry": "Try again",
     "home": "Go to the home page",
@@ -120,5 +115,11 @@
   "meta": {
     "title": "Swooll: train together, live",
     "description": "The social network for people who lift. Log sets, follow friends and cheer live."
+  },
+  "home": {
+    "live": "Training now",
+    "nobody": "Nobody you follow is training right now.",
+    "empty": "Your feed is empty. Find people to follow and their posts show up here.",
+    "quiet": "No public posts yet."
   }
 }
