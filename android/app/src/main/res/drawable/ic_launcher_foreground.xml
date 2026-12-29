@@ -4,9 +4,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#D9DCE0" android:pathData="M24,51h60v6h-60z" />
-    <path android:fillColor="#E0383E" android:pathData="M35,34h8v40h-8z" />
-    <path android:fillColor="#E0383E" android:pathData="M65,34h8v40h-8z" />
-    <path android:fillColor="#F2B632" android:pathData="M28,41h5v26h-5z" />
-    <path android:fillColor="#F2B632" android:pathData="M75,41h5v26h-5z" />
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.29" android:scaleY="0.29">
+        <path android:fillColor="#FFFFFF" android:pathData="M100,-14A101,101 0 0,0 -100,-10C-99,14 -62,40 -10,41C-40,36 -60,14 -60,-12C-60,-44 -32,-64 2,-64C42,-64 78,-48 100,-14Z" />
+    </group>
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.29" android:scaleY="0.29" android:rotation="180">
+        <path android:fillColor="#3CC3FF" android:pathData="M100,-14A101,101 0 0,0 -100,-10C-99,14 -62,40 -10,41C-40,36 -60,14 -60,-12C-60,-44 -32,-64 2,-64C42,-64 78,-48 100,-14Z" />
+    </group>
 </vector>

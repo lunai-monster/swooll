@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ink">#16181B</color>
+    <color name="launcher">#060A1C</color>
     <style name="Theme.Swooll" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ink</item>
     </style>
