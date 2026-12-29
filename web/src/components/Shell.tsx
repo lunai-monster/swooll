@@ -8,13 +8,13 @@ import { useChannel } from '~/lib/useChannel'
 import { Icon } from './Icon'
 import { LanguageSelect } from './Language'
 
-const ARC = 'M100-14A101 101 0 0 0-100-10C-99 14-62 40-10 41C-40 36-60 14-60-12C-60-44-32-64 2-64C42-64 78-48 100-14Z'
+const ARC = 'M84-22A82 82 0 0 0-79.5-13C-79.5 1-72 10-57 11L-25.2 13A38 38 0 1 1 39.4-22Z'
 
 export function Logo() {
   return (
     <span className="group flex items-center gap-2.5">
       <svg
-        viewBox="-104 -114 208 228"
+        viewBox="-98 -98 196 196"
         className="size-9 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:rotate-180"
         aria-hidden="true"
       >
