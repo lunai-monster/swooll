@@ -56,6 +56,59 @@ defmodule Swooll.FloorTest do
     assert last.() == "Oi"
   end
 
+  test "polls count one changeable vote per person", %{ana: ana, bia: bia} do
+    circle = circle(ana)
+    poll = speak(ana, circle, "Melhor dia?", %{"choices" => ["Segunda", "Sexta"]})
+    assert {:ok, %{votes: %{mine: 1}}} = Floor.vote(bia, poll.id, 1)
+    assert {:ok, _} = Floor.vote(ana, poll.id, 1)
+    assert {:ok, remark} = Floor.vote(bia, poll.id, 0)
+    assert Swooll.Floor.Remark.counts(remark) == [1, 1]
+    assert {:ok, %{votes: %{mine: nil}}} = Floor.vote(bia, poll.id, nil)
+    assert {:error, :bad_request} = Floor.vote(bia, poll.id, 2)
+    assert {:error, :bad_request} = Floor.vote(bia, speak(ana, circle).id, 0)
+    assert {:error, :not_found} = Floor.edit_remark(ana, poll.id, %{"body" => "Pior dia?"})
+
+    for choices <- [["Só uma"], ["A", "A"], ["A", " "]] do
+      attrs = %{"body" => "Qual?", "choices" => choices}
+      assert {:error, %Ecto.Changeset{}} = Floor.speak(ana, circle.id, attrs)
+    end
+  end
+
+  test "only your own public workout can be shared", %{ana: ana, bia: bia} do
+    circle = circle(ana)
+    start = &Swooll.Training.start_workout(&1, %{"title" => "Perna", "visibility" => &2})
+    {:ok, open} = start.(ana, "public")
+    {:ok, closed} = start.(bia, "followers")
+    share = &Floor.speak(&1, circle.id, %{"workout_id" => &2.id})
+    assert {:ok, %{workout: %{title: "Perna"}, body: nil}} = share.(ana, open)
+    assert {:error, :not_found} = share.(bia, open)
+    assert {:error, :not_found} = share.(bia, closed)
+    {:ok, page} = Floor.list_remarks(bia, circle.id, %{})
+    assert [%{workout: %{id: id}}] = page.entries
+    assert id == open.id
+  end
+
+  test "replies and mentions call people until they read the circle", %{ana: ana, bia: bia} do
+    circle = circle(ana)
+    first = speak(ana, circle, "Oi")
+    speak(bia, circle, "Oi, @ana e @bia", %{"reply_to_id" => first.id})
+    speak(bia, circle, "Vem, @Ana! mail@ana")
+    kinds = fn user -> Enum.map(Swooll.Notifications.list(user, %{}).entries, & &1.kind) end
+    assert kinds.(ana) == ["remark_mention", "remark_reply"]
+    assert kinds.(bia) == []
+    assert Swooll.Notifications.unread_count(ana.id) == 2
+    {:ok, _} = Floor.mark_read(ana, circle.id, nil)
+    assert Swooll.Notifications.unread_count(ana.id) == 0
+  end
+
+  test "remarks can be searched inside a circle", %{ana: ana} do
+    circle = circle(ana)
+    speak(ana, circle, "Creatina todo dia")
+    speak(ana, circle, "Dormi bem")
+    {:ok, page} = Floor.list_remarks(ana, circle.id, %{"q" => "CREAT"})
+    assert Enum.map(page.entries, & &1.body) == ["Creatina todo dia"]
+  end
+
   test "topics are fixed, and a branch stays in its topic", %{ana: ana, bia: bia} do
     diet = circle(ana, %{"title" => "Marmita", "topic" => "nutrition"})
     other = circle(ana)

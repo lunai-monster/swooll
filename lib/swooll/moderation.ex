@@ -92,7 +92,7 @@ defmodule Swooll.Moderation do
 
   defp find_target(user, :remark, id) do
     with {:ok, remark} <- Floor.fetch_remark(user, id),
-         do: {:ok, remark.user_id, %{"body" => remark.body, "media" => evidence(remark.media)}}
+         do: {:ok, remark.user_id, %{"body" => words(remark), "media" => evidence(remark.media)}}
   end
 
   defp find_target(_user, :user, id) do
@@ -142,6 +142,9 @@ defmodule Swooll.Moderation do
   defp remove(:message, id), do: Chat.remove_message(id)
   defp remove(:circle, id), do: Floor.remove_circle(id)
   defp remove(:remark, id), do: Floor.remove_remark(id)
+
+  defp words(%{choices: []} = remark), do: remark.body
+  defp words(remark), do: Enum.join([remark.body | remark.choices], "\n– ")
 
   defp close(moderator, report, decision) do
     Repo.update_all(open_reports(report),

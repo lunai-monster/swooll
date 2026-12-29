@@ -1,7 +1,8 @@
 defmodule Swooll.Floor do
   import Ecto.Query
-  alias Swooll.{Events, Media, Page, RateLimiter, Repo, Social}
-  alias Swooll.Floor.{Circle, Layout, Reaction, Remark, Visit}
+  alias Swooll.{Events, Media, Notifications, Page, RateLimiter, Repo, Social}
+  alias Swooll.Accounts.User
+  alias Swooll.Floor.{Circle, Layout, Reaction, Remark, Visit, Vote}
   alias Swooll.Training.Workout
 
   @warm_days 7
@@ -9,6 +10,7 @@ defmodule Swooll.Floor do
   @preview 120
   @preloads [:user, origin: :user]
   @emojis Reaction.emojis()
+  @most_called 10
 
   def list_floor(user) do
     user
@@ -78,7 +80,11 @@ defmodule Swooll.Floor do
     with {:ok, circle} <- fetch_circle(user, circle_id),
          do:
            {:ok,
-            user |> remarks(circle.id) |> Page.paginate(params) |> Page.update(&dress(&1, user))}
+            user
+            |> remarks(circle.id)
+            |> saying(params["q"])
+            |> Page.paginate(params)
+            |> Page.update(&dress(&1, user))}
   end
 
   def fetch_remark(user, id) do
@@ -95,17 +101,20 @@ defmodule Swooll.Floor do
     with {:ok, circle} <- fetch_circle(user, circle_id),
          changeset = Remark.changeset(%Remark{user_id: user.id, circle_id: circle.id}, attrs),
          {:ok, remark} <- Ecto.Changeset.apply_action(changeset, :insert),
+         {:ok, workout} <- fetch_shared(user, remark.workout_id),
          {:ok, reply_to} <- fetch_reply(user, circle, attrs["reply_to_id"]) do
       insert_remark(user, circle, %{
         remark
         | reply_to: reply_to,
-          reply_to_id: reply_to && reply_to.id
+          reply_to_id: reply_to && reply_to.id,
+          workout: workout
       })
     end
   end
 
   def edit_remark(user, id, attrs) do
-    mine = from r in Remark, where: r.user_id == ^user.id, preload: :media
+    mine =
+      from r in Remark, where: r.user_id == ^user.id and r.choices == ^[], preload: :media
 
     with {:ok, remark} <- Repo.fetch(mine, id),
          changeset = Remark.edit_changeset(remark, attrs),
@@ -158,6 +167,49 @@ defmodule Swooll.Floor do
 
   def react(_user, _id, _emoji, _active?), do: {:error, :bad_request}
 
+  def vote(user, id, choice) do
+    with {:ok, remark} <- fetch_remark(user, id),
+         :ok <- check_choice(remark, choice) do
+      set_vote(remark, user, choice)
+      votes = [remark.id] |> count_votes(user) |> Map.get(remark.id, remark.votes)
+      remark = %{remark | votes: votes}
+
+      Events.broadcast("circle:" <> remark.circle_id, "remark.voted", %{
+        id: remark.id,
+        counts: Remark.counts(remark)
+      })
+
+      {:ok, remark}
+    end
+  end
+
+  defp check_choice(%{choices: []}, _), do: {:error, :bad_request}
+  defp check_choice(_, nil), do: :ok
+
+  defp check_choice(%{choices: choices}, choice)
+       when is_integer(choice) and choice >= 0 and choice < length(choices),
+       do: :ok
+
+  defp check_choice(_, _), do: {:error, :bad_request}
+
+  defp set_vote(remark, user, nil) do
+    Repo.delete_all(from v in Vote, where: v.remark_id == ^remark.id and v.user_id == ^user.id)
+  end
+
+  defp set_vote(remark, user, choice) do
+    row = %{
+      remark_id: remark.id,
+      user_id: user.id,
+      choice: choice,
+      created_at: DateTime.utc_now()
+    }
+
+    Repo.insert_all(Vote, [row],
+      conflict_target: [:remark_id, :user_id],
+      on_conflict: {:replace, [:choice]}
+    )
+  end
+
   def mark_read(user, circle_id, remark_id) do
     with {:ok, circle} <- Repo.fetch(circles(user), circle_id),
          {:ok, seen} <- seen(circle, remark_id) do
@@ -173,6 +225,7 @@ defmodule Swooll.Floor do
           )
       )
 
+      Notifications.mark_circle_read(user, circle.id, seen)
       {:ok, %{circle_id: circle.id, last_read_id: seen}}
     end
   end
@@ -253,8 +306,21 @@ defmodule Swooll.Floor do
     from r in Remark,
       where: r.circle_id == ^circle_id,
       where: r.user_id not in subquery(Social.hidden_ids(user.id)),
-      preload: [:user, :media, reply_to: :user]
+      preload: [:user, :media, reply_to: :user, workout: ^shared()]
   end
+
+  defp shared do
+    from w in Workout, where: w.visibility == "public", preload: [:user, sets: :exercise]
+  end
+
+  defp saying(query, q) when is_binary(q) do
+    case String.trim(q) do
+      "" -> query
+      q -> where(query, [r], fragment("position(lower(?) in lower(?)) > 0", ^q, r.body))
+    end
+  end
+
+  defp saying(query, _), do: query
 
   defp matching(query, q) when is_binary(q) do
     case String.trim(q) do
@@ -313,7 +379,31 @@ defmodule Swooll.Floor do
   defp dress(remarks, user) do
     hidden = Social.relations(user.id).hidden
     tally = tally(Enum.map(remarks, & &1.id), user)
-    Enum.map(remarks, &veil(%{&1 | reactions: Map.get(tally, &1.id, [])}, hidden))
+    votes = count_votes(for(%{choices: [_ | _]} = remark <- remarks, do: remark.id), user)
+
+    Enum.map(remarks, fn remark ->
+      reactions = Map.get(tally, remark.id, [])
+      votes = Map.get(votes, remark.id, remark.votes)
+      veil(%{remark | reactions: reactions, votes: votes}, hidden)
+    end)
+  end
+
+  defp count_votes([], _user), do: %{}
+
+  defp count_votes(ids, user) do
+    Repo.all(
+      from v in Vote,
+        where: v.remark_id in ^ids,
+        group_by: [v.remark_id, v.choice],
+        select:
+          {v.remark_id, v.choice, count(),
+           fragment("bool_or(? = ?)", v.user_id, type(^user.id, Ecto.UUID))}
+    )
+    |> Enum.group_by(&elem(&1, 0))
+    |> Map.new(fn {id, rows} ->
+      mine = Enum.find_value(rows, fn {_, choice, _, mine?} -> if mine?, do: choice end)
+      {id, %{counts: Map.new(rows, fn {_, choice, count, _} -> {choice, count} end), mine: mine}}
+    end)
   end
 
   defp tally(ids, user) do
@@ -369,6 +459,9 @@ defmodule Swooll.Floor do
     end
   end
 
+  defp fetch_shared(_user, nil), do: {:ok, nil}
+  defp fetch_shared(user, id), do: Repo.fetch(where(shared(), user_id: ^user.id), id)
+
   defp fetch_origin(_user, nil), do: {:ok, nil}
   defp fetch_origin(user, id), do: fetch_remark(user, id)
 
@@ -415,6 +508,8 @@ defmodule Swooll.Floor do
         :client_id,
         :body,
         :reply_to_id,
+        :choices,
+        :workout_id,
         :created_at
       ])
 
@@ -433,6 +528,7 @@ defmodule Swooll.Floor do
     case result do
       {:ok, remark} ->
         announce(circle, remark)
+        call_out(user, remark)
         {:ok, remark}
 
       {:error, :already_said} ->
@@ -472,6 +568,30 @@ defmodule Swooll.Floor do
       user: remark.user,
       body: String.slice(remark.body || "", 0, @preview)
     })
+  end
+
+  defp call_out(user, remark) do
+    refs = [circle_id: remark.circle_id, remark_id: remark.id]
+    answered = remark.reply_to && remark.reply_to.user_id
+    if answered, do: Notifications.notify(answered, user, "remark_reply", refs)
+
+    for id <- called(remark.body), id != answered do
+      Notifications.notify(id, user, "remark_mention", refs)
+    end
+  end
+
+  defp called(nil), do: []
+
+  defp called(body) do
+    names =
+      ~r/(?<![\w@])@(\w{3,30})/
+      |> Regex.scan(body, capture: :all_but_first)
+      |> List.flatten()
+      |> Enum.map(&String.downcase/1)
+      |> Enum.uniq()
+      |> Enum.take(@most_called)
+
+    Repo.all(from u in User, where: u.username in ^names, select: u.id)
   end
 
   defp bump(id, changes), do: Repo.update_all(from(c in Circle, where: c.id == ^id), changes)

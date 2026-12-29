@@ -29,8 +29,10 @@ defmodule Swooll.Exports.Archive do
       conversations: conversations(user),
       messages: owned(Message, user, [:id, :conversation_id, :body, :created_at]),
       circles: owned(Circle, user, [:id, :title, :created_at]),
-      remarks: owned(Remark, user, [:id, :circle_id, :body, :created_at]),
-      notifications: owned(Notification, user, [:kind, :post_id, :read_at, :created_at]),
+      remarks: owned(Remark, user, [:id, :circle_id, :body, :choices, :workout_id, :created_at]),
+      votes: votes(user),
+      notifications:
+        owned(Notification, user, [:kind, :post_id, :remark_id, :read_at, :created_at]),
       reports: reports(user),
       media: media(user, link_ttl)
     }
@@ -61,6 +63,15 @@ defmodule Swooll.Exports.Archive do
 
   defp rows(query, fields) do
     Repo.all(from x in query, order_by: [asc: x.id], select: map(x, ^fields))
+  end
+
+  defp votes(user) do
+    Repo.all(
+      from v in Swooll.Floor.Vote,
+        where: v.user_id == ^user.id,
+        order_by: v.created_at,
+        select: map(v, [:remark_id, :choice, :created_at])
+    )
   end
 
   defp usernames(schema, mine, theirs, user) do

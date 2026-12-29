@@ -53,6 +53,22 @@ defmodule Swooll.Notifications do
     :ok
   end
 
+  def mark_circle_read(user, circle_id, remark_id) do
+    waiting =
+      from n in Notification,
+        where: n.user_id == ^user.id and is_nil(n.read_at),
+        where: n.circle_id == ^circle_id and n.remark_id <= ^remark_id
+
+    {seen, _} = Repo.update_all(waiting, set: [read_at: DateTime.utc_now()])
+
+    if seen > 0 do
+      count = unread_count(user.id)
+      Events.broadcast("user:" <> user.id, "notifications.read", %{unread_count: count})
+    end
+
+    :ok
+  end
+
   defp base(user) do
     from n in Notification,
       where: n.user_id == ^user.id,
