@@ -1,18 +1,19 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { FormError } from '~/components/form/FormError'
+import { homesKey } from '~/features/feed/keys'
 import { createPost } from '~/features/posts/functions'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
+import { useRefresh } from '~/lib/useRefresh'
 
 export function Share({ id }: { id: string }) {
   const { t } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const navigate = useNavigate()
   const share = useAction(
     () => createPost({ data: { body: '', visibility: 'public', media_ids: [], workout_id: id } }),
     async (post) => {
-      await client.invalidateQueries({ queryKey: ['home'] })
+      await refresh(homesKey)
       await navigate({ to: '/p/$id', params: { id: post.id } })
     },
   )

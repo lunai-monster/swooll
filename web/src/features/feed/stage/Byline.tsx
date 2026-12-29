@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
 import { Icon } from '~/components/Icon'
+import { ACTION } from '~/features/posts/action'
+import { RespectButton } from '~/features/posts/RespectButton'
+import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
-import { ACTION } from './action'
-import { RespectButton } from './RespectButton'
-import type { Post } from './types'
 
 export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
   const { t, locale } = useSession()

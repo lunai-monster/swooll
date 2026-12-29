@@ -3,8 +3,8 @@ import { profileQuery } from '~/features/people/queries'
 import type { Account } from '~/features/session/types'
 import { useSession } from '~/features/session/useSession'
 import { Load } from '~/features/workouts/Load'
-import { useDays } from '~/features/workouts/useDays'
-import { weight } from '~/lib/format'
+import { weekday, weekdayLetter, weight } from '~/lib/format'
+import { useDays } from './useDays'
 
 export function Week({ account }: { account: Account }) {
   const { t, unit, locale } = useSession()
@@ -13,8 +13,6 @@ export function Week({ account }: { account: Account }) {
   if (!data || !days) return <div className="panel h-56 max-lg:hidden" />
   const total = days.reduce((sum, day) => sum + day.total, 0)
   const top = Math.max(1, ...days.map((day) => day.total))
-  const letter = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long' })
   return (
     <section className="panel p-5 max-lg:hidden">
       <h2 className="font-semibold">{t('calendar.week')}</h2>
@@ -23,7 +21,7 @@ export function Week({ account }: { account: Account }) {
       </p>
       <ol className="mt-5 grid grid-cols-7">
         {days.map((day) => {
-          const label = `${long.format(day.date)}: ${day.count ? weight(Math.round(day.total), unit, locale) : t('calendar.rest')}`
+          const label = `${weekday(day.date, locale)}: ${day.count ? weight(Math.round(day.total), unit, locale) : t('calendar.rest')}`
           return (
             <li key={day.key} title={label} aria-label={label} className="grid justify-items-center gap-2">
               <span className="grid size-9 place-items-center">
@@ -33,7 +31,7 @@ export function Week({ account }: { account: Account }) {
                 />
               </span>
               <span aria-hidden="true" className="text-xs text-mute uppercase">
-                {letter.format(day.date)}
+                {weekdayLetter(day.date, locale)}
               </span>
             </li>
           )

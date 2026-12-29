@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Dither } from '~/components/dither/Dither'
 import { useSession } from '~/features/session/useSession'
+import { placeOf } from './gyms'
 import type { Gym } from './types'
 
 export function GymTile({ gym, className = '' }: { gym: Gym; className?: string }) {
@@ -23,7 +24,7 @@ export function GymTile({ gym, className = '' }: { gym: Gym; className?: string 
       />
       <span>
         <span className="block max-w-[16ch] text-3xl/tight title">{gym.name}</span>
-        <span className="mt-1 block">{[gym.city, gym.region].filter(Boolean).join(', ')}</span>
+        <span className="mt-1 block">{placeOf(gym)}</span>
       </span>
       <span>
         <span className="figure block text-8xl">{gym.active_count}</span>

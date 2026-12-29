@@ -2,6 +2,7 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 import { Search } from '~/components/Search'
+import { byActivity } from '~/features/gyms/gyms'
 import { GymTile } from '~/features/gyms/GymTile'
 import { gymsQuery } from '~/features/gyms/queries'
 import { privateHead, requireAccount } from '~/features/session/guards'
@@ -22,7 +23,7 @@ function Gyms() {
   const wanted = useDeferredValue(term.trim())
   const { data: all } = useSuspenseQuery(gymsQuery(''))
   const { data: gyms = all } = useQuery(gymsQuery(wanted))
-  const busy = [...gyms].sort((a, b) => b.active_count - a.active_count)
+  const busy = byActivity(gyms)
   return (
     <div className="px-4 pt-24 pb-12 md:px-8">
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">

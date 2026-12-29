@@ -1,16 +1,19 @@
-import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
 import { Dither } from '~/components/dither/Dither'
 import { FormError } from '~/components/form/FormError'
 import { setCheckin } from '~/features/gyms/functions'
+import { byActivity, placeOf } from '~/features/gyms/gyms'
 import { GymTile } from '~/features/gyms/GymTile'
+import { gymKey, gymsKey } from '~/features/gyms/keys'
 import { gymQuery, gymsQuery } from '~/features/gyms/queries'
 import { privateHead, requireAccount } from '~/features/session/guards'
 import { useSession } from '~/features/session/useSession'
+import { useChannel } from '~/lib/channel/useChannel'
 import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
-import { useChannel } from '~/lib/useChannel'
+import { useRefresh } from '~/lib/useRefresh'
 
 export const Route = createFileRoute('/gyms/$id')({
   beforeLoad: requireAccount,
@@ -22,22 +25,16 @@ export const Route = createFileRoute('/gyms/$id')({
 function GymPage() {
   const { id } = Route.useParams()
   const { t, account, locale } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const { data } = useSuspenseQuery(gymQuery(id))
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: ['gym', id] }),
-      client.invalidateQueries({ queryKey: ['gyms'] }),
-    ])
-  useChannel(`gym:${id}`, { onEvent: refresh })
+  const reload = () =>
+    refresh(gymKey(id), gymsKey)
+  useChannel(`gym:${id}`, { onEvent: reload })
   const { gym, checkins } = data
   const { data: all = [] } = useQuery(gymsQuery(''))
-  const others = all
-    .filter((other) => other.id !== id)
-    .sort((a, b) => b.active_count - a.active_count)
-    .slice(0, 4)
+  const others = byActivity(all.filter((other) => other.id !== id)).slice(0, 4)
   const here = checkins.some(({ user }) => user.id === account?.id)
-  const presence = useAction((active: boolean) => setCheckin({ data: { id, active } }), refresh)
+  const presence = useAction((active: boolean) => setCheckin({ data: { id, active } }), reload)
   return (
     <div className="flex flex-1 flex-col">
       <section data-morph={`gym-${gym.id}`} data-hero className="relative isolate flex min-h-[min(34rem,62dvh)] flex-col justify-end gap-8 overflow-hidden px-4 pt-24 pb-8 md:px-8">
@@ -51,7 +48,7 @@ function GymPage() {
           className="absolute inset-0 -z-10"
         />
         <div>
-          <p className="text-xl">{[gym.city, gym.region].filter(Boolean).join(', ')}</p>
+          <p className="text-xl">{placeOf(gym)}</p>
           <h1 className="display mt-2 max-w-[12ch] text-hero break-words">{gym.name}</h1>
         </div>
         <div className="flex flex-wrap items-end gap-x-10 gap-y-6">

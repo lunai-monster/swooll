@@ -1,25 +1,22 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { Avatar } from '~/components/Avatar'
+import { createFileRoute } from '@tanstack/react-router'
 import { Dither } from '~/components/dither/Dither'
 import { useSession } from '~/features/session/useSession'
-import { LiveBadge, PrBadge } from '~/features/workouts/Badges'
 import { Figure } from '~/features/workouts/Figure'
-import { Load } from '~/features/workouts/Load'
-import { Loadout } from '~/features/workouts/Loadout'
 import { workoutQuery } from '~/features/workouts/queries'
 import { SetBars } from '~/features/workouts/SetBars'
-import type { WorkoutSet } from '~/features/workouts/types'
+import { groupByExercise, heaviestSet, inOrder } from '~/features/workouts/sets'
 import { clock, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
 import { pick, volume } from '~/lib/weight'
-import { Logger } from '~/routes/-workout/Logger'
-import { Share } from '~/routes/-workout/Share'
-import { useNow } from '~/routes/-workout/useNow'
-import { useWorkoutChannel } from '~/routes/-workout/useWorkoutChannel'
-
-const CHEERS = ['💪', '🔥', '👏', '🚀', '🐐']
+import { CheerButtons, FlyingCheers } from './-workout/Cheers'
+import { CurrentSet } from './-workout/CurrentSet'
+import { Logger } from './-workout/Logger'
+import { Share } from './-workout/Share'
+import { useNow } from './-workout/useNow'
+import { useWorkoutChannel } from './-workout/useWorkoutChannel'
+import { WorkoutHeader } from './-workout/WorkoutHeader'
 
 export const Route = createFileRoute('/w/$id')({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(workoutQuery(params.id)),
@@ -41,12 +38,6 @@ export const Route = createFileRoute('/w/$id')({
   component: WorkoutPage,
 })
 
-function groupByExercise(sets: WorkoutSet[]) {
-  const groups = new Map<string, WorkoutSet[]>()
-  for (const set of sets) groups.set(set.exercise.id, [...(groups.get(set.exercise.id) ?? []), set])
-  return [...groups.values()]
-}
-
 function WorkoutPage() {
   const { id } = Route.useParams()
   const { account, t, locale, unit } = useSession()
@@ -56,8 +47,8 @@ function WorkoutPage() {
   })
   const channel = useWorkoutChannel(id, workout.live && account !== null)
   const now = useNow(workout.live)
-  const sets = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at))
-  const best = sets.reduce<WorkoutSet | undefined>((top, set) => (top && top.weight_kg >= set.weight_kg ? top : set), undefined)
+  const sets = inOrder(workout.sets)
+  const best = heaviestSet(sets)
   const shown = workout.live ? sets.at(-1) : best
   const elapsed = (workout.finished_at ? Date.parse(workout.finished_at) : now) - Date.parse(workout.started_at)
   const mine = account?.id === workout.user.id
@@ -77,51 +68,9 @@ function WorkoutPage() {
         nova={shown?.is_pr}
         className="absolute inset-0 -z-10"
       />
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Avatar person={workout.user} className="size-12 text-lg" />
-          <div>
-            <Link to="/@{$username}" params={{ username: workout.user.username }} className="font-semibold hover:underline">
-              {workout.user.name}
-            </Link>
-            <h1 className="break-words">{workout.title ?? t('workout.untitled')}</h1>
-          </div>
-        </div>
-        {workout.live && (
-          <div className="flex items-center gap-2">
-            <LiveBadge />
-            {channel.connected && channel.viewers > 0 && (
-              <span className="rounded-md bg-page px-2.5 py-1 text-sm font-semibold">
-                {t('workout.watching', { count: channel.viewers })}
-              </span>
-            )}
-          </div>
-        )}
-      </header>
+      <WorkoutHeader workout={workout} viewers={channel.connected ? channel.viewers : 0} />
 
-      <section aria-live="polite" className={logging ? 'max-md:mt-44' : 'max-md:mt-32'}>
-        {shown ? (
-          <>
-            <p className="flex flex-wrap items-center gap-3 text-xl">
-              <span>
-                {workout.live ? t('workout.now') : t('workout.top')}: <b className="font-semibold">{shown.exercise.name}</b>
-              </span>
-              {shown.is_pr && <PrBadge />}
-            </p>
-            <p key={shown.id} className="figure land mt-2 text-score">
-              <Load value={weight(pick(shown, unit), unit, locale)} />
-              <span className="mt-[0.5em] block text-[0.32em]">× {shown.reps}</span>
-            </p>
-            <div className="mt-4 text-lg">
-              <Loadout total={pick(shown, unit)} unit={unit} />
-            </div>
-          </>
-        ) : (
-          <p className="display max-w-[14ch] text-headline">
-            {workout.live ? t('workout.waiting') : t('workout.empty')}
-          </p>
-        )}
-      </section>
+      <CurrentSet shown={shown} live={workout.live} className={logging ? 'max-md:mt-44' : 'max-md:mt-32'} />
 
       <section className="grid items-end gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex gap-6 overflow-x-auto panel p-5 empty:hidden max-lg:order-2">
@@ -145,38 +94,8 @@ function WorkoutPage() {
           )}
           {logging && <Logger workout={workout} rest={channel.rest} />}
           {mine && !workout.live && sets.length > 0 && <Share id={workout.id} />}
-          {workout.live &&
-            !mine &&
-            (account ? (
-              <div role="group" aria-label={t('workout.cheer')} className="grid grid-cols-5 gap-2">
-                {CHEERS.map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    disabled={!channel.connected}
-                    aria-label={t('workout.cheerWith', { emoji })}
-                    onClick={() => channel.cheer(emoji)}
-                    className="grid h-14 place-items-center rounded-lg bg-volt text-3xl transition hover:bg-glow active:scale-90 disabled:opacity-40"
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <Link to="/login" className="btn btn-main w-full">
-                {t('workout.cheerLogin')}
-              </Link>
-            ))}
-          {channel.cheers.map((cheer) => (
-            <span
-              key={cheer.key}
-              aria-hidden="true"
-              className="cheer pointer-events-none absolute bottom-24 text-6xl"
-              style={{ left: `${cheer.left}%`, ['--turn' as string]: `${cheer.turn}deg` }}
-            >
-              {cheer.emoji}
-            </span>
-          ))}
+          {workout.live && !mine ? <CheerButtons connected={channel.connected} onCheer={channel.cheer} /> : null}
+          <FlyingCheers cheers={channel.cheers} />
         </div>
       </section>
     </article>

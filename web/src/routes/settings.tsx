@@ -8,9 +8,9 @@ import { privateHead, requireAccount } from '~/features/session/guards'
 import { LanguageSelect } from '~/features/session/LanguageSelect'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
-import { EmailForm } from '~/routes/-settings/EmailForm'
-import { Panel } from '~/routes/-settings/Panel'
-import { ProfileForm } from '~/routes/-settings/ProfileForm'
+import { EmailForm } from './-settings/EmailForm'
+import { Panel } from './-settings/Panel'
+import { ProfileForm } from './-settings/ProfileForm'
 
 export const Route = createFileRoute('/settings')({
   beforeLoad: requireAccount,

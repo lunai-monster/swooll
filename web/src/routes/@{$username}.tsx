@@ -7,15 +7,15 @@ import { profileQuery } from '~/features/people/queries'
 import { blend } from '~/features/posts/blend'
 import { Mosaic } from '~/features/posts/Mosaic'
 import { useSession } from '~/features/session/useSession'
-import { Calendar } from '~/features/workouts/Calendar'
 import { Figure } from '~/features/workouts/Figure'
 import { Load } from '~/features/workouts/Load'
 import { month, number, weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
 import { pick } from '~/lib/weight'
-import { FollowButton } from '~/routes/-profile/FollowButton'
-import { MessageButton } from '~/routes/-profile/MessageButton'
+import { Calendar } from './-profile/Calendar'
+import { FollowButton } from './-profile/FollowButton'
+import { MessageButton } from './-profile/MessageButton'
 
 export const Route = createFileRoute('/@{$username}')({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(profileQuery(params.username)),

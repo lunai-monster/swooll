@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSession } from '~/features/session/useSession'
-import { weight } from '~/lib/format'
-import { type Day, lastDays } from './days'
-import type { Workout } from './types'
+import { type Day, lastDays } from '~/features/workouts/days'
+import type { Workout } from '~/features/workouts/types'
+import { dayAndMonth, shortMonth, weight } from '~/lib/format'
 
 export function Calendar({ workouts, full }: { workouts: Workout[]; full: boolean }) {
   const { t, locale, unit } = useSession()
@@ -18,12 +18,12 @@ export function Calendar({ workouts, full }: { workouts: Workout[]; full: boolea
   const trained = days.filter((day) => day.count > 0)
   const total = trained.reduce((sum, day) => sum + day.total, 0)
   const label = (day: Day) =>
-    `${new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(day.date)}: ${day.count ? weight(Math.round(day.total), unit, locale) : t('calendar.rest')}`
+    `${dayAndMonth(day.date, locale)}: ${day.count ? weight(Math.round(day.total), unit, locale) : t('calendar.rest')}`
   const month = (index: number) => {
     const day = days[index * 7]!
     const before = days[(index - 1) * 7]
     return !before || before.date.getMonth() !== day.date.getMonth()
-      ? new Intl.DateTimeFormat(locale, { month: 'short' }).format(day.date)
+      ? shortMonth(day.date, locale)
       : ''
   }
   return (

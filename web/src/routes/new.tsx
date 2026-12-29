@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { homeQuery } from '~/features/feed/queries'
-import { Composer } from '~/features/posts/Composer'
 import { privateHead, requireAccount } from '~/features/session/guards'
 import { useSession } from '~/features/session/useSession'
-import { Train } from '~/routes/-new/Train'
+import { PostComposer } from './-new/PostComposer'
+import { Train } from './-new/Train'
 
 export const Route = createFileRoute('/new')({
   beforeLoad: requireAccount,
@@ -20,7 +20,7 @@ function Create() {
       <Train />
       <section className="flex flex-col justify-end gap-5 px-4 pt-14 pb-8 md:px-8 lg:pt-28">
         <h2 className="display text-section">{t('create.post')}</h2>
-        <Composer />
+        <PostComposer />
       </section>
     </div>
   )

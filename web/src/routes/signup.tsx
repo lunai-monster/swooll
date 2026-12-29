@@ -1,25 +1,19 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Field } from '~/components/form/Field'
 import { fieldError, FormError } from '~/components/form/FormError'
-import { AuthLayout } from '~/features/session/AuthLayout'
 import { signUp, type SignUp } from '~/features/session/functions'
+import { publicHead, requireGuest } from '~/features/session/guards'
 import { legalQuery } from '~/features/session/queries'
-import { useAuth } from '~/features/session/useAuth'
 import { useSession } from '~/features/session/useSession'
-import { translator } from '~/lib/locale'
-import { seo } from '~/lib/seo'
+import { AuthLayout } from './-auth/AuthLayout'
+import { useAuth } from './-auth/useAuth'
 
 export const Route = createFileRoute('/signup')({
-  beforeLoad: ({ context: { session } }) => {
-    if (session.account) throw redirect({ to: '/@{$username}', params: { username: session.account.username } })
-  },
+  beforeLoad: requireGuest,
   loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
-  head: ({ match: { context } }) => {
-    const { t } = translator(context.session.locale)
-    return seo(context.session, { title: `${t('nav.join')} · Swooll`, description: t('meta.description'), path: '/signup' })
-  },
+  head: publicHead('nav.join', '/signup'),
   component: Join,
 })
 

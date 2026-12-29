@@ -1,16 +1,18 @@
-import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { profileQuery } from '~/features/people/queries'
 import { blend } from '~/features/posts/blend'
 import { CommentForm, CommentList } from '~/features/posts/Comments'
-import { Entry } from '~/features/posts/Entry'
+import { postKey } from '~/features/posts/keys'
 import { PostTile } from '~/features/posts/PostTile'
 import { postQuery } from '~/features/posts/queries'
 import { useSession } from '~/features/session/useSession'
 import { WorkoutTile } from '~/features/workouts/WorkoutTile'
+import { useChannel } from '~/lib/channel/useChannel'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
-import { useChannel } from '~/lib/useChannel'
+import { useRefresh } from '~/lib/useRefresh'
+import { PostEntry } from './-post/PostEntry'
 
 export const Route = createFileRoute('/p/$id')({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(postQuery(params.id)),
@@ -33,9 +35,9 @@ function PostPage() {
   const { id } = Route.useParams()
   const { data } = useSuspenseQuery(postQuery(id))
   const { t, account } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   useChannel(account ? `post:${id}` : null, {
-    onEvent: () => void client.invalidateQueries({ queryKey: ['post', id] }),
+    onEvent: () => void refresh(postKey(id)),
   })
   const { data: author } = useQuery(profileQuery(data.post.user.username))
   const more = author
@@ -46,7 +48,7 @@ function PostPage() {
     : []
   return (
     <div className="grid w-full items-start gap-4 px-4 pt-22 pb-12 md:px-8 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
-      <Entry post={data.post} open />
+      <PostEntry post={data.post} />
       <div className="grid gap-8">
         <section className="panel grid gap-6 p-5 md:p-7">
           <h2 className="title text-3xl">{t('post.comments')}</h2>

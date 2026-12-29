@@ -5,14 +5,12 @@ import { weight } from '~/lib/format'
 import { pick, volume } from '~/lib/weight'
 import { LiveBadge } from './Badges'
 import { Load } from './Load'
-import type { Workout, WorkoutSet } from './types'
+import { heaviestSet } from './sets'
+import type { Workout } from './types'
 
 export function WorkoutTile({ workout, className = 'aspect-square' }: { workout: Workout; className?: string }) {
   const { t, locale, unit } = useSession()
-  const best = workout.sets.reduce<WorkoutSet | undefined>(
-    (top, set) => (top && top.weight_kg >= set.weight_kg ? top : set),
-    undefined,
-  )
+  const best = heaviestSet(workout.sets)
   return (
     <Link
       to="/w/$id"

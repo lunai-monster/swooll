@@ -5,7 +5,7 @@ import { Field } from '~/components/form/Field'
 import { fieldError, FormError } from '~/components/form/FormError'
 import { INPUT } from '~/components/form/input'
 import { Icon } from '~/components/Icon'
-import { upload } from '~/features/media/upload'
+import { explainUpload, upload } from '~/features/media/upload'
 import { type ProfileChanges, updateMe } from '~/features/session/functions'
 import type { Account } from '~/features/session/types'
 import { useSession } from '~/features/session/useSession'
@@ -22,7 +22,7 @@ export function ProfileForm({ account }: { account: Account }) {
     const media = await upload(file)
     return media.ok ? updateMe({ data: { avatar_media_id: media.data.id } }) : media
   }, store)
-  const failed = photo.error?.code === 'upload_failed' ? { ...photo.error, message: t('create.uploadFailed') } : photo.error
+  const failed = explainUpload(photo.error, t('create.uploadFailed'))
   return (
     <Panel title={t('settings.edit')}>
       <div className="flex items-center gap-4">

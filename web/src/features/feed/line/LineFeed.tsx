@@ -3,12 +3,12 @@ import { More } from '~/components/LoadMore'
 import { Fresh } from '~/features/feed/Fresh'
 import { Opening } from '~/features/feed/Opening'
 import { Live } from '~/features/feed/panels/Live'
-import { Me } from '~/features/feed/panels/Me'
 import { Week } from '~/features/feed/panels/Week'
 import { homeQuery } from '~/features/feed/queries'
-import { Entry } from '~/features/posts/Entry'
+import { FeedEntry } from '~/features/posts/entry/FeedEntry'
 import type { Account } from '~/features/session/types'
 import { useSession } from '~/features/session/useSession'
+import { Me } from './Me'
 
 const RAIL = 'min-w-0 flex-col gap-6 lg:sticky lg:top-22 lg:h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:[scrollbar-width:none]'
 
@@ -25,12 +25,12 @@ export function LineFeed({ account }: { account: Account }) {
         <Week account={account} />
       </aside>
       <aside className={`${RAIL} flex lg:order-last`}>
-        <Live live={live} tall />
+        <Live live={live} variant="tower" />
       </aside>
       <div className="grid min-w-0 content-start gap-6 md:gap-12">
-        <Opening narrow account={account} suggested={suggested} empty={posts.length === 0} />
+        <Opening layout="stack" account={account} suggested={suggested} empty={posts.length === 0} />
         {posts.map((post) => (
-          <Entry key={post.id} post={post} tall />
+          <FeedEntry key={post.id} post={post} density="roomy" />
         ))}
         <More query={home} />
       </div>

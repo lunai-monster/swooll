@@ -3,10 +3,10 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanst
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { sessionQuery } from '~/features/session/queries'
-import { Shell } from '~/features/shell/Shell'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
 import styles from '~/styles.css?url'
+import { Shell } from './-shell/Shell'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ context }) => ({ session: await context.queryClient.ensureQueryData(sessionQuery) }),

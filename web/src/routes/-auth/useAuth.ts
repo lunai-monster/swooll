@@ -1,8 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import type { ApiError, Result } from '~/lib/result'
-
-const OFFLINE: ApiError = { code: 'unreachable', message: '' }
+import { failureOf, type Result } from '~/lib/result'
 
 export function useAuth<T>(send: (values: T) => Promise<Result<{ username: string }>>) {
   const client = useQueryClient()
@@ -16,6 +14,6 @@ export function useAuth<T>(send: (values: T) => Promise<Result<{ username: strin
       await router.navigate({ to: '/@{$username}', params: { username: result.data.username }, replace: true })
     },
   })
-  const error = mutation.isError ? OFFLINE : mutation.data?.ok === false ? mutation.data.error : null
+  const error = failureOf(mutation)
   return { submit: mutation.mutate, pending: mutation.isPending || mutation.data?.ok === true, error }
 }

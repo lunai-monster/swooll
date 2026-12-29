@@ -1,15 +1,18 @@
 import { Link } from '@tanstack/react-router'
 import { Dither } from '~/components/dither/Dither'
 import type { Media } from '~/features/media/types'
-import { Byline } from '~/features/posts/Byline'
-import { darkTone } from '~/features/posts/tones'
+import { Video } from '~/features/media/Video'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import type { Workout } from '~/features/workouts/types'
+import { hash } from '~/lib/hash'
+import { Byline } from './Byline'
 import { Bars, Lift, NUMBER } from './Lift'
 import { Slide } from './Slide'
 
-export function size(length: number) {
+const darkTone = (seed: string) => (hash(seed) % 2 ? 'tone-volt' : 'tone-night')
+
+function size(length: number) {
   if (length <= 45) return 'text-[clamp(3.250rem,min(11vw,19dvh),13rem)] leading-[1.02] tracking-[-0.035em]'
   if (length <= 90) return 'text-[clamp(2.625rem,min(8vw,14.500dvh),9.500rem)] leading-[1.05] tracking-[-0.035em]'
   if (length <= 160) return 'text-[clamp(2.125rem,min(6vw,10.500dvh),7rem)] leading-[1.1] tracking-[-0.03em]'
@@ -51,16 +54,7 @@ function Photos({ post, media }: { post: Post; media: Media[] }) {
         const label = item.alt ?? t('post.media', { name: post.user.name })
         const shape = `h-full shrink-0 snap-start rounded-card object-cover ${media.length > 1 ? 'w-[92%]' : 'w-full'}`
         return item.kind === 'video' ? (
-          <video
-            key={item.id}
-            src={item.url!}
-            poster={item.thumbnail_url ?? undefined}
-            controls
-            playsInline
-            preload="metadata"
-            aria-label={label}
-            className={`${shape} bg-black`}
-          />
+          <Video key={item.id} media={item} label={label} className={shape} />
         ) : (
           <Link key={item.id} to="/p/$id" params={{ id: post.id }} className="contents">
             <img src={item.url!} alt={label} className={shape} />

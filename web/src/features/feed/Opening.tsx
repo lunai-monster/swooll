@@ -1,17 +1,19 @@
 import { Link } from '@tanstack/react-router'
 import { Avatar } from '~/components/Avatar'
-import { Composer } from '~/features/posts/Composer'
 import type { Account } from '~/features/session/types'
 import { useSession } from '~/features/session/useSession'
+import { type Layout, QuickComposer } from './QuickComposer'
 
-export function Opening({ account, suggested, empty, narrow = false }: { account: Account; suggested: boolean; empty: boolean; narrow?: boolean }) {
+type Props = { account: Account; suggested: boolean; empty: boolean; layout: Layout }
+
+export function Opening({ account, suggested, empty, layout }: Props) {
   const { t } = useSession()
   return (
     <>
-      <div data-piece className={`panel flex gap-3 p-4 ${narrow ? 'md:p-8' : 'md:px-6'}`}>
+      <div data-piece className={`panel flex gap-3 p-4 ${layout === 'stack' ? 'md:p-8' : 'md:px-6'}`}>
         <Avatar person={account} className="size-11 text-base max-sm:hidden" />
         <div className="min-w-0 flex-1">
-          <Composer compact narrow={narrow} />
+          <QuickComposer layout={layout} />
         </div>
       </div>
       {(suggested || empty) && (

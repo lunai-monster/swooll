@@ -1,30 +1,31 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { FormError } from '~/components/form/FormError'
 import { INPUT } from '~/components/form/input'
+import { homesKey } from '~/features/feed/keys'
 import { useSession } from '~/features/session/useSession'
 import { addSet, finishWorkout, type NewSet } from '~/features/workouts/functions'
-import { exercisesQuery, workoutQuery } from '~/features/workouts/queries'
+import { workoutKey } from '~/features/workouts/keys'
+import { exercisesQuery } from '~/features/workouts/queries'
+import { latestSet } from '~/features/workouts/sets'
 import type { Workout } from '~/features/workouts/types'
 import { useAction } from '~/lib/useAction'
+import { useRefresh } from '~/lib/useRefresh'
 import { pick } from '~/lib/weight'
 import { Stepper } from './Stepper'
 
 export function Logger({ workout, rest }: { workout: Workout; rest: (seconds: number) => void }) {
   const { t, unit, locale } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const { data: exercises = [] } = useQuery(exercisesQuery)
-  const last = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
+  const last = latestSet(workout.sets)
   const [exercise, setExercise] = useState(last?.exercise.id ?? '')
   const [load, setLoad] = useState(last ? pick(last, unit) : unit === 'kg' ? 20 : 45)
   const [reps, setReps] = useState(last?.reps ?? 8)
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: workoutQuery(workout.id).queryKey }),
-      client.invalidateQueries({ queryKey: ['home'] }),
-    ])
-  const add = useAction((data: NewSet) => addSet({ data }), refresh)
-  const finish = useAction(() => finishWorkout({ data: workout.id }), refresh)
+  const reload = () =>
+    refresh(workoutKey(workout.id), homesKey)
+  const add = useAction((data: NewSet) => addSet({ data }), reload)
+  const finish = useAction(() => finishWorkout({ data: workout.id }), reload)
   return (
     <form
       className="grid gap-3"

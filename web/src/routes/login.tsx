@@ -1,21 +1,15 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Field } from '~/components/form/Field'
 import { FormError } from '~/components/form/FormError'
-import { AuthLayout } from '~/features/session/AuthLayout'
 import { signIn } from '~/features/session/functions'
-import { useAuth } from '~/features/session/useAuth'
+import { publicHead, requireGuest } from '~/features/session/guards'
 import { useSession } from '~/features/session/useSession'
-import { translator } from '~/lib/locale'
-import { seo } from '~/lib/seo'
+import { AuthLayout } from './-auth/AuthLayout'
+import { useAuth } from './-auth/useAuth'
 
 export const Route = createFileRoute('/login')({
-  beforeLoad: ({ context: { session } }) => {
-    if (session.account) throw redirect({ to: '/@{$username}', params: { username: session.account.username } })
-  },
-  head: ({ match: { context } }) => {
-    const { t } = translator(context.session.locale)
-    return seo(context.session, { title: `${t('nav.login')} · Swooll`, description: t('meta.description'), path: '/login' })
-  },
+  beforeLoad: requireGuest,
+  head: publicHead('nav.login', '/login'),
   component: Login,
 })
 

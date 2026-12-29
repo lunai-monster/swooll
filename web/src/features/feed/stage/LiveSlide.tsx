@@ -3,6 +3,7 @@ import { Avatar } from '~/components/Avatar'
 import { Dither } from '~/components/dither/Dither'
 import { useSession } from '~/features/session/useSession'
 import { Load } from '~/features/workouts/Load'
+import { latestSet } from '~/features/workouts/sets'
 import type { Workout } from '~/features/workouts/types'
 import { weight } from '~/lib/format'
 import { pick } from '~/lib/weight'
@@ -11,7 +12,7 @@ import { Slide } from './Slide'
 
 export function LiveSlide({ workout }: { workout: Workout }) {
   const { t, unit, locale } = useSession()
-  const last = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
+  const last = latestSet(workout.sets)
   return (
     <Slide morph={`workout-${workout.id}`}>
       <Dither

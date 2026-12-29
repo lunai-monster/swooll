@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { byActivity } from '~/features/gyms/gyms'
 import { gymsQuery } from '~/features/gyms/queries'
 import { useSession } from '~/features/session/useSession'
 
 export function Gyms() {
   const { t } = useSession()
   const { data } = useQuery(gymsQuery(''))
-  const busy = [...(data ?? [])].sort((a, b) => b.active_count - a.active_count).slice(0, 4)
+  const busy = byActivity(data ?? []).slice(0, 4)
   if (busy.length === 0) return null
   return (
     <section className="max-lg:hidden">

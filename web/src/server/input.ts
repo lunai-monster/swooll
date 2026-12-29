@@ -1,11 +1,11 @@
-import type { Visibility } from '~/lib/visibility'
+import { VISIBILITIES, type Visibility } from '~/lib/visibility'
 
 export const text = (value: unknown, limit = 200) => {
   if (typeof value !== 'string' || value.length > limit) throw new Error('invalid input')
   return value
 }
 
-export const visibility = (value: unknown): Visibility => (value === 'public' || value === 'private' ? value : 'followers')
+export const visibility = (value: unknown): Visibility => VISIBILITIES.find((known) => known === value) ?? 'followers'
 
 export const amount = (value: unknown) => {
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('invalid input')

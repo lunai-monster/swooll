@@ -1,8 +1,8 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
-import { Broken, Missing } from '~/features/shell/States'
 import { travel } from '~/lib/transitions/travel'
+import { Broken, Missing } from '~/routes/-shell/States'
 import { routeTree } from '~/routeTree.gen'
 
 export function getRouter() {

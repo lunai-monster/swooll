@@ -6,7 +6,7 @@ import { StageFeed } from '~/features/feed/stage/StageFeed'
 import { useSession } from '~/features/session/useSession'
 import { translator } from '~/lib/locale'
 import { seo } from '~/lib/seo'
-import { Welcome } from '~/routes/-welcome/Welcome'
+import { Welcome } from './-welcome/Welcome'
 
 export const Route = createFileRoute('/')({
   loader: async ({ context: { queryClient, session } }) => {

@@ -6,12 +6,14 @@ import { FormError } from '~/components/form/FormError'
 import { INPUT } from '~/components/form/input'
 import { Icon } from '~/components/Icon'
 import { readThread, sendMessage } from '~/features/messages/functions'
+import { conversationsKey, threadKey } from '~/features/messages/keys'
 import { others } from '~/features/messages/others'
 import { threadQuery } from '~/features/messages/queries'
 import { useSession } from '~/features/session/useSession'
+import { useChannel } from '~/lib/channel/useChannel'
 import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
-import { useChannel } from '~/lib/useChannel'
+import { useRefresh } from '~/lib/useRefresh'
 
 export const Route = createFileRoute('/messages/$id')({
   loader: ({ context: { queryClient }, params }) => queryClient.ensureQueryData(threadQuery(params.id)),
@@ -22,35 +24,33 @@ function Thread() {
   const { id } = Route.useParams()
   const { t, account, locale } = useSession()
   const client = useQueryClient()
+  const refresh = useRefresh()
   const { data } = useSuspenseQuery(threadQuery(id))
   const { conversation, messages } = data
   const [body, setBody] = useState('')
   const list = useRef<HTMLOListElement>(null)
   const people = others(conversation, account?.id)
   const last = messages.at(-1)?.id
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: ['thread', id] }),
-      client.invalidateQueries({ queryKey: ['conversations'] }),
-    ])
+  const reload = () =>
+    refresh(threadKey(id), conversationsKey)
   useChannel(`chat:${id}`, {
-    onJoin: refresh,
+    onJoin: reload,
     onEvent: (event) => {
-      if (event === 'message.created' || event === 'message.deleted') void refresh()
+      if (event === 'message.created' || event === 'message.deleted') void reload()
     },
   })
   const send = useAction(
     (text: string) => sendMessage({ data: { id, body: text } }),
     async () => {
       setBody('')
-      await refresh()
+      await reload()
     },
   )
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight })
     if (!last) return
     void readThread({ data: { id, message: last } }).then(() =>
-      client.invalidateQueries({ queryKey: ['conversations'] }),
+      refresh(conversationsKey),
     )
   }, [client, id, last])
 

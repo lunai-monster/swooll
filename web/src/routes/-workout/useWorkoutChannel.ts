@@ -1,23 +1,23 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { workoutQuery } from '~/features/workouts/queries'
-import { useChannel } from '~/lib/useChannel'
+import { workoutKey } from '~/features/workouts/keys'
+import { useChannel } from '~/lib/channel/useChannel'
+import { useRefresh } from '~/lib/useRefresh'
 
 export type Cheer = { key: number; emoji: string; left: number; turn: number }
 const CHANGES = ['set.added', 'set.deleted', 'workout.finished', 'workout.deleted']
 
 export function useWorkoutChannel(id: string, enabled: boolean) {
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const next = useRef(0)
   const [viewers, setViewers] = useState(0)
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
   const [cheers, setCheers] = useState<Cheer[]>([])
-  const refresh = () => client.invalidateQueries({ queryKey: workoutQuery(id).queryKey })
+  const reload = () => refresh(workoutKey(id))
 
   const { connected, push } = useChannel(enabled ? `workout:${id}` : null, {
-    onJoin: refresh,
+    onJoin: reload,
     onEvent: (event, payload) => {
-      if (CHANGES.includes(event)) void refresh()
+      if (CHANGES.includes(event)) void reload()
       if (event === 'set.added') setRestEndsAt(null)
       if (event === 'workout.viewers') setViewers(payload.count)
       if (event === 'workout.rest') setRestEndsAt(Date.parse(payload.ends_at))

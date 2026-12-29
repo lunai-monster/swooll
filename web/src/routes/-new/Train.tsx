@@ -1,19 +1,21 @@
-import { useQueryClient, useSuspenseInfiniteQuery } from '@tanstack/react-query'
+import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Dither } from '~/components/dither/Dither'
 import { VisibilityChoice } from '~/components/form/Choice'
 import { Field } from '~/components/form/Field'
 import { fieldError, FormError } from '~/components/form/FormError'
+import { homesKey } from '~/features/feed/keys'
 import { homeQuery } from '~/features/feed/queries'
 import { useSession } from '~/features/session/useSession'
 import { startWorkout } from '~/features/workouts/functions'
 import { useAction } from '~/lib/useAction'
+import { useRefresh } from '~/lib/useRefresh'
 import type { Visibility } from '~/lib/visibility'
 
 export function Train() {
   const { t, account } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const navigate = useNavigate()
   const { data } = useSuspenseInfiniteQuery(homeQuery(false))
   const running = data.live.find((workout) => workout.user.id === account?.id)
@@ -21,7 +23,7 @@ export function Train() {
   const start = useAction(
     (title: string) => startWorkout({ data: { title, visibility } }),
     async (workout) => {
-      await client.invalidateQueries({ queryKey: ['home'] })
+      await refresh(homesKey)
       await navigate({ to: '/w/$id', params: { id: workout.id } })
     },
   )

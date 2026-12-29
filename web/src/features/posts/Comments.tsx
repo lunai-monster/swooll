@@ -1,27 +1,26 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { FormError } from '~/components/form/FormError'
 import { INPUT } from '~/components/form/input'
+import { homesKey } from '~/features/feed/keys'
 import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
+import { useRefresh } from '~/lib/useRefresh'
 import { addComment } from './functions'
+import { postKey } from './keys'
 import type { Comment } from './types'
 
 export function CommentForm({ id }: { id: string }) {
   const { t, account } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const [body, setBody] = useState('')
   const comment = useAction(
     (text: string) => addComment({ data: { id, body: text } }),
     async () => {
       setBody('')
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['post', id] }),
-        client.invalidateQueries({ queryKey: ['home'] }),
-      ])
+      await refresh(postKey(id), homesKey)
     },
   )
   if (!account)

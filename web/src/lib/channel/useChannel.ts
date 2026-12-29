@@ -1,6 +1,6 @@
-import { type Channel, Socket } from 'phoenix'
+import type { Channel, Socket } from 'phoenix'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getSocketPass } from '~/server/socket'
+import { getSocketPass } from './functions'
 
 type Payload = Record<string, any>
 type Handlers = { onEvent: (event: string, payload: Payload) => void; onJoin?: (reply: Payload) => void }
@@ -32,11 +32,11 @@ export function useChannel(topic: string | null, handlers: Handlers) {
     }
 
     async function connect() {
-      const pass = await getSocketPass().catch(() => null)
+      const [pass, phoenix] = await Promise.all([getSocketPass(), import('phoenix')]).catch(() => [])
       if (stopped) return
-      if (!pass?.ok) return retry()
+      if (!pass?.ok || !phoenix) return retry()
       const options = { authToken: pass.data.token, reconnectAfterMs: () => 3_600_000 }
-      const current = new Socket('/socket', options as ConstructorParameters<typeof Socket>[1])
+      const current = new phoenix.Socket('/socket', options as ConstructorParameters<typeof Socket>[1])
       socket = current
       current.onClose(() => {
         if (socket === current) retry()

@@ -1,0 +1,71 @@
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { Avatar } from '~/components/Avatar'
+import { tone } from '~/features/posts/tones'
+import type { Post } from '~/features/posts/types'
+import { useSession } from '~/features/session/useSession'
+import { ago } from '~/lib/format'
+import { EntryWorkout } from './EntryWorkout'
+
+export type Density = 'cosy' | 'roomy'
+
+const DENSITY = {
+  cosy: {
+    header: 'gap-3 md:px-7 md:py-5',
+    avatar: 'size-11 text-base',
+    content: 'md:px-7 md:pb-6',
+    words: 'md:gap-8 md:pt-5',
+    caption: '',
+  },
+  roomy: {
+    header: 'gap-4 md:p-8',
+    avatar: 'size-11 text-base md:size-14 md:text-xl',
+    content: 'md:gap-8 md:px-8 md:pb-8',
+    words: 'md:gap-14 md:pt-6',
+    caption: 'md:pt-8',
+  },
+}
+
+export const isWordsOnly = (post: Post) => !post.workout && !post.media.some((item) => item.url)
+
+type Props = {
+  post: Post
+  density?: Density
+  hero?: boolean
+  photos: ReactNode
+  text: ReactNode
+  actions: ReactNode
+  children?: ReactNode
+}
+
+export function EntryCard({ post, density = 'cosy', hero, photos, text, actions, children }: Props) {
+  const { locale } = useSession()
+  const style = DENSITY[density]
+  const wordsOnly = isWordsOnly(post)
+  const color = wordsOnly && (post.body ?? '').length <= 220 ? tone(post.id) : 'tone-night'
+  return (
+    <article data-morph={`post-${post.id}`} data-hero={hero} className={`@container overflow-hidden rounded-3xl ${color}`}>
+      <header className={`flex items-center px-5 py-4 ${style.header}`}>
+        <Avatar person={post.user} className={style.avatar} />
+        <div className="min-w-0 flex-1 leading-tight">
+          <Link to="/@{$username}" params={{ username: post.user.username }} className="block truncate font-semibold hover:underline">
+            {post.user.name}
+          </Link>
+          <span className="block truncate text-sm opacity-70">@{post.user.username}</span>
+        </div>
+        <Link to="/p/$id" params={{ id: post.id }} className="shrink-0 text-sm opacity-70 hover:underline">
+          <time dateTime={post.created_at} suppressHydrationWarning>
+            {ago(post.created_at, locale)}
+          </time>
+        </Link>
+      </header>
+      {photos}
+      {post.workout ? <EntryWorkout workout={post.workout} /> : null}
+      <div className={`grid gap-5 px-5 pb-5 ${style.content} ${wordsOnly ? `pt-3 ${style.words}` : `pt-5 ${style.caption}`}`}>
+        {text}
+        <div className="flex items-center gap-2">{actions}</div>
+      </div>
+      {children}
+    </article>
+  )
+}

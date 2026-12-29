@@ -1,19 +1,20 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { FormError } from '~/components/form/FormError'
 import { Icon } from '~/components/Icon'
 import { openConversation } from '~/features/messages/functions'
+import { conversationsKey } from '~/features/messages/keys'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
+import { useRefresh } from '~/lib/useRefresh'
 
 export function MessageButton({ username }: { username: string }) {
   const { t } = useSession()
-  const client = useQueryClient()
+  const refresh = useRefresh()
   const navigate = useNavigate()
   const open = useAction(
     () => openConversation({ data: username }),
     async (conversation) => {
-      await client.invalidateQueries({ queryKey: ['conversations'] })
+      await refresh(conversationsKey)
       await navigate({ to: '/messages/$id', params: { id: conversation.id } })
     },
   )

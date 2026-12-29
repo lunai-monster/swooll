@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Dither } from '~/components/dither/Dither'
 import { useSession } from '~/features/session/useSession'
+import { VISIBILITIES, type Visibility } from '~/lib/visibility'
 
-const LEVELS = ['public', 'followers', 'private'] as const
 const REACH = { public: 0.85, followers: 0.3, private: 0 }
 
 export function Privacy() {
   const { t } = useSession()
-  const [level, setLevel] = useState<(typeof LEVELS)[number]>('followers')
+  const [level, setLevel] = useState<Visibility>('followers')
   return (
     <section className="relative isolate flex min-h-120 flex-col justify-between overflow-hidden panel p-6 md:p-8 lg:col-span-5">
       <Dither kind="ripple" seed="privacy" level={REACH[level]} at={[0.5, 0.5]} clear="bottom top" moving className="absolute inset-0 -z-10" />
@@ -17,7 +17,7 @@ export function Privacy() {
           {t(`privacy.${level}Body`)}
         </p>
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-soft p-1">
-          {LEVELS.map((value) => (
+          {VISIBILITIES.map((value) => (
             <button
               key={value}
               type="button"

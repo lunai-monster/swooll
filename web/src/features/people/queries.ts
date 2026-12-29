@@ -1,17 +1,18 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
 import { getPeople, getProfile } from './functions'
+import { peopleKey, profileKey } from './keys'
 
 export const profileQuery = (username: string) =>
   queryOptions({
-    queryKey: ['profile', username],
+    queryKey: profileKey(username),
     queryFn: async () => unwrap(await getProfile({ data: username })),
     retry: false,
   })
 
 export const peopleQuery = (term: string) =>
   queryOptions({
-    queryKey: ['people', term],
+    queryKey: peopleKey(term),
     queryFn: async () => unwrap(await getPeople({ data: term })),
     enabled: term.length > 0,
     placeholderData: keepPreviousData,

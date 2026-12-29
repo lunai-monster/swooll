@@ -1,15 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Icon } from '~/components/Icon'
+import { homesKey } from '~/features/feed/keys'
+import { conversationsKey } from '~/features/messages/keys'
 import { conversationsQuery } from '~/features/messages/queries'
+import { notificationsKey } from '~/features/notifications/keys'
 import { unreadQuery } from '~/features/notifications/queries'
 import { useSession } from '~/features/session/useSession'
-import { useChannel } from '~/lib/useChannel'
+import { useChannel } from '~/lib/channel/useChannel'
+import { useRefresh } from '~/lib/useRefresh'
 import { TOOL } from './styles'
 
 export function Inbox() {
   const { t } = useSession()
   const client = useQueryClient()
+  const refresh = useRefresh()
   const { data: unread } = useQuery(unreadQuery)
   const { data: conversations } = useQuery(conversationsQuery)
   const waiting = conversations?.some((conversation) => conversation.unread_count > 0)
@@ -18,11 +23,11 @@ export function Inbox() {
     onJoin: (reply) => count(reply.unread_notifications),
     onEvent: (event, payload) => {
       if (event.startsWith('notification')) count(payload.unread_count)
-      if (event === 'notification.created') void client.invalidateQueries({ queryKey: ['notifications'] })
+      if (event === 'notification.created') void refresh(notificationsKey)
       if (event.startsWith('message') || event.startsWith('conversation'))
-        void client.invalidateQueries({ queryKey: ['conversations'] })
+        void refresh(conversationsKey)
       if (event.startsWith('post') || event.startsWith('workout') || event.startsWith('relations'))
-        void client.invalidateQueries({ queryKey: ['home'] })
+        void refresh(homesKey)
     },
   })
   return (
