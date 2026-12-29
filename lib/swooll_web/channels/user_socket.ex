@@ -6,6 +6,8 @@ defmodule SwoollWeb.UserSocket do
   channel "workout:*", SwoollWeb.WorkoutChannel
   channel "gym:*", SwoollWeb.GymChannel
   channel "chat:*", SwoollWeb.ChatChannel
+  channel "floor", SwoollWeb.FloorChannel
+  channel "circle:*", SwoollWeb.CircleChannel
   channel "moderation", SwoollWeb.ModerationChannel
 
   @impl true
