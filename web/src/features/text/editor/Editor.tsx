@@ -19,7 +19,7 @@ export function Editor({ label, value, onChange, rows, limit, open, className, e
   const rungs = useMemo(() => readBlocks(value).flatMap((block) => (block.kind === 'ladder' ? block.rungs : [])), [value])
   const { people, active, search } = mention
   return (
-    <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-2 ${open ? '' : 'items-center xl:grid-cols-[minmax(0,1fr)_auto]'}`}>
+    <div className={`grid min-w-0 gap-x-3 gap-y-2 ${open ? 'grid-cols-[minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_auto] items-center'}`}>
       <div className="relative grid">
         <div ref={mirror} aria-hidden="true" className={`${SAME} ${className} pointer-events-none max-h-72 overflow-hidden`}>
           <Mirror text={value} />

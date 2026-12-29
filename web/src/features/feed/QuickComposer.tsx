@@ -32,19 +32,23 @@ export function QuickComposer() {
           ) : null
         }
         footer={
-          <div className="ml-auto flex items-center gap-2 max-sm:w-full">
+          <div className={`ml-auto flex items-center gap-2 ${composer.open ? 'max-sm:w-full' : ''}`}>
             {composer.body.length > 1800 && <p className="text-sm text-mute tabular-nums">{composer.body.length} / 2000</p>}
-            <MediaPicker onPick={composer.attach} labelClassName="max-sm:sr-only" />
-            <Select
-              label={t('create.who')}
-              value={composer.visibility}
-              options={VISIBILITIES.map((key) => [key, t(`privacy.${key}`)] as const)}
-              onChange={composer.setVisibility}
-              className="h-11 min-w-0 rounded-lg max-sm:flex-1 bg-soft px-3 font-semibold hover:bg-line"
-            />
-            <button type="submit" aria-busy={composer.pending} disabled={!composer.ready} className="btn btn-main max-sm:px-3.5">
-              {composer.pending ? t('create.publishing') : t('create.publish')}
-            </button>
+            <MediaPicker onPick={composer.attach} labelClassName={composer.open ? 'max-sm:sr-only' : 'sr-only'} />
+            {composer.open && (
+              <>
+                <Select
+                  label={t('create.who')}
+                  value={composer.visibility}
+                  options={VISIBILITIES.map((key) => [key, t(`privacy.${key}`)] as const)}
+                  onChange={composer.setVisibility}
+                  className="h-11 min-w-0 rounded-lg max-sm:flex-1 bg-soft px-3 font-semibold hover:bg-line"
+                />
+                <button type="submit" aria-busy={composer.pending} disabled={!composer.ready} className="btn btn-main max-sm:px-3.5">
+                  {composer.pending ? t('create.publishing') : t('create.publish')}
+                </button>
+              </>
+            )}
           </div>
         }
       />
