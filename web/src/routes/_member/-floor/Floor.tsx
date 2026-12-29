@@ -84,7 +84,7 @@ export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place
     />
   )
   const frame = (children: ReactNode) => (
-    <section className="relative h-[calc(100dvh-3.5rem)] overflow-hidden [--list:18rem] [--side:19rem] md:h-dvh 2xl:[--list:21rem] 2xl:[--side:24rem]">
+    <section className="relative h-[calc(100dvh-3.5rem)] overflow-clip [--list:18rem] [--side:19rem] md:h-dvh 2xl:[--list:21rem] 2xl:[--side:24rem]">
       <h1 className="sr-only">{t('nav.floor')}</h1>
       {children}
     </section>
@@ -115,7 +115,7 @@ export function Floor({ place, onPlace }: { place: Place; onPlace: (place: Place
               talking}
           </div>
         </div>
-        <aside className="absolute top-20 right-4 bottom-4 grid w-(--side) grid-rows-[fit-content(60%)_minmax(0,1fr)] gap-4 max-xl:hidden">
+        <aside className="absolute top-20 right-4 bottom-4 grid w-(--side) grid-cols-[minmax(0,1fr)] grid-rows-[fit-content(60%)_minmax(0,1fr)] gap-4 max-xl:hidden">
           {discussions}
           <People souls={souls} circles={circles} chosen={chosen} />
         </aside>
