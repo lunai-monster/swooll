@@ -8,8 +8,8 @@ import { useEditing } from '~/features/posts/manage/useEditing'
 import { tone } from '~/features/posts/tones'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
+import { scaled } from '~/features/text/scale'
 import { ago } from '~/lib/format'
-import { lookOf } from './EntryText'
 import { EntryWorkout } from './EntryWorkout'
 
 export type Density = 'cosy' | 'roomy'
@@ -77,7 +77,7 @@ export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, act
       {post.workout ? <EntryWorkout workout={post.workout} /> : null}
       <div className={`grid gap-5 px-5 pb-5 ${style.content} ${wordsOnly ? `pt-3 ${style.words}` : `pt-5 ${style.caption}`}`}>
         {editing ? (
-          <InlineEditor post={post} look={(body) => lookOf(body, wordsOnly ? 'headline' : 'caption')} onDone={stop} />
+          <InlineEditor post={post} look={(body) => scaled(body, wordsOnly ? 'headline' : 'caption')} onDone={stop} />
         ) : (
           <>
             {text}

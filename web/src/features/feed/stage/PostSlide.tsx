@@ -10,6 +10,7 @@ import { usePostChannel } from '~/features/posts/usePostChannel'
 import { useSession } from '~/features/session/useSession'
 import { plain, readBlocks } from '~/features/text/parse'
 import { RichText } from '~/features/text/RichText'
+import { scaled } from '~/features/text/scale'
 import type { Workout } from '~/features/workouts/types'
 import { hash } from '~/lib/hash'
 import { useNearby } from '~/lib/useNearby'
@@ -19,18 +20,7 @@ import { Slide } from './Slide'
 
 const darkTone = (seed: string) => (hash(seed) % 2 ? 'tone-volt' : 'tone-night')
 
-function size(length: number) {
-  if (length <= 45) return 'text-[clamp(3.250rem,min(11vw,19dvh),13rem)] leading-[1.02] tracking-[-0.035em]'
-  if (length <= 90) return 'text-[clamp(2.625rem,min(8vw,14.500dvh),9.500rem)] leading-[1.05] tracking-[-0.035em]'
-  if (length <= 160) return 'text-[clamp(2.125rem,min(6vw,10.500dvh),7rem)] leading-[1.1] tracking-[-0.03em]'
-  if (length <= 400) return 'text-[clamp(1.375rem,min(3.400vw,6dvh),3.750rem)] leading-[1.25] tracking-[-0.02em]'
-  return 'text-[clamp(1.125rem,min(2.200vw,4dvh),2.250rem)] leading-[1.4] tracking-[-0.01em]'
-}
-
-const RICH = 'text-[clamp(1.250rem,min(3vw,4.500dvh),2.750rem)] leading-[1.25] font-medium tracking-[-0.02em]'
-const CAPTION = 'prose text-xl/snug md:text-2xl/snug'
 const isSimple = (text: string) => plain(text) === text && readBlocks(text).every(({ kind }) => kind === 'paragraph')
-const stageLook = (text: string) => (isSimple(text) ? `font-semibold ${size(text.length)}` : RICH)
 
 type Shared = { near: Ref<HTMLLIElement>; editing: boolean; start: () => void; stop: () => void }
 
@@ -42,13 +32,13 @@ function TextSlide({ post, near, editing, start, stop }: { post: Post } & Shared
     <Slide ref={near} morph={`post-${post.id}`} className={darkTone(post.id)}>
       {editing ? (
         <div className="flex min-h-0 flex-1 items-center py-6">
-          <InlineEditor post={post} look={stageLook} onDone={stop} />
+          <InlineEditor post={post} look={(text) => scaled(text, 'stage')} onDone={stop} />
         </div>
       ) : (
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         {simple ? (
         <p
-          className={`line-clamp-[12] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length > 160 ? 'max-w-[40em]' : ''}`}
+          className={`line-clamp-[12] pb-[0.1em] text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${scaled(body, 'stage')} ${body.length > 160 ? 'max-w-[40em]' : ''}`}
         >
           {body.length <= 160
             ? body.split(/(\s+)/).map((word, index) =>
@@ -66,7 +56,7 @@ function TextSlide({ post, near, editing, start, stop }: { post: Post } & Shared
           <RichText
             blocks={blocks}
             links={false}
-            className={`max-h-full w-full max-w-[60rem] overflow-hidden ${RICH}`}
+            className={`max-h-full w-full max-w-[60rem] overflow-hidden pb-[0.15em] has-[strong]:font-normal ${scaled(post.body ?? '', 'stage')}`}
           />
         )}
       </Link>
@@ -103,9 +93,9 @@ function MediaSlide({ post, media, near, editing, start, stop }: { post: Post; m
       </div>
       <div className="grid gap-6 lg:col-start-1 lg:row-start-1 lg:self-end">
         {post.workout && <Lift workout={post.workout} className="figure block text-6xl lg:text-7xl" />}
-        {editing ? <InlineEditor post={post} look={() => CAPTION} onDone={stop} /> : post.body && (
+        {editing ? <InlineEditor post={post} look={(text) => scaled(text, 'aside')} onDone={stop} /> : post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
-            <p className="line-clamp-3 pb-[0.1em] prose text-xl/snug lg:line-clamp-6 lg:text-[clamp(1.750rem,3.300vw,4rem)]/[1.1] lg:font-semibold lg:tracking-[-0.03em]">
+            <p className={`line-clamp-4 pb-[0.1em] text-pretty [overflow-wrap:anywhere] lg:line-clamp-10 ${scaled(post.body, 'aside')}`}>
               {plain(post.body)}
             </p>
           </Link>
@@ -133,9 +123,9 @@ function WorkoutSlide({ post, workout, near, editing, start, stop }: { post: Pos
       <div className="grid flex-1 content-end gap-5 pb-6 lg:grid-cols-2 lg:items-end lg:gap-8">
         <div className="grid gap-5">
         <Lift workout={workout} className={`${NUMBER} mt-3`} />
-        {editing ? <InlineEditor post={post} look={() => CAPTION} onDone={stop} /> : post.body && (
+        {editing ? <InlineEditor post={post} look={(text) => scaled(text, 'aside')} onDone={stop} /> : post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
-            <p className="line-clamp-3 max-w-[26em] prose text-xl/snug md:text-3xl/snug">
+            <p className={`line-clamp-4 max-w-[26em] text-pretty [overflow-wrap:anywhere] ${scaled(post.body, 'aside')}`}>
               {plain(post.body)}
             </p>
           </Link>
