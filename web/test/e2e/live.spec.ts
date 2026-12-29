@@ -82,14 +82,14 @@ test('two people post, react, comment and chat live', async ({ browser }) => {
   const words = `Terra subiu ${id}`
   await one.getByLabel('O que rolou no treino?').fill('rascunho')
   await one.reload()
-  await expect(one.getByLabel('O que rolou no treino?')).toHaveValue('rascunho')
+  await expect(one.getByLabel('O que rolou no treino?')).toHaveText('rascunho')
   await one.waitForLoadState('networkidle')
   await one.getByLabel('O que rolou no treino?').fill(`${words}\n**Terra** com @${bia.username}\nTerra 180kg x 3\nTerra 5x5 90kg`)
   await one.getByLabel('O que rolou no treino?').press('Control+Enter')
   const own = one.getByRole('article').filter({ hasText: words })
   const seen = two.getByRole('article').filter({ hasText: words })
   await expect(own).toBeVisible()
-  await expect(one.getByLabel('O que rolou no treino?')).toHaveValue('')
+  await expect(one.getByLabel('O que rolou no treino?')).toHaveText('')
   await expect(seen).toBeVisible({ timeout: 3000 })
 
   await expect(seen.getByRole('link', { name: `@${bia.username}`, exact: true })).toBeVisible()
