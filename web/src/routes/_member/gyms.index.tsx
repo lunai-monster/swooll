@@ -33,7 +33,7 @@ function Gyms() {
       <ul className="mt-6 grid auto-rows-[minmax(16rem,calc((100dvh-14rem)/2))] gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {busy.map((gym, index) => (
           <li key={gym.id} className={index === 0 ? `${busy.length % 2 ? 'sm:col-span-2' : ''} ${LEAD[busy.length % 3]}` : ''}>
-            <GymTile gym={gym} />
+            <GymTile gym={gym} wide={index === 0 && busy.length % 3 !== 0} />
           </li>
         ))}
       </ul>

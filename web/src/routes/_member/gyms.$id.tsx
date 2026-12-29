@@ -41,18 +41,18 @@ function GymPage() {
           kind="ripple"
           seed={gym.id}
           level={0.25 + gym.active_count / 8}
-          at={[0.76, 0.42]}
+          at={[0.76, 0.62]}
           clear="half top"
           className="absolute inset-0 -z-10"
         />
         <div>
-          <p className="text-xl">{placeOf(gym)}</p>
-          <h1 className="display mt-2 max-w-[12ch] text-hero break-words">{gym.name}</h1>
+          <p className="quiet text-xl">{placeOf(gym)}</p>
+          <h1 className="quiet display mt-2 max-w-[12ch] text-hero break-words">{gym.name}</h1>
         </div>
         <div className="flex flex-wrap items-end gap-x-10 gap-y-6">
           <p>
-            <span className="figure block text-8xl">{gym.active_count}</span>
-            <span className="mt-2 block">{t('gyms.here', { count: gym.active_count })}</span>
+            {gym.active_count > 0 && <span className="quiet figure mb-2 block text-8xl">{gym.active_count}</span>}
+            <span className="quiet block">{gym.active_count > 0 ? t('gyms.here', { count: gym.active_count }) : t('gyms.calm')}</span>
           </p>
           <div className="max-w-xs">
             <button
@@ -63,13 +63,13 @@ function GymPage() {
             >
               {here ? t('gyms.checkOut') : t('gyms.checkIn')}
             </button>
-            <p className="mt-3 text-sm">{t('gyms.note')}</p>
+            <p className="quiet mt-3 text-sm">{t('gyms.note')}</p>
             <FormError error={presence.error} />
           </div>
         </div>
       </section>
       <section className="px-4 pt-6 pb-12 md:px-8">
-        {checkins.length === 0 && <p className="text-lg text-mute">{t('gyms.nobody')}</p>}
+        {checkins.length === 0 && gym.active_count > 0 && <p className="text-lg text-mute">{t('gyms.nobody')}</p>}
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-3">
           {checkins.map((checkin) => (
             <li key={checkin.id}>

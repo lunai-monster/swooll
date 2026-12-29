@@ -20,12 +20,16 @@ export function Gyms() {
                 <span className="block truncate font-semibold">{gym.name}</span>
                 <span className="block truncate text-sm text-mute">{gym.city}</span>
               </span>
-              <span className="figure text-3xl" aria-hidden="true">
-                {gym.active_count}
-              </span>
-              <span className="sr-only">
-                {gym.active_count} {t('gyms.here', { count: gym.active_count })}
-              </span>
+              {gym.active_count > 0 && (
+                <>
+                  <span className="figure text-3xl" aria-hidden="true">
+                    {gym.active_count}
+                  </span>
+                  <span className="sr-only">
+                    {gym.active_count} {t('gyms.here', { count: gym.active_count })}
+                  </span>
+                </>
+              )}
             </Link>
           </li>
         ))}
