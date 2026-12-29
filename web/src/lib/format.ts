@@ -1,8 +1,32 @@
 import type { Locale } from './locale'
 import type { Unit } from './weight'
 
-export const number = (value: number, locale: Locale, digits = 2) =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
+function remember<T>(make: (locale: Locale) => T) {
+  const made = new Map<Locale, T>()
+  return (locale: Locale): T => {
+    const known = made.get(locale)
+    if (known) return known
+    const fresh = make(locale)
+    made.set(locale, fresh)
+    return fresh
+  }
+}
+
+const dates = (options: Intl.DateTimeFormatOptions) => {
+  const format = remember((locale) => new Intl.DateTimeFormat(locale, options))
+  return (date: Date, locale: Locale) => format(locale).format(date)
+}
+
+const numbers = remember((locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }))
+const spans = remember((locale) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' }))
+const monthAndYear = dates({ month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export const dayAndMonth = dates({ day: 'numeric', month: 'long' })
+export const shortMonth = dates({ month: 'short' })
+export const weekday = dates({ weekday: 'long' })
+export const weekdayLetter = dates({ weekday: 'narrow' })
+
+export const number = (value: number, locale: Locale) => numbers(locale).format(value)
 
 export const weight = (value: number, unit: Unit, locale: Locale) => `${number(value, locale)} ${unit}`
 
@@ -17,15 +41,14 @@ const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 export function ago(iso: string, locale: Locale, now = Date.now()): string {
   const seconds = Math.min(0, (Date.parse(iso) - now) / 1000)
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
+  const format = spans(locale)
   for (const [unit, size] of STEPS) {
     if (-seconds >= size) return format.format(Math.trunc(seconds / size), unit)
   }
   return format.format(0, 'second')
 }
 
-export const month = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso))
+export const month = (iso: string, locale: Locale) => monthAndYear(new Date(iso), locale)
 
 export function clock(milliseconds: number): string {
   const total = Math.max(0, Math.floor(milliseconds / 1000))
