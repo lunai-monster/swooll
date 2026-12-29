@@ -232,7 +232,7 @@ export function StageFeed() {
   return (
     <>
       <h1 className="sr-only">{t('nav.start')}</h1>
-      <ul ref={list} className="feed">
+      <ul ref={list} data-feed="stage" className="feed">
         {posts.length === 0 || suggested ? (
           <Slide className="justify-end gap-8">
             <p className="max-w-[16em] display text-section">
