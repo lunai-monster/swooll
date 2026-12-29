@@ -108,6 +108,8 @@ defmodule SwoollWeb.Serializer do
     |> Map.take([
       :id,
       :title,
+      :topic,
+      :home,
       :x,
       :y,
       :parent_id,
@@ -117,7 +119,12 @@ defmodule SwoollWeb.Serializer do
       :last_read_id,
       :created_at
     ])
-    |> Map.merge(%{user: render(c.user), origin: quoted(c.origin)})
+    |> Map.merge(%{
+      user: render(c.user),
+      origin: quoted(c.origin),
+      last_remark: quoted(c.last_remark),
+      pinned: c.pinned_at != nil
+    })
   end
 
   def render(%Remark{} = r) do

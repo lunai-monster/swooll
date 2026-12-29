@@ -88,8 +88,9 @@ defmodule SwoollWeb.FloorChannel do
   def handle_info({:event, "circle.spoke" = name, payload}, socket),
     do: Viewer.forward_if(socket, not Viewer.hidden?(socket, payload.user_id), name, payload)
 
-  def handle_info({:event, "circle.removed" = name, payload}, socket),
-    do: Viewer.forward(socket, name, payload)
+  def handle_info({:event, name, payload}, socket)
+      when name in ["circle.removed", "circle.pinned", "remark.deleted"],
+      do: Viewer.forward(socket, name, payload)
 
   def handle_info({:event, "workout." <> what, _}, socket)
       when what in ["started", "finished", "deleted"] do

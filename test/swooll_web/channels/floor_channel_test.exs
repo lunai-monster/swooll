@@ -14,7 +14,8 @@ defmodule SwoollWeb.FloorChannelTest do
   end
 
   test "people walk into circles and the floor hears a preview", ctx do
-    {%{circles: [%{title: "Agachamento"}]}, socket} = join!(ctx.bia, "floor")
+    {%{circles: circles}, socket} = join!(ctx.bia, "floor")
+    assert [%{title: "Agachamento"}] = Enum.reject(circles, & &1.home)
     assert_push "presence_state", _
     ref = push(socket, "move", %{"circle_id" => ctx.circle.id})
     assert_reply ref, :ok
@@ -51,7 +52,8 @@ defmodule SwoollWeb.FloorChannelTest do
 
   test "blocked people don't see or hear each other", ctx do
     :ok = Social.block(ctx.bia, ctx.ana)
-    {%{circles: []}, _} = join!(ctx.bia, "floor")
+    {%{circles: circles}, _} = join!(ctx.bia, "floor")
+    assert Enum.all?(circles, & &1.home)
     assert_push "presence_state", _
     {:ok, other} = Floor.open_circle(ctx.bia, %{"title" => "Remada"})
     assert_push "circle.created", _

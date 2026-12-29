@@ -71,6 +71,8 @@ defmodule SwoollWeb.Router do
     get "/reports", ModerationController, :index
     get "/reports/:id", ModerationController, :show
     put "/reports/:id/resolution", ModerationController, :resolve
+    put "/circles/:id/pin", ModerationController, :pin
+    delete "/circles/:id/pin", ModerationController, :unpin
     delete "/users/:username/suspension", ModerationController, :reinstate
   end
 

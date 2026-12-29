@@ -23,4 +23,12 @@ defmodule SwoollWeb.ModerationController do
   def reinstate(conn, %{"username" => username}) do
     with :ok <- Moderation.reinstate(username), do: no_content(conn)
   end
+
+  def pin(conn, %{"id" => id}) do
+    with :ok <- Swooll.Floor.pin_circle(id, true), do: no_content(conn)
+  end
+
+  def unpin(conn, %{"id" => id}) do
+    with :ok <- Swooll.Floor.pin_circle(id, false), do: no_content(conn)
+  end
 end

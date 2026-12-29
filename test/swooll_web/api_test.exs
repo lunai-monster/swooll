@@ -109,6 +109,18 @@ defmodule SwoollWeb.APITest do
     assert conn |> as(token) |> get("/api/v1/me") |> json_response(401)
   end
 
+  test "only moderators pin a circle", %{conn: conn} do
+    {_, token} = user_with_token("mod")
+    params = %{title: "Regras da casa", topic: "start"}
+    circle = conn |> as(token) |> post("/api/v1/circles", params) |> json_response(201)
+    path = "/api/v1/moderation/circles/" <> circle["data"]["id"] <> "/pin"
+    assert conn |> as(token) |> put(path) |> json_response(403)
+    {:ok, _} = Swooll.Accounts.set_role("mod", :moderator)
+    assert conn |> as(token) |> put(path) |> response(204)
+    list = conn |> as(token) |> get("/api/v1/circles?topic=start") |> json_response(200)
+    assert [%{"pinned" => true, "topic" => "start"}] = list["data"]
+  end
+
   test "moderation is for moderators, and reporters stay anonymous to others", %{conn: conn} do
     {ana, _} = user_with_token("ana")
     {_, token} = user_with_token("bia")
