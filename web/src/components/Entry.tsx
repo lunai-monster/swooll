@@ -64,7 +64,7 @@ function Lifted({ workout }: { workout: Workout }) {
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
   return (
     <Link to="/w/$id" params={{ id: workout.id }} className="block bg-page">
-      <span className="relative isolate flex h-88 flex-col justify-end overflow-hidden px-5 pb-6 md:h-104 md:px-7">
+      <span className="relative isolate flex h-88 flex-col justify-end overflow-hidden px-5 pb-6 @xl:h-104 md:px-7">
         <Dither
           kind="vortex"
           seed={workout.id}
@@ -81,7 +81,7 @@ function Lifted({ workout }: { workout: Workout }) {
           {best?.is_pr && <PrBadge />}
         </span>
         <span className="flex flex-wrap items-end justify-between gap-x-6">
-          <span className="figure mt-1 text-8xl md:text-9xl">
+          <span className="figure mt-1 text-8xl @xl:text-9xl">
             <Load value={weight(best ? pick(best, unit) : volume(workout, unit), unit, locale)} />
           </span>
           <span className="pb-2 text-mute max-md:hidden">
@@ -89,7 +89,7 @@ function Lifted({ workout }: { workout: Workout }) {
           </span>
         </span>
       </span>
-      {best && <SetBars flush sets={sets.slice(-4)} top={pick(best, unit)} unit={unit} className="h-32 md:h-40" />}
+      {best && <SetBars flush sets={sets.slice(-4)} top={pick(best, unit)} unit={unit} className="h-32 @xl:h-40" />}
     </Link>
   )
 }
@@ -103,9 +103,9 @@ function Body({ text, open, alone }: { text: string; open: boolean; alone: boole
       ? 'text-xl/snug font-medium tracking-[-0.015em] md:text-2xl/snug'
       : 'text-[1.063rem]/[1.6]'
     : text.length <= 90
-      ? 'text-[2.250rem]/[1.08] font-semibold tracking-[-0.035em] md:text-[3.250rem]/[1.05]'
+      ? 'text-[2.250rem]/[1.08] font-semibold tracking-[-0.035em] @xl:text-[3.250rem]/[1.05]'
       : text.length <= 220
-        ? 'text-[1.625rem]/[1.2] font-semibold tracking-[-0.025em] md:text-[2.125rem]/[1.18]'
+        ? 'text-[1.625rem]/[1.2] font-semibold tracking-[-0.025em] @xl:text-[2.125rem]/[1.18]'
         : 'text-lg/[1.6]'
   return (
     <div>
@@ -139,7 +139,7 @@ export function Entry({ post, open = false }: { post: Post; open?: boolean }) {
   const alone = media.length === 0 && !post.workout
   const color = alone && body.length <= 220 ? tone(post.id) : 'tone-night'
   return (
-    <article style={alone ? art(post) : undefined} className={`overflow-hidden rounded-3xl ${color}`}>
+    <article style={alone ? art(post) : undefined} className={`@container overflow-hidden rounded-3xl ${color}`}>
       <header className="flex items-center gap-3 px-5 py-4 md:px-7 md:py-5">
         <Avatar person={post.user} className="size-11 text-base" />
         <div className="min-w-0 flex-1 leading-tight">

@@ -2,9 +2,10 @@ import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { weight } from '~/lib/format'
-import { homeQuery, profileQuery } from '~/lib/queries'
+import { gymsQuery, homeQuery, profileQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
 import type { Account, Post, Workout } from '~/lib/types'
+import { useColumns } from '~/lib/useColumns'
 import { pick } from '~/lib/weight'
 import { Avatar } from './Avatar'
 import { useDays } from './Calendar'
@@ -55,7 +56,7 @@ function Week({ account }: { account: Account }) {
 function Live({ live, account }: { live: Workout[]; account: Account }) {
   const { t, unit, locale } = useSession()
   return (
-    <aside className="grid min-w-0 content-start gap-7 lg:sticky lg:top-24 lg:order-last lg:self-start">
+    <aside className="grid min-w-0 content-start gap-7 lg:sticky lg:top-22 lg:order-last lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:[scrollbar-width:none]">
       <Week account={account} />
       <div className="min-w-0">
       <h2 className="mb-3 flex items-center gap-2.5 font-semibold">
@@ -108,7 +109,38 @@ function Live({ live, account }: { live: Workout[]; account: Account }) {
         })}
       </ul>
       </div>
+      <Gyms />
     </aside>
+  )
+}
+
+function Gyms() {
+  const { t } = useSession()
+  const { data } = useQuery(gymsQuery(''))
+  const busy = [...(data ?? [])].sort((a, b) => b.active_count - a.active_count).slice(0, 4)
+  if (busy.length === 0) return null
+  return (
+    <section className="max-lg:hidden">
+      <h2 className="mb-3 font-semibold">{t('gyms.now')}</h2>
+      <ul className="grid gap-2">
+        {busy.map((gym) => (
+          <li key={gym.id}>
+            <Link to="/gyms/$id" params={{ id: gym.id }} className="flex items-center gap-4 rounded-2xl bg-card px-4 py-3 hover:bg-soft">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{gym.name}</span>
+                <span className="block truncate text-sm text-mute">{gym.city}</span>
+              </span>
+              <span className="figure text-3xl" aria-hidden="true">
+                {gym.active_count}
+              </span>
+              <span className="sr-only">
+                {gym.active_count} {t('gyms.here', { count: gym.active_count })}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -142,13 +174,14 @@ export function ListFeed({ account }: { account: Account }) {
   const { t } = useSession()
   const home = useSuspenseInfiniteQuery(homeQuery(false))
   const { posts, live, suggested } = home.data
+  const { columns, settled } = useColumns(posts)
   return (
-    <div className="list mx-auto grid w-full max-w-[68rem] grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-7 px-4 pt-22 pb-12 md:px-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:pt-24">
+    <div className="list grid w-full grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-7 px-4 pt-22 pb-12 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <h1 className="sr-only">{t('nav.start')}</h1>
       <Fresh posts={posts} />
       <Live live={live} account={account} />
       <div className="grid min-w-0 content-start gap-4">
-        <div className="panel flex gap-3 p-4 md:p-6">
+        <div className="panel flex gap-3 p-4 md:px-6">
           <Avatar person={account} className="size-11 text-base max-sm:hidden" />
           <div className="min-w-0 flex-1">
             <Composer compact />
@@ -162,9 +195,17 @@ export function ListFeed({ account }: { account: Account }) {
             </Link>
           </div>
         )}
-        {posts.map((post) => (
-          <Entry key={post.id} post={post} />
-        ))}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:flex xl:items-start">
+          {columns.map((column, index) => (
+            <div key={index} className={settled ? 'grid min-w-0 flex-1 gap-4' : 'max-xl:contents xl:grid xl:min-w-0 xl:flex-1 xl:gap-4'}>
+              {column.map(({ post, order }) => (
+                <div key={post.id} style={settled ? undefined : { order }} className="min-w-0">
+                  <Entry post={post} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
         <More query={home} />
       </div>
     </div>

@@ -65,7 +65,7 @@ export function Composer({ compact = false }: { compact?: boolean }) {
   )
   return (
     <form
-      className={`grid grid-cols-[minmax(0,1fr)] ${compact ? 'gap-3' : 'gap-5'}`}
+      className={`grid grid-cols-[minmax(0,1fr)] ${compact ? 'gap-3 xl:grid-cols-[minmax(0,1fr)_auto]' : 'gap-5'}`}
       onSubmit={(event) => {
         event.preventDefault()
         publish.run()
@@ -85,7 +85,7 @@ export function Composer({ compact = false }: { compact?: boolean }) {
         }
       />
       {files.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <ul className={`grid grid-cols-3 gap-2 sm:grid-cols-4 ${compact ? 'xl:col-span-2 xl:grid-cols-8' : ''}`}>
           {files.map(({ file, url }) => (
             <li key={url} className="relative">
               {file.type.startsWith('video/') ? (
@@ -110,9 +110,11 @@ export function Composer({ compact = false }: { compact?: boolean }) {
       )}
       {!compact && picker}
       {!compact && <VisibilityChoice value={visibility} onChange={setVisibility} />}
-      <FormError error={error} />
+      <div className={`empty:hidden ${compact ? 'xl:col-span-2' : ''}`}>
+        <FormError error={error} />
+      </div>
       {compact ? (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 xl:col-start-2 xl:row-start-1">
           {picker}
           <select
             aria-label={t('create.who')}
