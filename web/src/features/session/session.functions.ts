@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
-import { deleteCookie, getCookie, getRequestHeader, getRequestUrl, setCookie } from '@tanstack/react-start/server'
+import { getCookie, getRequestHeader, getRequestUrl, setCookie } from '@tanstack/react-start/server'
 import { type Locale, matchLocale } from '~/lib/locale'
 import type { Result } from '~/lib/result'
-import { call, cookieOptions, FEED, LOCALE, SESSION } from '~/server/backend.server'
+import { call, closeSession, cookieOptions, FEED, LOCALE, openSession, readSession } from '~/server/backend.server'
 import { text } from '~/server/input'
 import type { Account, Legal } from './types'
 
@@ -11,7 +11,7 @@ const feedStyle = (value: unknown): FeedStyle => (value === 'stage' || value ===
 export type Session = { account: Account | null; locale: Locale; origin: string; feed: FeedStyle }
 
 export const getSession = createServerFn().handler(async (): Promise<Session> => {
-  const me = getCookie(SESSION) ? await call<Account>('/me') : null
+  const me = readSession() ? await call<Account>('/me') : null
   const account = me?.ok ? me.data : null
   const locale = matchLocale(getCookie(LOCALE) ?? account?.locale ?? getRequestHeader('accept-language'))
   return { account, locale, origin: process.env.SITE_URL ?? getRequestUrl().origin, feed: feedStyle(getCookie(FEED)) }
@@ -23,7 +23,7 @@ type Credentials = { token: string; user: Account }
 async function open(path: string, body: unknown): Promise<Result<{ username: string }>> {
   const result = await call<Credentials>(path, { method: 'POST', body })
   if (!result.ok) return result
-  setCookie(SESSION, result.data.token, cookieOptions)
+  openSession(result.data.token)
   return { ok: true, data: { username: result.data.user.username } }
 }
 
@@ -56,14 +56,14 @@ export const signUp = createServerFn({ method: 'POST' })
 
 export const signOut = createServerFn({ method: 'POST' }).handler(async () => {
   await call('/auth/session', { method: 'DELETE' })
-  deleteCookie(SESSION, { path: '/' })
+  closeSession()
 })
 
 export const setLocale = createServerFn({ method: 'POST' })
   .validator((value: string) => matchLocale(value))
   .handler(async ({ data: locale }) => {
     setCookie(LOCALE, locale, cookieOptions)
-    if (getCookie(SESSION)) await call('/me', { method: 'PATCH', body: { locale } })
+    if (readSession()) await call('/me', { method: 'PATCH', body: { locale } })
   })
 
 export const setFeed = createServerFn({ method: 'POST' })

@@ -1,18 +1,22 @@
-import { deleteCookie, getCookie, getRequestHeader } from '@tanstack/react-start/server'
+import { deleteCookie, getCookie, getRequestHeader, setCookie } from '@tanstack/react-start/server'
 import type { Result } from '~/lib/result'
 
-const BASE = process.env.API_URL ?? 'http://localhost:4000'
-export const SESSION = 'swooll_session'
+const SECURE = process.env.NODE_ENV === 'production'
+const SESSION = SECURE ? '__Host-swooll_session' : 'swooll_session'
 export const LOCALE = 'swooll_locale'
 export const FEED = 'swooll_feed'
 
 export const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  secure: SECURE,
   path: '/',
   maxAge: 60 * 60 * 24 * 60,
 } as const
+
+export const readSession = () => getCookie(SESSION)
+export const openSession = (token: string) => setCookie(SESSION, token, cookieOptions)
+export const closeSession = () => deleteCookie(SESSION, cookieOptions)
 
 type Options = { method?: string; body?: unknown }
 
@@ -24,7 +28,8 @@ function send(path: string, { method = 'GET', body }: Options, token?: string) {
   if (client) headers.set('x-forwarded-for', client)
   if (token) headers.set('authorization', `Bearer ${token}`)
   if (body !== undefined) headers.set('content-type', 'application/json')
-  return fetch(`${BASE}/api/v1${path}`, {
+  const base = process.env.API_URL ?? 'http://localhost:4000'
+  return fetch(`${base}/api/v1${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -34,10 +39,10 @@ function send(path: string, { method = 'GET', body }: Options, token?: string) {
 
 export async function call<T>(path: string, options: Options = {}): Promise<Result<T>> {
   try {
-    const token = getCookie(SESSION)
+    const token = readSession()
     let response = await send(path, options, token)
     if (response.status === 401 && token) {
-      deleteCookie(SESSION, { path: '/' })
+      closeSession()
       if (!options.method) response = await send(path, options)
     }
     const text = await response.text()
