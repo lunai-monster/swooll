@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { Discover } from '~/components/Home'
+import { Discover } from '~/components/Discover'
 import { translator } from '~/lib/locale'
 import { homeQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'

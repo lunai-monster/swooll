@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { Dither } from '~/components/Dither'
-import { Timeline } from '~/components/Home'
+import { Feed } from '~/components/Feed'
+import { Words } from '~/components/Post'
 import { LiveBadge, Load, SetBars } from '~/components/Workout'
 import { weight } from '~/lib/format'
 import { translator } from '~/lib/locale'
-import { homeQuery, profileQuery } from '~/lib/queries'
+import { homeQuery } from '~/lib/queries'
 import { seo } from '~/lib/seo'
 import { useSession } from '~/lib/session'
 import { pick } from '~/lib/weight'
@@ -13,10 +14,7 @@ import { pick } from '~/lib/weight'
 export const Route = createFileRoute('/')({
   loader: async ({ context: { queryClient, session } }) => {
     if (!session.account) return
-    await Promise.all([
-      queryClient.ensureQueryData(homeQuery(false)),
-      queryClient.ensureQueryData(profileQuery(session.account.username)),
-    ])
+    await queryClient.ensureQueryData(homeQuery(false))
   },
   head: ({ match }) => {
     const { session } = match.context
@@ -111,9 +109,9 @@ function Privacy() {
 }
 
 const SAMPLES = [
-  { kind: 'rays', text: 'tour.one' },
-  { kind: 'ridge', text: 'tour.two' },
-  { kind: 'ripple', text: 'tour.three' },
+  { text: 'tour.one', color: 'bg-volt text-white' },
+  { text: 'tour.two', color: 'bg-ice text-volt' },
+  { text: 'tour.three', color: 'bg-soft text-ice' },
 ] as const
 const FEATURES = ['records', 'plates', 'chat', 'photos'] as const
 
@@ -124,10 +122,9 @@ function Tour() {
     <section className="px-4 pt-16 pb-12 md:px-8 md:pt-28">
       <h2 className="mb-5 text-lg">{t('tour.samples')}</h2>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {SAMPLES.map(({ kind, text }) => (
-          <li key={kind} className="@container relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-card">
-            <Dither kind={kind} seed={text} level={0.5} clear="bottom" moving className="absolute inset-0 -z-10" />
-            <p className="p-[6cqw] text-[8cqw] leading-[1.05] font-medium tracking-[-0.04em]">{t(text)}</p>
+        {SAMPLES.map(({ text, color }) => (
+          <li key={text}>
+            <Words text={t(text)} className={`aspect-square ${color}`} />
           </li>
         ))}
         <li className="@container relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-card">
@@ -198,5 +195,5 @@ function Welcome() {
 
 function Home() {
   const { account } = useSession()
-  return account ? <Timeline account={account} /> : <Welcome />
+  return account ? <Feed /> : <Welcome />
 }

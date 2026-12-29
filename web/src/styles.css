@@ -29,11 +29,14 @@
     -webkit-font-smoothing: antialiased;
   }
   body { min-height: 100dvh; overflow-x: clip; }
+  html:has(.feed) { scroll-snap-type: y mandatory; scrollbar-width: none; }
   button, [type='submit'] { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; }
   ::selection { background: var(--color-glow); color: var(--color-page); }
   h1, h2, h3 { text-wrap: balance; }
 }
+
+html:has(.feed) #top { position: fixed; }
 
 @utility display {
   font-weight: 500;
