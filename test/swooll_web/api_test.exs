@@ -6,6 +6,7 @@ defmodule SwoollWeb.APITest do
 
   test "sign up, log in by email, profile and log out", %{conn: conn} do
     params = %{username: "Ana", email: "Ana@Example.com", name: "Ana", password: password()}
+    params = Map.merge(params, %{birth_date: "1995-03-15", accept_terms: true})
     body = conn |> post("/api/v1/auth/register", params) |> json_response(201)
     assert %{"data" => %{"token" => _, "user" => %{"username" => "ana"}}} = body
 
@@ -133,5 +134,53 @@ defmodule SwoollWeb.APITest do
     path = "/api/v1/moderation/users/ana/suspension"
     assert conn |> as(mod) |> delete(path) |> response(204)
     assert conn |> post("/api/v1/auth/login", login) |> json_response(200)
+  end
+
+  test "signing up takes the minimum age and the terms", %{conn: conn} do
+    assert %{"data" => %{"min_age" => 16, "terms_version" => version}} =
+             conn |> get("/api/v1/legal") |> json_response(200)
+
+    params = %{username: "teen", email: "teen@example.com", name: "Teen", password: password()}
+    today = Date.utc_today()
+    signup = &post(conn, "/api/v1/auth/register", Map.merge(params, &1))
+    code = &json_response(&1, 422)["error"]["fields"][&2]
+
+    almost = today |> Date.shift(year: -16) |> Date.add(1)
+
+    assert [%{"code" => "too_young", "params" => %{"min_age" => 16}}] =
+             %{birth_date: almost, accept_terms: true} |> signup.() |> code.("birth_date")
+
+    future = Date.add(today, 1)
+
+    assert [%{"code" => "invalid"}] =
+             %{birth_date: future, accept_terms: true} |> signup.() |> code.("birth_date")
+
+    exact = Date.shift(today, year: -16)
+
+    assert [%{"code" => "not_accepted"}] =
+             %{birth_date: exact} |> signup.() |> code.("accept_terms")
+
+    assert [%{"code" => "not_accepted"}] =
+             %{birth_date: exact, accept_terms: false} |> signup.() |> code.("accept_terms")
+
+    body = %{birth_date: exact, accept_terms: true} |> signup.() |> json_response(201)
+    assert body["data"]["user"]["terms_accepted"]
+    token = body["data"]["token"]
+
+    Swooll.Repo.update_all(Swooll.Accounts.User, set: [terms_version: "old"])
+    body = conn |> as(token) |> get("/api/v1/me") |> json_response(200)
+    refute body["data"]["terms_accepted"]
+    assert conn |> as(token) |> put("/api/v1/me/terms") |> json_response(200)
+    assert Swooll.Repo.get_by(Swooll.Accounts.User, username: "teen").terms_version == version
+  end
+
+  test "exporting takes the password", %{conn: conn} do
+    {_, token} = user_with_token("ana")
+    assert conn |> as(token) |> get("/api/v1/me/export") |> json_response(404)
+    assert conn |> as(token) |> post("/api/v1/me/export", %{}) |> json_response(401)
+    params = %{current_password: password()}
+    body = conn |> as(token) |> post("/api/v1/me/export", params) |> json_response(201)
+    assert %{"status" => "processing", "url" => nil} = body["data"]
+    assert conn |> as(token) |> get("/api/v1/me/export") |> json_response(200) == body
   end
 end

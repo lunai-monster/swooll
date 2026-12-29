@@ -30,6 +30,8 @@ defmodule Swooll.EmailCodesTest do
         "email" => "newcomer@example.com",
         "name" => "New",
         "password" => password(),
+        "birth_date" => "1995-03-15",
+        "accept_terms" => true,
         "locale" => "pt-BR"
       })
 

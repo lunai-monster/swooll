@@ -15,7 +15,9 @@ defmodule Swooll.Fixtures do
         "username" => username,
         "email" => "#{username}@example.com",
         "name" => String.capitalize(username),
-        "password" => @password
+        "password" => @password,
+        "birth_date" => "1995-03-15",
+        "accept_terms" => true
       })
 
     result
