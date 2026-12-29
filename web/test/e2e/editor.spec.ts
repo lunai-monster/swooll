@@ -40,7 +40,14 @@ test('markdown becomes blocks while typing', async ({ page }) => {
   expect(await written()).toBe('# Perna\n- [ ] água\n- [ ] sono\nFoi **muito** bom')
   await expect(editor.getByText('#', { exact: true })).toHaveCount(0)
   await keyboard.type(' demais')
-  await expect(editor.locator('.tick').first()).toBeHidden()
+  await keyboard.press('Control+b')
+  await keyboard.type(' sem dor')
+  await expect(page.getByRole('button', { name: 'Negrito' })).toHaveAttribute('aria-pressed', 'true')
+  expect(await written()).toContain('demais **sem dor**')
+  for (let letter = 0; letter < 8; letter++) {
+    await keyboard.press('Backspace')
+    expect(await editor.innerText()).not.toMatch(/[*#[\]]/)
+  }
 
   await editor.locator('.box').first().click({ position: { x: 8, y: 14 } })
   expect(await written()).toContain('- [x] água')
