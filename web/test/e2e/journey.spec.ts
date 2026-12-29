@@ -70,6 +70,7 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   expect(html).toContain('<meta property="og:description" content="Hoje a barra subiu fácil."')
   await page.goto(`/p/${post.id}`)
   await expect(page.getByText('Amanhã tem mais.')).toBeVisible()
+  await page.waitForLoadState('networkidle')
   await shot(page, 'post')
 
   await page.goto(`/w/${workout.id}`)
