@@ -29,12 +29,30 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     color-scheme: dark;
+    scrollbar-gutter: stable;
     font-weight: 400;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
   body { min-height: 100dvh; overflow-x: clip; }
   html:has(.feed) { scroll-snap-type: y mandatory; scrollbar-width: none; }
+  html:has(.list) { scroll-padding-top: 5rem; }
+  @media (pointer: fine) {
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-button { display: none; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      min-height: 3rem;
+      border: 3px solid transparent;
+      border-radius: 99px;
+      background: color-mix(in oklab, var(--color-line), var(--color-mute) 30%) content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--color-mute); }
+    ::-webkit-scrollbar-thumb:active { background-color: var(--color-glow); }
+    @supports not selector(::-webkit-scrollbar) {
+      * { scrollbar-color: color-mix(in oklab, var(--color-line), var(--color-mute) 30%) transparent; scrollbar-width: thin; }
+    }
+  }
   button, [type='submit'] { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; }
   ::selection { background: var(--color-glow); color: var(--color-page); }
@@ -66,9 +84,6 @@ html:has(.list) #top { background: var(--color-page); }
 
 @utility tick {
   display: none;
-  opacity: 0.4;
-  font-weight: 400;
-  [data-on] > & { display: inline; }
 }
 
 @utility box {
