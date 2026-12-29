@@ -42,18 +42,18 @@ export function Load({ value }: { value: string }) {
 
 export type Row = Pick<WorkoutSet, 'id' | 'weight_kg' | 'weight_lb' | 'reps' | 'rpe' | 'is_pr'>
 
-export function SetBars({ sets, top, unit, className = 'h-44' }: { sets: Row[]; top: number; unit: Unit; className?: string }) {
+export function SetBars({ sets, top, unit, className = 'h-44', flush = false }: { sets: Row[]; top: number; unit: Unit; className?: string; flush?: boolean }) {
   const { locale } = useSession()
   return (
-    <ol className="flex items-end gap-1.5">
+    <ol className={`flex items-end ${flush ? 'gap-0.5' : 'gap-1.5'}`}>
       {sets.map((set, index) => {
         const load = pick(set, unit)
-        const color = set.is_pr ? 'bg-linear-to-t from-[#8d6bff] to-[#cdbcff] text-page' : 'bg-linear-to-t from-[#1836bd] to-[#2f74ff] text-white'
+        const color = set.is_pr ? 'bg-nova text-page' : 'bg-volt text-white'
         return (
           <li key={set.id} className="flex min-w-14 flex-1 md:min-w-18 flex-col">
             <div className={`${className} flex items-end`}>
               <div
-                className={`grow flex min-h-16 w-full flex-col justify-between rounded-md p-2 md:p-2.5 transition-[height] duration-500 ${color}`}
+                className={`grow flex min-h-16 w-full flex-col justify-between transition-[height] duration-500 ${flush ? 'p-3 md:px-6 md:py-4' : 'rounded-md p-2 md:p-2.5'} ${color}`}
                 style={{ height: `${top ? (load / top) * 100 : 0}%`, animationDelay: `${index * 60}ms` }}
               >
                 <span className="text-sm font-semibold whitespace-nowrap">{weight(load, unit, locale)}</span>{' '}
