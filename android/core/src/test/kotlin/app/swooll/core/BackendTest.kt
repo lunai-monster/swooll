@@ -35,7 +35,7 @@ class BackendTest {
         val username = name + UUID.randomUUID().toString().take(8).replace("-", "")
 
         suspend fun register() {
-            token = api.register(username, name, "$username@example.com", password, "metric").token
+            token = api.register(username, name, "$username@example.com", password, "metric", "1995-03-15").token
             socket.start()
         }
 
@@ -110,6 +110,16 @@ class BackendTest {
         val workout = ana.api.startWorkout("Legs", "private")
         me.next<LiveEvent.Received> { it.name == "workout.started" }
         ana.api.deleteWorkout(workout.id)
+    }
+
+    @Test
+    fun `the export arrives with everything`() = devices { ana, _ ->
+        val me = ana.listen("me").also { it.next<LiveEvent.Joined>() }
+        ana.api.startWorkout("Legs", "private")
+        ana.api.requestExport(password)
+        me.next<LiveEvent.Received> { it.name == "export.ready" }
+        val file = java.net.URI(ana.api.export().url!!).toURL().readText()
+        assertTrue(ana.username in file && "Legs" in file)
     }
 
     @Test

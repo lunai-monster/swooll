@@ -3,13 +3,16 @@ package app.swooll.android
 import android.content.SharedPreferences
 import android.os.Looper
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.swooll.core.Http
 import app.swooll.core.SwoollApi
@@ -81,6 +84,10 @@ class JourneyTest {
         rule.onAllNodesWithText(text, substring = true).onFirst().performClick()
     }
 
+    private fun scrollTo(text: String) {
+        rule.onAllNodesWithText(text, substring = true).onFirst().performScrollTo()
+    }
+
     private fun press(description: String) {
         until(description) { rule.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithContentDescription(description).onFirst().performClick()
@@ -110,7 +117,7 @@ class JourneyTest {
     fun `a new member trains, follows, checks in and chats`() {
         val biaName = "bia$suffix"
         val workout = runBlocking {
-            token = bia.register(biaName, "Bia Souza", "$biaName@example.com", "test-password", "metric").token
+            token = bia.register(biaName, "Bia Souza", "$biaName@example.com", "test-password", "metric", "1995-03-15").token
             bia.confirmEmail(code("$biaName@example.com"))
             bia.createGym("Ferro $suffix", "Porto Alegre", "RS", "BR")
             val live = bia.startWorkout("Peito pesado", "public")
@@ -126,6 +133,15 @@ class JourneyTest {
             rule.onAllNodes(hasSetTextAction() and hasText("Nome")).onFirst().performTextInput("Ana Lima")
             type("E-mail", "ana$suffix@example.com")
             type("Senha", "test-password")
+            tap("Data de nascimento")
+            until("date field") { rule.onAllNodes(hasSetTextAction() and hasText("Data", substring = true) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+            rule.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).onFirst().performTextInput("15031995")
+            tap("OK")
+            see("1995")
+            scrollTo("aceito os termos")
+            tap("aceito os termos")
+            shot("cadastro")
+            scrollTo("Criar conta")
             tap("Criar conta")
             see("Siga pessoas")
             shot("inicio")
