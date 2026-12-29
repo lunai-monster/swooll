@@ -173,6 +173,7 @@
     "train": "Train now",
     "trainBody": "Start a workout and log each set. Whoever can see it follows along live.",
     "title": "Workout name",
+    "titleExample": "Chest and triceps",
     "start": "Start workout",
     "continue": "Continue workout",
     "running": "You have a workout in progress: {{title}}.",

@@ -173,6 +173,7 @@
     "train": "Entrenar ahora",
     "trainBody": "Empieza un entrenamiento y registra cada serie. Quien pueda verlo lo sigue en vivo.",
     "title": "Nombre del entrenamiento",
+    "titleExample": "Pecho y tríceps",
     "start": "Empezar entrenamiento",
     "continue": "Continuar entrenamiento",
     "running": "Tienes un entrenamiento en curso: {{title}}.",

@@ -2,7 +2,6 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Dither } from '~/components/dither/Dither'
-import { Field } from '~/components/form/Field'
 import { fieldError, FormError } from '~/components/form/FormError'
 import { VisibilityChoice } from '~/components/form/VisibilityChoice'
 import { homesKey } from '~/features/feed/keys'
@@ -12,6 +11,7 @@ import { startWorkout } from '~/features/workouts/workouts.functions'
 import { useAction } from '~/lib/useAction'
 import { useRefresh } from '~/lib/useRefresh'
 import type { Visibility } from '~/lib/visibility'
+import { WorkoutName } from './WorkoutName'
 
 export function Train() {
   const { t, account } = useSession()
@@ -51,7 +51,7 @@ export function Train() {
               start.run(String(new FormData(event.currentTarget).get('title')))
             }}
           >
-            <Field name="title" label={t('create.title')} maxLength={80} required error={fieldError(start.error, 'title')} />
+            <WorkoutName error={fieldError(start.error, 'title')} />
             <VisibilityChoice value={visibility} onChange={setVisibility} />
             <FormError error={start.error} />
             <button type="submit" aria-busy={start.pending} disabled={start.pending} className="btn btn-white mt-auto min-h-13 text-lg">
