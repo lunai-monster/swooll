@@ -120,7 +120,11 @@ defmodule Swooll.Feed do
            |> Comment.changeset(attrs)
            |> Repo.insert() do
       comment = %{comment | user: user}
-      Events.broadcast("post:" <> post.id, "comment.created", %{comment: comment})
+
+      Events.broadcast("post:" <> post.id, "comment.created", %{
+        comment: comment,
+        comments_count: count_comments(post.id)
+      })
 
       Notifications.notify(post.user_id, user, "comment",
         post_id: post.id,
@@ -151,10 +155,18 @@ defmodule Swooll.Feed do
   def remove_comment(query \\ Comment, id) do
     with {:ok, comment} <- Repo.fetch(query, id) do
       Repo.delete_all(from c in Comment, where: c.id == ^comment.id)
-      Events.broadcast("post:" <> comment.post_id, "comment.deleted", %{id: comment.id})
+
+      Events.broadcast("post:" <> comment.post_id, "comment.deleted", %{
+        id: comment.id,
+        comments_count: count_comments(comment.post_id)
+      })
+
       :ok
     end
   end
+
+  defp count_comments(post_id),
+    do: Repo.aggregate(from(c in Comment, where: c.post_id == ^post_id), :count)
 
   defp insert_post(user, changeset) do
     Repo.transact(fn ->

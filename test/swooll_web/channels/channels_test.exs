@@ -78,8 +78,10 @@ defmodule SwoollWeb.ChannelsTest do
       Process.flag(:trap_exit, true)
       {_, socket} = join!(bia, "post:" <> post.id)
 
-      {:ok, _} = Feed.create_comment(ana, post.id, %{"body" => "beast"})
-      assert_push "comment.created", %{comment: %{body: "beast"}}
+      {:ok, comment} = Feed.create_comment(ana, post.id, %{"body" => "beast"})
+      assert_push "comment.created", %{comment: %{body: "beast"}, comments_count: 1}
+      :ok = Feed.delete_comment(ana, comment.id)
+      assert_push "comment.deleted", %{comments_count: 0}
       {:ok, _} = Feed.respect(ana, post.id)
       assert_push "post.respected", %{respects_count: 1}
 
