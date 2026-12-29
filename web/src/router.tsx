@@ -12,6 +12,7 @@ export function getRouter() {
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
+    defaultViewTransition: true,
     defaultErrorComponent: Broken,
     defaultNotFoundComponent: Missing,
   })

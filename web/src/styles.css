@@ -96,6 +96,16 @@
 .grow { animation: grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transform-origin: bottom; }
 .beat { animation: beat 1.4s ease-in-out infinite; }
 
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(1.25rem); } }
+
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root) { animation: leave 140ms ease-in both; }
+::view-transition-new(root) { animation: arrive 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both; }
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: cover; }
+::view-transition-old(root), ::view-transition-new(root) { height: auto; }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }

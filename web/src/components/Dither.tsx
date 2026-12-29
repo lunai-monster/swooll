@@ -34,6 +34,7 @@ type Props = {
   at?: readonly [number, number]
   bright?: boolean
   moving?: boolean
+  name?: string
   className?: string
 }
 
@@ -155,6 +156,7 @@ export function Dither({
   at,
   bright = false,
   moving = false,
+  name,
   className = '',
 }: Props) {
   const box = useRef<HTMLDivElement>(null)
@@ -257,6 +259,7 @@ export function Dither({
     }
     zone.addEventListener('pointermove', follow)
     const resize = new ResizeObserver(fit)
+    fit()
     resize.observe(frameBox)
     const sight = new IntersectionObserver(([entry]) => {
       visible = entry!.isIntersecting
@@ -292,7 +295,7 @@ export function Dither({
   }, [level])
 
   return (
-    <div ref={box} aria-hidden="true" className={`overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
+    <div ref={box} aria-hidden="true" style={{ viewTransitionName: name }} className={`overflow-hidden ${bright ? 'bg-volt' : 'bg-page'} ${className}`}>
       <canvas ref={canvas} width={1} height={1} className="absolute top-0 left-0 max-w-none [image-rendering:pixelated]" />
     </div>
   )

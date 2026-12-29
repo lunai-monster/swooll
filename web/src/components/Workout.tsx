@@ -85,6 +85,7 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
         level={(best?.weight_kg ?? 0) / 200}
         clear="bottom"
         moving={workout.live}
+        name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
       {workout.live && (
