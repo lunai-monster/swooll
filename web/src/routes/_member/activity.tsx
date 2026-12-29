@@ -1,8 +1,9 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { Avatar } from '~/components/Avatar'
 import { notificationsKey } from '~/features/notifications/keys'
+import { NotificationLink } from '~/features/notifications/NotificationLink'
 import { readNotifications } from '~/features/notifications/notifications.functions'
 import { notificationsQuery, unreadQuery } from '~/features/notifications/queries'
 import type { Notification } from '~/features/notifications/types'
@@ -19,7 +20,7 @@ export const Route = createFileRoute('/_member/activity')({
 
 const ROW = 'panel flex h-full items-center gap-4 p-5 hover:bg-soft'
 
-function NotificationLink({ notification }: { notification: Notification }) {
+function Row({ notification }: { notification: Notification }) {
   const { t, locale } = useSession()
   const content = (
     <>
@@ -33,14 +34,10 @@ function NotificationLink({ notification }: { notification: Notification }) {
       {!notification.read_at && <i className="size-3 shrink-0 rounded-full bg-glow" />}
     </>
   )
-  return notification.post_id ? (
-    <Link to="/p/$id" params={{ id: notification.post_id }} className={ROW}>
+  return (
+    <NotificationLink notification={notification} className={ROW}>
       {content}
-    </Link>
-  ) : (
-    <Link to="/@{$username}" params={{ username: notification.actor.username }} className={ROW}>
-      {content}
-    </Link>
+    </NotificationLink>
   )
 }
 
@@ -62,7 +59,7 @@ function Activity() {
       <ul className="grid gap-3 lg:grid-cols-2 min-[1720px]:grid-cols-3">
         {data.map((item) => (
           <li key={item.id}>
-            <NotificationLink notification={item} />
+            <Row notification={item} />
           </li>
         ))}
       </ul>

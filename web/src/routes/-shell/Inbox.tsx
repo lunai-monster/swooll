@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { Icon } from '~/components/Icon'
 import { homesKey } from '~/features/feed/keys'
+import { talkKey } from '~/features/floor/keys'
 import { conversationsKey } from '~/features/messages/keys'
 import { conversationsQuery } from '~/features/messages/queries'
 import { notificationsKey } from '~/features/notifications/keys'
@@ -38,7 +39,8 @@ export function Inbox() {
     on: {
       'notification.created': ({ notification, unread_count }: { notification: Notification; unread_count: number }) => {
         count(unread_count)
-        setNotice(notification)
+        const talk = notification.circle_id && client.getQueryCache().find({ queryKey: talkKey(notification.circle_id) })
+        if (!talk || !talk.isActive() || document.hidden) setNotice(notification)
         void refresh(notificationsKey)
       },
       'notifications.read': ({ unread_count }: { unread_count: number }) => count(unread_count),

@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { Avatar } from '~/components/Avatar'
+import { NotificationLink } from '~/features/notifications/NotificationLink'
 import type { Notification } from '~/features/notifications/types'
 import { useSession } from '~/features/session/useSession'
 
@@ -24,16 +24,11 @@ export function Notice({ notice, onDone }: { notice: Notification | null; onDone
   )
   return (
     <div role="status" className="fixed top-20 right-4 left-4 z-30 flex justify-end md:right-8 md:left-auto empty:hidden">
-      {notice &&
-        (notice.post_id ? (
-          <Link key={notice.id} to="/p/$id" params={{ id: notice.post_id }} onClick={onDone} className={BOX}>
-            {content}
-          </Link>
-        ) : (
-          <Link key={notice.id} to="/@{$username}" params={{ username: notice.actor.username }} onClick={onDone} className={BOX}>
-            {content}
-          </Link>
-        ))}
+      {notice && (
+        <NotificationLink key={notice.id} notification={notice} onClick={onDone} className={BOX}>
+          {content}
+        </NotificationLink>
+      )}
     </div>
   )
 }
