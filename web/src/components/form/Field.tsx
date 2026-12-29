@@ -20,20 +20,20 @@ export function Field({ label, hint, error, type, ...input }: FieldProps) {
           type={type === 'password' && shown ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
-          className="h-13 w-full rounded-lg border border-line bg-soft px-4 text-base transition-colors hover:border-mute aria-invalid:border-danger"
+          className="h-13 w-full rounded-lg border border-line bg-soft px-4 text-base transition-colors hover:border-mute aria-invalid:shake aria-invalid:border-danger"
         />
         {type === 'password' && (
           <button
             type="button"
             onClick={() => setShown(!shown)}
-            className="absolute inset-y-0 right-0 px-4 text-sm font-medium text-mute hover:text-ink"
+            className="press absolute inset-y-0 right-0 px-4 text-sm font-medium text-mute hover:text-ink"
           >
             {shown ? t('auth.hide') : t('auth.show')}
           </button>
         )}
       </span>
       {note && (
-        <p id={`${id}-note`} className={`text-sm first-letter:uppercase ${error ? 'text-danger' : 'text-mute'}`}>
+        <p key={error} id={`${id}-note`} className={`drop text-sm first-letter:uppercase ${error ? 'text-danger' : 'text-mute'}`}>
           {note}
         </p>
       )}

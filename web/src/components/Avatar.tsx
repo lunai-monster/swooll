@@ -12,9 +12,10 @@ const SKIES = [
 
 export function Avatar({ person, className = 'size-11 text-base' }: { person: Face; className?: string }) {
   if (person.avatar_url)
-    return <img src={person.avatar_url} alt="" className={`${className} shrink-0 rounded-full object-cover`} />
+    return <img data-face src={person.avatar_url} alt="" className={`${className} shrink-0 rounded-full object-cover`} />
   return (
     <span
+      data-face
       aria-hidden="true"
       className={`${className} grid shrink-0 place-items-center rounded-full leading-none font-bold ${SKIES[hash(person.username) % SKIES.length]}`}
     >

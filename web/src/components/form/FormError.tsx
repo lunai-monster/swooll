@@ -5,7 +5,7 @@ export function FormError({ error }: { error: ApiError | null | undefined }) {
   const { t } = useTranslation()
   if (!error || error.fields) return null
   return (
-    <p role="alert" className="rounded-lg bg-danger/10 px-4.5 py-3">
+    <p role="alert" className="shake rounded-lg bg-danger/10 px-4.5 py-3">
       {error.message || t('error.offline')}
     </p>
   )

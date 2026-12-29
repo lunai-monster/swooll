@@ -18,7 +18,7 @@ export function More({ query }: { query: Pages }) {
   if (!hasNextPage) return null
   return (
     <div ref={box} className="flex justify-center py-6">
-      <button type="button" disabled={isFetchingNextPage} onClick={() => fetchNextPage()} className="btn btn-soft">
+      <button type="button" aria-busy={isFetchingNextPage} disabled={isFetchingNextPage} onClick={() => fetchNextPage()} className="btn btn-soft">
         {t('feed.more')}
       </button>
     </div>

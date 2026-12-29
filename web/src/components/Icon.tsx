@@ -22,6 +22,7 @@ const PATHS = {
 export function Icon({ name, className = 'size-6' }: { name: keyof typeof PATHS; className?: string }) {
   return (
     <svg
+      data-icon={name}
       viewBox="0 0 24 24"
       className={`${className} shrink-0`}
       fill="none"
@@ -31,14 +32,14 @@ export function Icon({ name, className = 'size-6' }: { name: keyof typeof PATHS;
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={PATHS[name]} />
+      <path d={PATHS[name]} pathLength={name === 'check' ? 1 : undefined} />
     </svg>
   )
 }
 
 export function Fist({ filled, className = 'size-6' }: { filled: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+    <svg data-icon="fist" viewBox="0 0 24 24" className={`${className} shrink-0`} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       <g fill={filled ? 'currentColor' : 'none'} stroke="currentColor">
         <path d="M4 11v3.500a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6V8.500a2 2 0 0 0-4 0V6a2 2 0 0 0-4 0V5.500a2 2 0 0 0-4 0V8a2 2 0 0 0-4 0z" />
       </g>
