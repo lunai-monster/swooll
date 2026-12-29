@@ -6,13 +6,12 @@ import { notificationsKey } from '~/features/notifications/keys'
 import { readNotifications } from '~/features/notifications/notifications.functions'
 import { notificationsQuery, unreadQuery } from '~/features/notifications/queries'
 import type { Notification } from '~/features/notifications/types'
-import { privateHead, requireAccount } from '~/features/session/guards'
+import { privateHead } from '~/features/session/head'
 import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
 import { useRefresh } from '~/lib/useRefresh'
 
-export const Route = createFileRoute('/activity')({
-  beforeLoad: requireAccount,
+export const Route = createFileRoute('/_member/activity')({
   loader: ({ context: { queryClient } }) => queryClient.query({ ...notificationsQuery, staleTime: 'static' }),
   head: privateHead('nav.activity'),
   component: Activity,

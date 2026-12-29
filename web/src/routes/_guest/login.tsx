@@ -1,14 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Field } from '~/components/form/Field'
 import { FormError } from '~/components/form/FormError'
-import { publicHead, requireGuest } from '~/features/session/guards'
+import { publicHead } from '~/features/session/head'
 import { signIn } from '~/features/session/session.functions'
 import { useSession } from '~/features/session/useSession'
 import { AuthLayout } from './-auth/AuthLayout'
 import { useAuth } from './-auth/useAuth'
 
-export const Route = createFileRoute('/login')({
-  beforeLoad: requireGuest,
+export const Route = createFileRoute('/_guest/login')({
   head: publicHead('nav.login', '/login'),
   component: Login,
 })
@@ -34,7 +33,7 @@ function Login() {
           {t('auth.submitLogin')}
         </button>
       </form>
-      <Link to="/signup" className="mt-6 inline-block py-2 font-semibold underline underline-offset-4">
+      <Link to="/signup" search={(kept) => kept} className="mt-6 inline-block py-2 font-semibold underline underline-offset-4">
         {t('auth.toJoin')}
       </Link>
     </AuthLayout>

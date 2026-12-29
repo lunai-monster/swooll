@@ -15,7 +15,7 @@ import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
 import { useRefresh } from '~/lib/useRefresh'
 
-export const Route = createFileRoute('/messages/$id')({
+export const Route = createFileRoute('/_member/messages/$id')({
   loader: ({ context: { queryClient }, params }) => queryClient.query({ ...threadQuery(params.id), staleTime: 'static' }),
   component: Thread,
 })

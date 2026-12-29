@@ -3,15 +3,14 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Field } from '~/components/form/Field'
 import { fieldError, FormError } from '~/components/form/FormError'
-import { publicHead, requireGuest } from '~/features/session/guards'
+import { publicHead } from '~/features/session/head'
 import { legalQuery } from '~/features/session/queries'
 import { signUp, type SignUp } from '~/features/session/session.functions'
 import { useSession } from '~/features/session/useSession'
 import { AuthLayout } from './-auth/AuthLayout'
 import { useAuth } from './-auth/useAuth'
 
-export const Route = createFileRoute('/signup')({
-  beforeLoad: requireGuest,
+export const Route = createFileRoute('/_guest/signup')({
   loader: ({ context }) => context.queryClient.query({ ...legalQuery, staleTime: 'static' }),
   head: publicHead('nav.join', '/signup'),
   component: Join,
@@ -101,7 +100,7 @@ function Join() {
           {t('auth.submitJoin')}
         </button>
       </form>
-      <Link to="/login" className="mt-6 inline-block py-2 font-semibold underline underline-offset-4">
+      <Link to="/login" search={(kept) => kept} className="mt-6 inline-block py-2 font-semibold underline underline-offset-4">
         {t('auth.toLogin')}
       </Link>
     </AuthLayout>

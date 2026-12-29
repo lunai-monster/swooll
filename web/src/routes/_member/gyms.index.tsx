@@ -5,11 +5,10 @@ import { Search } from '~/components/Search'
 import { byActivity } from '~/features/gyms/gyms'
 import { GymTile } from '~/features/gyms/GymTile'
 import { gymsQuery } from '~/features/gyms/queries'
-import { privateHead, requireAccount } from '~/features/session/guards'
+import { privateHead } from '~/features/session/head'
 import { useSession } from '~/features/session/useSession'
 
-export const Route = createFileRoute('/gyms/')({
-  beforeLoad: requireAccount,
+export const Route = createFileRoute('/_member/gyms/')({
   loader: ({ context: { queryClient } }) => queryClient.query({ ...gymsQuery(''), staleTime: 'static' }),
   head: privateHead('nav.gyms'),
   component: Gyms,

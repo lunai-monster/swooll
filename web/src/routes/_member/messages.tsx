@@ -4,12 +4,11 @@ import { Avatar } from '~/components/Avatar'
 import { others } from '~/features/messages/others'
 import { conversationsQuery } from '~/features/messages/queries'
 import type { Conversation } from '~/features/messages/types'
-import { privateHead, requireAccount } from '~/features/session/guards'
+import { privateHead } from '~/features/session/head'
 import { useSession } from '~/features/session/useSession'
 import { ago } from '~/lib/format'
 
-export const Route = createFileRoute('/messages')({
-  beforeLoad: requireAccount,
+export const Route = createFileRoute('/_member/messages')({
   loader: ({ context: { queryClient } }) => queryClient.query({ ...conversationsQuery, staleTime: 'static' }),
   head: privateHead('nav.messages'),
   component: Messages,

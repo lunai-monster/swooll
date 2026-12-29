@@ -11,19 +11,21 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
-import { Route as ActivityRouteImport } from './routes/activity'
-import { Route as ExploreRouteImport } from './routes/explore'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as MessagesRouteImport } from './routes/messages'
-import { Route as NewRouteImport } from './routes/new'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as GymsIndexRouteImport } from './routes/gyms.index'
-import { Route as GymsIdRouteImport } from './routes/gyms.$id'
-import { Route as MessagesIndexRouteImport } from './routes/messages.index'
-import { Route as MessagesIdRouteImport } from './routes/messages.$id'
+import { Route as GuestRouteImport } from './routes/_guest'
+import { Route as MemberRouteImport } from './routes/_member'
+import { Route as GuestLoginRouteImport } from './routes/_guest/login'
+import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
+import { Route as MemberActivityRouteImport } from './routes/_member/activity'
+import { Route as MemberExploreRouteImport } from './routes/_member/explore'
+import { Route as MemberMessagesRouteImport } from './routes/_member/messages'
+import { Route as MemberNewRouteImport } from './routes/_member/new'
+import { Route as MemberSettingsRouteImport } from './routes/_member/settings'
 import { Route as PIdRouteImport } from './routes/p.$id'
 import { Route as WIdRouteImport } from './routes/w.$id'
+import { Route as MemberGymsIndexRouteImport } from './routes/_member/gyms.index'
+import { Route as MemberGymsIdRouteImport } from './routes/_member/gyms.$id'
+import { Route as MemberMessagesIndexRouteImport } from './routes/_member/messages.index'
+import { Route as MemberMessagesIdRouteImport } from './routes/_member/messages.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,60 +38,48 @@ const AtChar123usernameChar125Route =
     path: '/@{$username}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ActivityRoute = ActivityRouteImport.update({
-  id: '/activity',
-  path: '/activity',
+const GuestRoute = GuestRouteImport.update({
+  id: '/_guest',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ExploreRoute = ExploreRouteImport.update({
-  id: '/explore',
-  path: '/explore',
+const MemberRoute = MemberRouteImport.update({
+  id: '/_member',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
+const GuestLoginRoute = GuestLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => GuestRoute,
 } as any)
-const MessagesRoute = MessagesRouteImport.update({
-  id: '/messages',
-  path: '/messages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NewRoute = NewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignupRoute = SignupRouteImport.update({
+const GuestSignupRoute = GuestSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => GuestRoute,
 } as any)
-const GymsIndexRoute = GymsIndexRouteImport.update({
-  id: '/gyms/',
-  path: '/gyms/',
-  getParentRoute: () => rootRouteImport,
+const MemberActivityRoute = MemberActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => MemberRoute,
 } as any)
-const GymsIdRoute = GymsIdRouteImport.update({
-  id: '/gyms/$id',
-  path: '/gyms/$id',
-  getParentRoute: () => rootRouteImport,
+const MemberExploreRoute = MemberExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => MemberRoute,
 } as any)
-const MessagesIndexRoute = MessagesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MessagesRoute,
+const MemberMessagesRoute = MemberMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => MemberRoute,
 } as any)
-const MessagesIdRoute = MessagesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => MessagesRoute,
+const MemberNewRoute = MemberNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => MemberRoute,
+} as any)
+const MemberSettingsRoute = MemberSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => MemberRoute,
 } as any)
 const PIdRoute = PIdRouteImport.update({
   id: '/p/$id',
@@ -101,125 +91,142 @@ const WIdRoute = WIdRouteImport.update({
   path: '/w/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemberGymsIndexRoute = MemberGymsIndexRouteImport.update({
+  id: '/gyms/',
+  path: '/gyms/',
+  getParentRoute: () => MemberRoute,
+} as any)
+const MemberGymsIdRoute = MemberGymsIdRouteImport.update({
+  id: '/gyms/$id',
+  path: '/gyms/$id',
+  getParentRoute: () => MemberRoute,
+} as any)
+const MemberMessagesIndexRoute = MemberMessagesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MemberMessagesRoute,
+} as any)
+const MemberMessagesIdRoute = MemberMessagesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => MemberMessagesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
-  '/activity': typeof ActivityRoute
-  '/explore': typeof ExploreRoute
-  '/login': typeof LoginRoute
-  '/messages': typeof MessagesRouteWithChildren
-  '/new': typeof NewRoute
-  '/settings': typeof SettingsRoute
-  '/signup': typeof SignupRoute
-  '/gyms/$id': typeof GymsIdRoute
-  '/messages/$id': typeof MessagesIdRoute
+  '/login': typeof GuestLoginRoute
+  '/signup': typeof GuestSignupRoute
+  '/activity': typeof MemberActivityRoute
+  '/explore': typeof MemberExploreRoute
+  '/messages': typeof MemberMessagesRouteWithChildren
+  '/new': typeof MemberNewRoute
+  '/settings': typeof MemberSettingsRoute
   '/p/$id': typeof PIdRoute
   '/w/$id': typeof WIdRoute
-  '/gyms/': typeof GymsIndexRoute
-  '/messages/': typeof MessagesIndexRoute
+  '/gyms/$id': typeof MemberGymsIdRoute
+  '/messages/$id': typeof MemberMessagesIdRoute
+  '/gyms/': typeof MemberGymsIndexRoute
+  '/messages/': typeof MemberMessagesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
-  '/activity': typeof ActivityRoute
-  '/explore': typeof ExploreRoute
-  '/login': typeof LoginRoute
-  '/new': typeof NewRoute
-  '/settings': typeof SettingsRoute
-  '/signup': typeof SignupRoute
-  '/gyms/$id': typeof GymsIdRoute
-  '/messages/$id': typeof MessagesIdRoute
+  '/login': typeof GuestLoginRoute
+  '/signup': typeof GuestSignupRoute
+  '/activity': typeof MemberActivityRoute
+  '/explore': typeof MemberExploreRoute
+  '/new': typeof MemberNewRoute
+  '/settings': typeof MemberSettingsRoute
   '/p/$id': typeof PIdRoute
   '/w/$id': typeof WIdRoute
-  '/gyms': typeof GymsIndexRoute
-  '/messages': typeof MessagesIndexRoute
+  '/gyms/$id': typeof MemberGymsIdRoute
+  '/messages/$id': typeof MemberMessagesIdRoute
+  '/gyms': typeof MemberGymsIndexRoute
+  '/messages': typeof MemberMessagesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
-  '/activity': typeof ActivityRoute
-  '/explore': typeof ExploreRoute
-  '/login': typeof LoginRoute
-  '/messages': typeof MessagesRouteWithChildren
-  '/new': typeof NewRoute
-  '/settings': typeof SettingsRoute
-  '/signup': typeof SignupRoute
-  '/gyms/$id': typeof GymsIdRoute
-  '/messages/$id': typeof MessagesIdRoute
+  '/_guest': typeof GuestRouteWithChildren
+  '/_member': typeof MemberRouteWithChildren
+  '/_guest/login': typeof GuestLoginRoute
+  '/_guest/signup': typeof GuestSignupRoute
+  '/_member/activity': typeof MemberActivityRoute
+  '/_member/explore': typeof MemberExploreRoute
+  '/_member/messages': typeof MemberMessagesRouteWithChildren
+  '/_member/new': typeof MemberNewRoute
+  '/_member/settings': typeof MemberSettingsRoute
   '/p/$id': typeof PIdRoute
   '/w/$id': typeof WIdRoute
-  '/gyms/': typeof GymsIndexRoute
-  '/messages/': typeof MessagesIndexRoute
+  '/_member/gyms/$id': typeof MemberGymsIdRoute
+  '/_member/messages/$id': typeof MemberMessagesIdRoute
+  '/_member/gyms/': typeof MemberGymsIndexRoute
+  '/_member/messages/': typeof MemberMessagesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/@{$username}'
+    | '/login'
+    | '/signup'
     | '/activity'
     | '/explore'
-    | '/login'
     | '/messages'
     | '/new'
     | '/settings'
-    | '/signup'
-    | '/gyms/$id'
-    | '/messages/$id'
     | '/p/$id'
     | '/w/$id'
+    | '/gyms/$id'
+    | '/messages/$id'
     | '/gyms/'
     | '/messages/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/@{$username}'
+    | '/login'
+    | '/signup'
     | '/activity'
     | '/explore'
-    | '/login'
     | '/new'
     | '/settings'
-    | '/signup'
-    | '/gyms/$id'
-    | '/messages/$id'
     | '/p/$id'
     | '/w/$id'
+    | '/gyms/$id'
+    | '/messages/$id'
     | '/gyms'
     | '/messages'
   id:
     | '__root__'
     | '/'
     | '/@{$username}'
-    | '/activity'
-    | '/explore'
-    | '/login'
-    | '/messages'
-    | '/new'
-    | '/settings'
-    | '/signup'
-    | '/gyms/$id'
-    | '/messages/$id'
+    | '/_guest'
+    | '/_member'
+    | '/_guest/login'
+    | '/_guest/signup'
+    | '/_member/activity'
+    | '/_member/explore'
+    | '/_member/messages'
+    | '/_member/new'
+    | '/_member/settings'
     | '/p/$id'
     | '/w/$id'
-    | '/gyms/'
-    | '/messages/'
+    | '/_member/gyms/$id'
+    | '/_member/messages/$id'
+    | '/_member/gyms/'
+    | '/_member/messages/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
-  ActivityRoute: typeof ActivityRoute
-  ExploreRoute: typeof ExploreRoute
-  LoginRoute: typeof LoginRoute
-  MessagesRoute: typeof MessagesRouteWithChildren
-  NewRoute: typeof NewRoute
-  SettingsRoute: typeof SettingsRoute
-  SignupRoute: typeof SignupRoute
-  GymsIdRoute: typeof GymsIdRoute
+  GuestRoute: typeof GuestRouteWithChildren
+  MemberRoute: typeof MemberRouteWithChildren
   PIdRoute: typeof PIdRoute
   WIdRoute: typeof WIdRoute
-  GymsIndexRoute: typeof GymsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -238,82 +245,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/activity': {
-      id: '/activity'
-      path: '/activity'
-      fullPath: '/activity'
-      preLoaderRoute: typeof ActivityRouteImport
+    '/_guest': {
+      id: '/_guest'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof GuestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/explore': {
-      id: '/explore'
-      path: '/explore'
-      fullPath: '/explore'
-      preLoaderRoute: typeof ExploreRouteImport
+    '/_member': {
+      id: '/_member'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof MemberRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
+    '/_guest/login': {
+      id: '/_guest/login'
       path: '/login'
       fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof GuestLoginRouteImport
+      parentRoute: typeof GuestRoute
     }
-    '/messages': {
-      id: '/messages'
-      path: '/messages'
-      fullPath: '/messages'
-      preLoaderRoute: typeof MessagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/new': {
-      id: '/new'
-      path: '/new'
-      fullPath: '/new'
-      preLoaderRoute: typeof NewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
+    '/_guest/signup': {
+      id: '/_guest/signup'
       path: '/signup'
       fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof GuestSignupRouteImport
+      parentRoute: typeof GuestRoute
     }
-    '/gyms/': {
-      id: '/gyms/'
-      path: '/gyms'
-      fullPath: '/gyms/'
-      preLoaderRoute: typeof GymsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_member/activity': {
+      id: '/_member/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof MemberActivityRouteImport
+      parentRoute: typeof MemberRoute
     }
-    '/gyms/$id': {
-      id: '/gyms/$id'
-      path: '/gyms/$id'
-      fullPath: '/gyms/$id'
-      preLoaderRoute: typeof GymsIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_member/explore': {
+      id: '/_member/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof MemberExploreRouteImport
+      parentRoute: typeof MemberRoute
     }
-    '/messages/': {
-      id: '/messages/'
-      path: '/'
-      fullPath: '/messages/'
-      preLoaderRoute: typeof MessagesIndexRouteImport
-      parentRoute: typeof MessagesRoute
+    '/_member/messages': {
+      id: '/_member/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MemberMessagesRouteImport
+      parentRoute: typeof MemberRoute
     }
-    '/messages/$id': {
-      id: '/messages/$id'
-      path: '/$id'
-      fullPath: '/messages/$id'
-      preLoaderRoute: typeof MessagesIdRouteImport
-      parentRoute: typeof MessagesRoute
+    '/_member/new': {
+      id: '/_member/new'
+      path: '/new'
+      fullPath: '/new'
+      preLoaderRoute: typeof MemberNewRouteImport
+      parentRoute: typeof MemberRoute
+    }
+    '/_member/settings': {
+      id: '/_member/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof MemberSettingsRouteImport
+      parentRoute: typeof MemberRoute
     }
     '/p/$id': {
       id: '/p/$id'
@@ -329,37 +322,93 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_member/gyms/': {
+      id: '/_member/gyms/'
+      path: '/gyms'
+      fullPath: '/gyms/'
+      preLoaderRoute: typeof MemberGymsIndexRouteImport
+      parentRoute: typeof MemberRoute
+    }
+    '/_member/gyms/$id': {
+      id: '/_member/gyms/$id'
+      path: '/gyms/$id'
+      fullPath: '/gyms/$id'
+      preLoaderRoute: typeof MemberGymsIdRouteImport
+      parentRoute: typeof MemberRoute
+    }
+    '/_member/messages/': {
+      id: '/_member/messages/'
+      path: '/'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof MemberMessagesIndexRouteImport
+      parentRoute: typeof MemberMessagesRoute
+    }
+    '/_member/messages/$id': {
+      id: '/_member/messages/$id'
+      path: '/$id'
+      fullPath: '/messages/$id'
+      preLoaderRoute: typeof MemberMessagesIdRouteImport
+      parentRoute: typeof MemberMessagesRoute
+    }
   }
 }
 
-interface MessagesRouteChildren {
-  MessagesIdRoute: typeof MessagesIdRoute
-  MessagesIndexRoute: typeof MessagesIndexRoute
+interface GuestRouteChildren {
+  GuestLoginRoute: typeof GuestLoginRoute
+  GuestSignupRoute: typeof GuestSignupRoute
 }
 
-const MessagesRouteChildren: MessagesRouteChildren = {
-  MessagesIdRoute: MessagesIdRoute,
-  MessagesIndexRoute: MessagesIndexRoute,
+const GuestRouteChildren: GuestRouteChildren = {
+  GuestLoginRoute: GuestLoginRoute,
+  GuestSignupRoute: GuestSignupRoute,
 }
 
-const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
-  MessagesRouteChildren,
+const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
+
+interface MemberMessagesRouteChildren {
+  MemberMessagesIdRoute: typeof MemberMessagesIdRoute
+  MemberMessagesIndexRoute: typeof MemberMessagesIndexRoute
+}
+
+const MemberMessagesRouteChildren: MemberMessagesRouteChildren = {
+  MemberMessagesIdRoute: MemberMessagesIdRoute,
+  MemberMessagesIndexRoute: MemberMessagesIndexRoute,
+}
+
+const MemberMessagesRouteWithChildren = MemberMessagesRoute._addFileChildren(
+  MemberMessagesRouteChildren,
 )
+
+interface MemberRouteChildren {
+  MemberActivityRoute: typeof MemberActivityRoute
+  MemberExploreRoute: typeof MemberExploreRoute
+  MemberMessagesRoute: typeof MemberMessagesRouteWithChildren
+  MemberNewRoute: typeof MemberNewRoute
+  MemberSettingsRoute: typeof MemberSettingsRoute
+  MemberGymsIdRoute: typeof MemberGymsIdRoute
+  MemberGymsIndexRoute: typeof MemberGymsIndexRoute
+}
+
+const MemberRouteChildren: MemberRouteChildren = {
+  MemberActivityRoute: MemberActivityRoute,
+  MemberExploreRoute: MemberExploreRoute,
+  MemberMessagesRoute: MemberMessagesRouteWithChildren,
+  MemberNewRoute: MemberNewRoute,
+  MemberSettingsRoute: MemberSettingsRoute,
+  MemberGymsIdRoute: MemberGymsIdRoute,
+  MemberGymsIndexRoute: MemberGymsIndexRoute,
+}
+
+const MemberRouteWithChildren =
+  MemberRoute._addFileChildren(MemberRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
-  ActivityRoute: ActivityRoute,
-  ExploreRoute: ExploreRoute,
-  LoginRoute: LoginRoute,
-  MessagesRoute: MessagesRouteWithChildren,
-  NewRoute: NewRoute,
-  SettingsRoute: SettingsRoute,
-  SignupRoute: SignupRoute,
-  GymsIdRoute: GymsIdRoute,
+  GuestRoute: GuestRouteWithChildren,
+  MemberRoute: MemberRouteWithChildren,
   PIdRoute: PIdRoute,
   WIdRoute: WIdRoute,
-  GymsIndexRoute: GymsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

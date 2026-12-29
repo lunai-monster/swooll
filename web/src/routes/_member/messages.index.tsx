@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Dither } from '~/components/dither/Dither'
 import { useSession } from '~/features/session/useSession'
 
-export const Route = createFileRoute('/messages/')({ component: Pick })
+export const Route = createFileRoute('/_member/messages/')({ component: Pick })
 
 function Pick() {
   const { t } = useSession()

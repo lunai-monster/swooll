@@ -8,15 +8,14 @@ import { setCheckin } from '~/features/gyms/gyms.functions'
 import { GymTile } from '~/features/gyms/GymTile'
 import { gymKey, gymsKey } from '~/features/gyms/keys'
 import { gymQuery, gymsQuery } from '~/features/gyms/queries'
-import { privateHead, requireAccount } from '~/features/session/guards'
+import { privateHead } from '~/features/session/head'
 import { useSession } from '~/features/session/useSession'
 import { useChannel } from '~/lib/channel/useChannel'
 import { ago } from '~/lib/format'
 import { useAction } from '~/lib/useAction'
 import { useRefresh } from '~/lib/useRefresh'
 
-export const Route = createFileRoute('/gyms/$id')({
-  beforeLoad: requireAccount,
+export const Route = createFileRoute('/_member/gyms/$id')({
   loader: ({ context: { queryClient }, params }) => queryClient.query({ ...gymQuery(params.id), staleTime: 'static' }),
   head: privateHead('nav.gyms'),
   component: GymPage,

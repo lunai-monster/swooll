@@ -1,12 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { homeQuery } from '~/features/feed/queries'
-import { privateHead, requireAccount } from '~/features/session/guards'
+import { privateHead } from '~/features/session/head'
 import { useSession } from '~/features/session/useSession'
 import { PostComposer } from './-new/PostComposer'
 import { Train } from './-new/Train'
 
-export const Route = createFileRoute('/new')({
-  beforeLoad: requireAccount,
+export const Route = createFileRoute('/_member/new')({
   loader: ({ context: { queryClient } }) => queryClient.infiniteQuery({ ...homeQuery(false), staleTime: 'static' }),
   head: privateHead('nav.new'),
   component: Create,

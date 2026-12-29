@@ -3,7 +3,7 @@ import { Choice } from '~/components/form/Choice'
 import { INPUT } from '~/components/form/input'
 import { Icon } from '~/components/Icon'
 import { useFeedStyle } from '~/features/feed/useFeedStyle'
-import { privateHead, requireAccount } from '~/features/session/guards'
+import { privateHead } from '~/features/session/head'
 import { LanguageSelect } from '~/features/session/LanguageSelect'
 import { signOut } from '~/features/session/session.functions'
 import { useSession } from '~/features/session/useSession'
@@ -12,8 +12,7 @@ import { EmailForm } from './-settings/EmailForm'
 import { Panel } from './-settings/Panel'
 import { ProfileForm } from './-settings/ProfileForm'
 
-export const Route = createFileRoute('/settings')({
-  beforeLoad: requireAccount,
+export const Route = createFileRoute('/_member/settings')({
   head: privateHead('nav.settings'),
   component: SettingsPage,
 })
