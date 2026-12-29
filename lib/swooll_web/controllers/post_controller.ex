@@ -13,6 +13,10 @@ defmodule SwoollWeb.PostController do
     with {:ok, post} <- Feed.create_post(me(conn), params), do: created(conn, post)
   end
 
+  def update(conn, %{"id" => id} = params) do
+    with {:ok, post} <- Feed.update_post(me(conn), id, params), do: ok(conn, post)
+  end
+
   def delete(conn, %{"id" => id}) do
     with :ok <- Feed.delete_post(me(conn), id), do: no_content(conn)
   end

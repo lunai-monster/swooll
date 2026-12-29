@@ -35,6 +35,12 @@ defmodule SwoollWeb.MeChannel do
     Viewer.forward_if(socket, visible?, name, payload)
   end
 
+  def handle_info({:event, "post.updated" = name, %{post: post}}, socket) do
+    if Viewer.sees?(socket, post),
+      do: Viewer.forward(socket, name, Serializer.changes(post)),
+      else: Viewer.forward(socket, "post.deleted", %{id: post.id})
+  end
+
   def handle_info({:event, name, %{post: post} = payload}, socket) do
     Viewer.forward_if(socket, Viewer.sees?(socket, post), name, payload)
   end

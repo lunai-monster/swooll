@@ -91,6 +91,24 @@ defmodule SwoollWeb.ChannelsTest do
       assert_receive {:DOWN, ^ref, _, _, _}
     end
 
+    test "an edit arrives live, and closing the post cuts access", %{ana: ana, bia: bia} do
+      follow(bia, ana)
+      %{id: id} = post(ana)
+      join!(bia, "me")
+      {_, socket} = join!(bia, "post:" <> id)
+      Process.monitor(socket.channel_pid)
+      Process.unlink(socket.channel_pid)
+
+      {:ok, _} = Feed.update_post(ana, id, %{"body" => "PR", "visibility" => "followers"})
+      assert_push "post.updated", %{id: ^id, body: "PR", visibility: "followers"}
+      assert_push "post.updated", %{id: ^id}
+
+      {:ok, _} = Feed.update_post(ana, id, %{"visibility" => "private"})
+      assert_push "access.revoked", _
+      assert_push "post.deleted", %{id: ^id}
+      assert_receive {:DOWN, _, :process, _, :normal}
+    end
+
     test "an invalid or invisible topic is refused", %{ana: ana, bia: bia} do
       private = post(ana, %{"visibility" => "private"})
 

@@ -4,6 +4,7 @@ defmodule Swooll.Feed.Post do
   schema "posts" do
     field :body, :string
     field :visibility, :string, default: "public"
+    field :edited_at, :utc_datetime_usec
     field :respects_count, :integer, virtual: true, default: 0
     field :comments_count, :integer, virtual: true, default: 0
     field :respected_by_me, :boolean, virtual: true, default: false
@@ -24,6 +25,20 @@ defmodule Swooll.Feed.Post do
     |> Swooll.Media.validate_unique_ids()
     |> require_content()
     |> unique_constraint(:workout_id)
+  end
+
+  def edit_changeset(post, attrs) do
+    changeset =
+      %{post | media_ids: Enum.map(post.media, & &1.id)}
+      |> cast(attrs, [:body, :visibility])
+      |> validate_required([:visibility])
+      |> validate_length(:body, max: 2000)
+      |> validate_inclusion(:visibility, Swooll.Schema.visibilities())
+      |> require_content()
+
+    if Map.has_key?(changeset.changes, :body),
+      do: put_change(changeset, :edited_at, DateTime.utc_now()),
+      else: changeset
   end
 
   defp require_content(changeset) do

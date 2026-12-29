@@ -10,6 +10,8 @@ defmodule SwoollWeb.Serializer do
   alias Swooll.Notifications.Notification
   alias Swooll.Training.{Exercise, Workout, WorkoutSet}
 
+  def changes(%Post{} = p), do: Map.take(p, [:id, :body, :visibility, :edited_at])
+
   def render(list) when is_list(list), do: Enum.map(list, &render/1)
 
   def render(%User{} = u) do
@@ -33,7 +35,8 @@ defmodule SwoollWeb.Serializer do
       :respects_count,
       :comments_count,
       :respected_by_me,
-      :created_at
+      :created_at,
+      :edited_at
     ])
     |> Map.merge(%{user: render(p.user), workout: render(p.workout), media: render(p.media)})
   end

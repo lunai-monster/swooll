@@ -108,6 +108,7 @@ defmodule SwoollWeb.Router do
     get "/feed", PostController, :feed
     get "/explore", PostController, :explore
     post "/posts", PostController, :create
+    patch "/posts/:id", PostController, :update
     delete "/posts/:id", PostController, :delete
     put "/posts/:id/respect", PostController, :respect
     delete "/posts/:id/respect", PostController, :unrespect

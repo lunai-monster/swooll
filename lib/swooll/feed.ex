@@ -38,6 +38,18 @@ defmodule Swooll.Feed do
     end
   end
 
+  def update_post(user, id, attrs) do
+    query = from p in Post, where: p.user_id == ^user.id, preload: :media
+
+    with {:ok, post} <- Repo.fetch(query, id),
+         {:ok, _} <- post |> Post.edit_changeset(attrs) |> Repo.update(),
+         {:ok, post} <- fetch_post(user, id) do
+      Events.broadcast("post:" <> post.id, "post.updated", %{post: post})
+      Events.broadcast("author:" <> post.user_id, "post.updated", %{post: post})
+      {:ok, post}
+    end
+  end
+
   def delete_post(user, id), do: remove_post(from(p in Post, where: p.user_id == ^user.id), id)
 
   def remove_post(query \\ Post, id) do

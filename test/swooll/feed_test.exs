@@ -45,6 +45,17 @@ defmodule Swooll.FeedTest do
     assert Notifications.unread_count(ana.id) == 1
   end
 
+  test "only the author edits, and only a new text marks the post", %{ana: ana, bia: bia} do
+    post = post(ana)
+    assert {:error, :not_found} = Feed.update_post(bia, post.id, %{"body" => "x"})
+    assert {:error, %Ecto.Changeset{}} = Feed.update_post(ana, post.id, %{"body" => " "})
+    assert {:ok, %{edited_at: nil}} = Feed.update_post(ana, post.id, %{"visibility" => "private"})
+    assert {:error, :not_found} = Feed.fetch_post(bia, post.id)
+
+    assert {:ok, %{body: "PR", visibility: "private", edited_at: %DateTime{}}} =
+             Feed.update_post(ana, post.id, %{"body" => "PR", "user_id" => bia.id})
+  end
+
   test "only a finished workout can be posted, by whoever did it", %{ana: ana, bia: bia} do
     workout = workout(ana)
     attrs = %{"workout_id" => workout.id}

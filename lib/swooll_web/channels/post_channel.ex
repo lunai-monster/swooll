@@ -59,5 +59,11 @@ defmodule SwoollWeb.PostChannel do
     Viewer.forward(socket, name, payload)
   end
 
+  def handle_info({:event, "post.updated" = name, %{post: post}}, socket) do
+    if Viewer.sees?(socket, post),
+      do: Viewer.forward(socket, name, Serializer.changes(post)),
+      else: Viewer.revalidate(socket, &Feed.fetch_post(&1, post.id))
+  end
+
   def handle_info({:event, name, payload}, socket), do: Viewer.forward(socket, name, payload)
 end
