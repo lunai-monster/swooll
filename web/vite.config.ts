@@ -1,0 +1,13 @@
+import tailwindcss from '@tailwindcss/vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  server: {
+    port: 3000,
+    proxy: { '/socket': { target: 'ws://localhost:4000', ws: true } },
+  },
+  resolve: { tsconfigPaths: true },
+  plugins: [tailwindcss(), tanstackStart(), react()],
+})
