@@ -8,12 +8,18 @@ import { useChannel } from '~/lib/useChannel'
 import { Icon } from './Icon'
 import { LanguageSelect } from './Language'
 
+const ARC = 'M100-14A101 101 0 0 0-100-10C-99 14-62 40-10 41C-40 36-60 14-60-12C-60-44-32-64 2-64C42-64 78-48 100-14Z'
+
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5">
-      <svg viewBox="0 0 32 32" className="size-8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-        <path d="M16 5a11 11 0 1 1-11 11" />
-        <path d="M16 11.500a4.500 4.500 0 1 1-4.500 4.500" />
+    <span className="group flex items-center gap-2.5">
+      <svg
+        viewBox="-104 -114 208 228"
+        className="size-9 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:rotate-180"
+        aria-hidden="true"
+      >
+        <path fill="currentColor" d={ARC} />
+        <path transform="rotate(180)" d={ARC} className="fill-glow" />
       </svg>
       <span className="text-2xl font-semibold tracking-[-0.025em]">Swooll</span>
     </span>
