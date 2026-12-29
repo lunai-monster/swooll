@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode, Ref } from 'react'
 import { Avatar } from '~/components/Avatar'
+import { Icon } from '~/components/Icon'
+import { PostMenu } from '~/features/posts/manage/PostMenu'
 import { tone } from '~/features/posts/tones'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
@@ -40,7 +42,8 @@ type Props = {
 }
 
 export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, actions, children }: Props) {
-  const { locale } = useSession()
+  const { t, locale } = useSession()
+  const seal = post.visibility === 'private' ? 'lock' : post.visibility === 'followers' ? 'people' : null
   const style = DENSITY[density]
   const wordsOnly = isWordsOnly(post)
   const color = wordsOnly && (post.body ?? '').length <= 220 ? tone(post.id) : 'tone-night'
@@ -55,10 +58,16 @@ export function EntryCard({ ref, post, density = 'cosy', hero, photos, text, act
           <span className="block truncate text-sm opacity-70">@{post.user.username}</span>
         </div>
         <Link to="/p/$id" params={{ id: post.id }} className="shrink-0 text-sm opacity-70 hover:underline">
-          <time dateTime={post.created_at} suppressHydrationWarning>
-            {ago(post.created_at, locale)}
-          </time>
+          <span className="flex items-center gap-1.5">
+            {seal && <Icon name={seal} className="size-4" />}
+            {seal && <span className="sr-only">{t(`privacy.${post.visibility}`)}</span>}
+            <time dateTime={post.created_at} suppressHydrationWarning>
+              {ago(post.created_at, locale)}
+            </time>
+          </span>
+          {post.edited_at && <span className="block text-right text-xs">{t('post.edited')}</span>}
         </Link>
+        <PostMenu post={post} className="-mr-2.5 hover:bg-current/10 aria-expanded:bg-current/10" />
       </header>
       {photos}
       {post.workout ? <EntryWorkout workout={post.workout} /> : null}

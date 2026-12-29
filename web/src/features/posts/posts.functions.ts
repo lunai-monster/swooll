@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import type { Visibility } from '~/lib/visibility'
 import { call } from '~/server/backend.server'
 import { segment, text, toggle, visibility } from '~/server/input'
+import type { Reason } from './manage/reasons'
 import type { Comment, Post } from './types'
 
 export const getPost = createServerFn()
@@ -26,6 +27,24 @@ export const createPost = createServerFn({ method: 'POST' })
     ...(data.workout_id && { workout_id: text(data.workout_id) }),
   }))
   .handler(({ data }) => call<Post>('/posts', { method: 'POST', body: data }))
+
+export type PostChange = { id: string; body?: string; visibility?: Visibility }
+
+export const updatePost = createServerFn({ method: 'POST' })
+  .validator((data: PostChange) => ({
+    id: segment(data.id),
+    change: {
+      ...(data.body !== undefined && { body: text(data.body, 2000) }),
+      ...(data.visibility && { visibility: visibility(data.visibility) }),
+    },
+  }))
+  .handler(({ data }) => call<Post>(`/posts/${data.id}`, { method: 'PATCH', body: data.change }))
+
+export const reportPost = createServerFn({ method: 'POST' })
+  .validator((data: { id: string; reason: Reason }) => ({ id: text(data.id), reason: text(data.reason) }))
+  .handler(({ data }) =>
+    call<null>('/reports', { method: 'POST', body: { target_kind: 'post', target_id: data.id, reason: data.reason } }),
+  )
 
 export const deletePost = createServerFn({ method: 'POST' })
   .validator(segment)

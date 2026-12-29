@@ -50,6 +50,26 @@
 @utility tick-down { display: inline-block; animation: tick-down 360ms var(--ease-glide); }
 @utility stretch { &::after { animation: stretch 460ms var(--ease-glide); } }
 
+@utility glide-in { animation: glide-in 320ms var(--ease-glide) backwards; }
+@keyframes glide-in { from { opacity: 0; translate: var(--from, 1.5rem) 0; } }
+
+@utility sheet {
+  opacity: 0;
+  translate: 0 1.5rem;
+  scale: 0.96;
+  transition: opacity 200ms, translate 260ms ease-in, scale 260ms ease-in, display 260ms allow-discrete, overlay 260ms allow-discrete;
+  &::backdrop { background: rgb(3 6 18 / 0.72); opacity: 0; transition: opacity 260ms, display 260ms allow-discrete, overlay 260ms allow-discrete; }
+  &[open] {
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+    transition-duration: 200ms, 520ms, 520ms, 260ms, 260ms;
+    transition-timing-function: ease, var(--ease-glide), var(--ease-glide);
+    @starting-style { opacity: 0; translate: 0 1.5rem; scale: 0.96; }
+  }
+  &[open]::backdrop { opacity: 1; @starting-style { opacity: 0; } }
+}
+
 @utility unfold {
   transform-origin: calc(100% - 1.5rem) 0;
   opacity: 0;

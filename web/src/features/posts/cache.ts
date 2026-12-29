@@ -1,5 +1,5 @@
 import type { InfiniteData, QueryClient } from '@tanstack/react-query'
-import { homesKey } from '~/features/feed/keys'
+import { homeKey, homesKey } from '~/features/feed/keys'
 import { profileKey, profilesKey } from '~/features/people/keys'
 import { postKey } from './keys'
 import type { Comment, Post } from './types'
@@ -26,6 +26,19 @@ export function patchPost(client: QueryClient, id: string, change: (post: Post) 
   changeLists(client, (posts) => (posts.some((post) => post.id === id) ? posts.map(apply) : posts))
   changeThread(client, id, (thread) => ({ ...thread, post: apply(thread.post) }))
 }
+
+export type Edit = Pick<Post, 'id' | 'body' | 'visibility' | 'edited_at'>
+
+export function editPost(client: QueryClient, { id, body, visibility, edited_at }: Edit) {
+  patchPost(client, id, () => ({ body, visibility, edited_at }))
+  if (visibility === 'public') return
+  client.setQueriesData<Homes>({ queryKey: homeKey(true) }, (data) =>
+    data && { ...data, pages: data.pages.map((page) => ({ ...page, posts: page.posts.filter((post) => post.id !== id) })) },
+  )
+}
+
+export const removeAuthor = (client: QueryClient, userId: string) =>
+  changeLists(client, (posts) => (posts.some(({ user }) => user.id === userId) ? posts.filter(({ user }) => user.id !== userId) : posts))
 
 export function addPost(client: QueryClient, post: Post) {
   for (const [key, data] of client.getQueriesData<Homes>({ queryKey: homesKey })) {

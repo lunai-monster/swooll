@@ -10,5 +10,5 @@ export function useAction<I = void, O = unknown>(
     onSuccess: (result, input) => (result.ok ? done?.(result.data, input) : undefined),
   })
   const error = failureOf(mutation)
-  return { run: mutation.mutate, pending: mutation.isPending, done: mutation.data?.ok === true, error }
+  return { run: mutation.mutate, pending: mutation.isPending, sending: mutation.isPending ? mutation.variables : undefined, done: mutation.data?.ok === true, error }
 }

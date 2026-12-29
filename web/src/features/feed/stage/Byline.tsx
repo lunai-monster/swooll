@@ -3,6 +3,7 @@ import { Avatar } from '~/components/Avatar'
 import { Icon } from '~/components/Icon'
 import { Ticker } from '~/components/Ticker'
 import { ACTION } from '~/features/posts/action'
+import { PostMenu } from '~/features/posts/manage/PostMenu'
 import { RespectButton } from '~/features/posts/RespectButton'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
@@ -31,6 +32,7 @@ export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
           <Ticker value={post.comments_count} />
         </Link>
       )}
+      <PostMenu post={post} className="bg-current/10 hover:bg-current/20" />
     </header>
   )
 }

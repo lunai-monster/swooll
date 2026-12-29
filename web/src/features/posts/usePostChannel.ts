@@ -3,7 +3,7 @@ import type { Person } from '~/features/people/types'
 import { useSession } from '~/features/session/useSession'
 import { useChannel } from '~/lib/channel/useChannel'
 import { useTyping } from '~/lib/channel/useTyping'
-import { addComment, patchPost, removeComment, removePost } from './cache'
+import { addComment, type Edit, editPost, patchPost, removeComment, removePost } from './cache'
 import { postKey, respectKey } from './keys'
 import type { Comment, Post } from './types'
 
@@ -37,6 +37,7 @@ export function usePostChannel(id: string, enabled: boolean, onGone?: () => void
       'comment.deleted': (gone: { id: string; comments_count: number }) =>
         removeComment(client, id, gone.id, gone.comments_count),
       typing: ({ user }: { user: Person }) => note(user.id, user.name),
+      'post.updated': (edit: Edit) => editPost(client, edit),
       'post.deleted': leave,
       'access.revoked': leave,
     },

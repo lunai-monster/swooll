@@ -121,7 +121,28 @@
     "more": "Mais de {{name}}",
     "share": "Compartilhar",
     "copied": "Link copiado",
-    "deleteComment": "Apagar comentário"
+    "deleteComment": "Apagar comentário",
+    "options": "Opções do post",
+    "edited": "editado",
+    "edit": "Editar texto",
+    "editTitle": "Editar post",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "discard": "Descartar",
+    "keep": "Continuar editando",
+    "unsaved": "Você tem mudanças não salvas.",
+    "copyLink": "Copiar link",
+    "deleteTitle": "Excluir este post?",
+    "deleteBody": "Ele some para todo mundo, com os comentários e as fotos. Não dá para desfazer.",
+    "report": "Denunciar post",
+    "reportTitle": "O que há de errado?",
+    "reported": "Denúncia enviada",
+    "reportedBody": "Obrigado por avisar. Nossa equipe vai olhar, e {{name}} não fica sabendo que foi você.",
+    "block": "Bloquear @{{username}}",
+    "blockTitle": "Bloquear {{name}}?",
+    "blockBody": "Vocês deixam de se seguir e de ver os posts um do outro. Dá para desfazer nos Ajustes.",
+    "blockSure": "Bloquear",
+    "back": "Voltar"
   },
   "error": {
     "missing": "Não encontramos esta página",
@@ -217,7 +238,9 @@
     "send": "Enviar código",
     "sent": "Código enviado para o seu e-mail.",
     "code": "Código",
-    "check": "Confirmar"
+    "check": "Confirmar",
+    "blocked": "Pessoas bloqueadas",
+    "unblock": "Desbloquear"
   },
   "tour": {
     "title": "O que rola por aqui",
@@ -273,5 +296,15 @@
     "divider": "Divisor",
     "hint": "Escreva, ou digite / para inserir",
     "menu": "Inserir"
+  },
+  "report": {
+    "spam": "Spam ou golpe",
+    "harassment": "Assédio ou bullying",
+    "hate": "Discurso de ódio",
+    "nudity": "Nudez ou sexo",
+    "violence": "Violência",
+    "self_harm": "Automutilação ou suicídio",
+    "impersonation": "Finge ser outra pessoa",
+    "other": "Outro motivo"
   }
 }

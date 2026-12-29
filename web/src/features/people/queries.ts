@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { unwrap } from '~/lib/result'
-import { peopleKey, profileKey } from './keys'
-import { getPeople, getProfile } from './people.functions'
+import { blockedKey, peopleKey, profileKey } from './keys'
+import { getBlocked, getPeople, getProfile } from './people.functions'
 
 export const profileQuery = (username: string) =>
   queryOptions({
@@ -9,6 +9,8 @@ export const profileQuery = (username: string) =>
     queryFn: async () => unwrap(await getProfile({ data: username })),
     retry: false,
   })
+
+export const blockedQuery = queryOptions({ queryKey: blockedKey, queryFn: async () => unwrap(await getBlocked()) })
 
 export const peopleQuery = (term: string) =>
   queryOptions({

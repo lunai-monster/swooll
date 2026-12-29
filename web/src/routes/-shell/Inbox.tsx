@@ -9,7 +9,7 @@ import { notificationsKey } from '~/features/notifications/keys'
 import { unreadQuery } from '~/features/notifications/queries'
 import type { Notification } from '~/features/notifications/types'
 import { announce } from '~/features/posts/birth/births'
-import { addPost, removePost } from '~/features/posts/cache'
+import { addPost, type Edit, editPost, removePost } from '~/features/posts/cache'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { useChannel } from '~/lib/channel/useChannel'
@@ -50,6 +50,7 @@ export function Inbox() {
         announce(post.id, post.user.id === account?.id)
         addPost(client, post)
       },
+      'post.updated': (edit: Edit) => editPost(client, edit),
       'post.deleted': ({ id }: { id: string }) => removePost(client, id),
       'workout.started': homes,
       'workout.finished': homes,

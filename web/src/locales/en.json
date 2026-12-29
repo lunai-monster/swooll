@@ -121,7 +121,28 @@
     "more": "More from {{name}}",
     "share": "Share",
     "copied": "Link copied",
-    "deleteComment": "Delete comment"
+    "deleteComment": "Delete comment",
+    "options": "Post options",
+    "edited": "edited",
+    "edit": "Edit text",
+    "editTitle": "Edit post",
+    "save": "Save",
+    "cancel": "Cancel",
+    "discard": "Discard",
+    "keep": "Keep editing",
+    "unsaved": "You have unsaved changes.",
+    "copyLink": "Copy link",
+    "deleteTitle": "Delete this post?",
+    "deleteBody": "It disappears for everyone, along with its comments and photos. This can't be undone.",
+    "report": "Report post",
+    "reportTitle": "What's wrong with it?",
+    "reported": "Report sent",
+    "reportedBody": "Thanks for letting us know. Our team will take a look, and {{name}} won't know it was you.",
+    "block": "Block @{{username}}",
+    "blockTitle": "Block {{name}}?",
+    "blockBody": "You stop following each other and stop seeing each other's posts. You can undo it in Settings.",
+    "blockSure": "Block",
+    "back": "Back"
   },
   "error": {
     "missing": "We could not find this",
@@ -217,7 +238,9 @@
     "send": "Send code",
     "sent": "Code sent to your email.",
     "code": "Code",
-    "check": "Confirm"
+    "check": "Confirm",
+    "blocked": "Blocked people",
+    "unblock": "Unblock"
   },
   "tour": {
     "title": "What goes on in here",
@@ -273,5 +296,15 @@
     "divider": "Divider",
     "hint": "Write, or type / to insert",
     "menu": "Insert"
+  },
+  "report": {
+    "spam": "Spam or scam",
+    "harassment": "Harassment or bullying",
+    "hate": "Hate speech",
+    "nudity": "Nudity or sex",
+    "violence": "Violence",
+    "self_harm": "Self-harm or suicide",
+    "impersonation": "Pretends to be someone else",
+    "other": "Something else"
   }
 }

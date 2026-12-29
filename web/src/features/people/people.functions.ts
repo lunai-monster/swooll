@@ -28,6 +28,12 @@ export const getPeople = createServerFn()
   .validator(segment)
   .handler(({ data: term }) => call<Person[]>(`/users?q=${term}`))
 
+export const getBlocked = createServerFn().handler(() => call<Person[]>('/me/blocks'))
+
+export const setBlock = createServerFn({ method: 'POST' })
+  .validator(toggle)
+  .handler(({ data }) => call<null>(`/users/${data.id}/block`, { method: data.active ? 'PUT' : 'DELETE' }))
+
 export const setFollow = createServerFn({ method: 'POST' })
   .validator(toggle)
   .handler(({ data }) => call<null>(`/users/${data.id}/follow`, { method: data.active ? 'PUT' : 'DELETE' }))

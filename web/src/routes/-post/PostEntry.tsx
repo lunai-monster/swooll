@@ -6,11 +6,8 @@ import { EntryText } from '~/features/posts/entry/EntryText'
 import { RespectButton } from '~/features/posts/RespectButton'
 import { ShareButton } from '~/features/posts/ShareButton'
 import type { Post } from '~/features/posts/types'
-import { useSession } from '~/features/session/useSession'
-import { DeleteButton } from './DeleteButton'
 
 export function PostEntry({ post }: { post: Post }) {
-  const { account } = useSession()
   const card = useRef<HTMLElement>(null)
   useBirth(card, post.id, true)
   return (
@@ -24,11 +21,6 @@ export function PostEntry({ post }: { post: Post }) {
         <>
           <RespectButton post={post} />
           <ShareButton post={post} />
-          {account?.id === post.user.id ? (
-            <div className="ml-auto">
-              <DeleteButton post={post} />
-            </div>
-          ) : null}
         </>
       }
     />

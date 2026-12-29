@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { beforeEach, expect, it } from 'vitest'
 import { homeKey } from '~/features/feed/keys'
 import { profileKey } from '~/features/people/keys'
-import { addComment, addPost, patchPost, removeComment, removePost } from './cache'
+import { addComment, addPost, editPost, patchPost, removeComment, removePost } from './cache'
 import { postKey } from './keys'
 import type { Comment, Post } from './types'
 
@@ -37,6 +37,15 @@ it('adds a new post once and only where it belongs', () => {
   expect(feed(true).map(({ id }) => id)).toEqual(['p1', 'p0'])
   removePost(client, 'p2')
   expect(feed().map(({ id }) => id)).toEqual(['p1', 'p0'])
+})
+
+it('edits a post everywhere and takes a closed one out of explore', () => {
+  const edit = { id: 'p1', body: 'PR', edited_at: 'now' }
+  editPost(client, { ...edit, visibility: 'public' })
+  expect([feed()[0]!.body, feed(true)[0]!.body, thread().post.body]).toEqual(['PR', 'PR', 'PR'])
+  editPost(client, { ...edit, visibility: 'private' })
+  expect(feed()[0]!.visibility).toBe('private')
+  expect(feed(true).map(({ id }) => id)).toEqual(['p0'])
 })
 
 it('counts a comment once when the answer and the event both arrive', () => {

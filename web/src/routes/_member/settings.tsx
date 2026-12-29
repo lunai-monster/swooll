@@ -8,6 +8,7 @@ import { LanguageSelect } from '~/features/session/LanguageSelect'
 import { signOut } from '~/features/session/session.functions'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
+import { Blocked } from './-settings/Blocked'
 import { EmailForm } from './-settings/EmailForm'
 import { Panel } from './-settings/Panel'
 import { ProfileForm } from './-settings/ProfileForm'
@@ -48,6 +49,7 @@ function SettingsPage() {
           <Panel title={t('nav.language')}>
             <LanguageSelect className={`${INPUT} h-12`} />
           </Panel>
+          <Blocked />
           <button type="button" aria-busy={logout.pending} disabled={logout.pending} onClick={() => logout.run()} className="btn btn-soft min-h-13">
             <Icon name="logout" />
             {t('nav.logout')}
