@@ -8,13 +8,13 @@ import type { Person, Profile } from './types'
 export const getProfile = createServerFn()
   .validator(segment)
   .handler(async ({ data: username }) => {
-    const profile = await call<Profile>(`/users/${username}`)
-    if (!profile.ok) return profile
-    const [posts, workouts, records] = await Promise.all([
+    const [profile, posts, workouts, records] = await Promise.all([
+      call<Profile>(`/users/${username}`),
       call<Post[]>(`/users/${username}/posts`),
       call<Workout[]>(`/users/${username}/workouts?limit=50`),
       call<WorkoutSet[]>(`/users/${username}/records`),
     ])
+    if (!profile.ok) return profile
     if (!posts.ok) return posts
     if (!workouts.ok) return workouts
     if (!records.ok) return records
