@@ -41,7 +41,8 @@
     "gyms": "Gimnasios",
     "messages": "Mensajes",
     "activity": "Actividad",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "floor": "Ruedas"
   },
   "auth": {
     "loginTitle": "Qué bueno verte de vuelta",
@@ -312,5 +313,38 @@
     "public": "Cualquiera puede verlo",
     "followers": "Solo quienes te siguen",
     "private": "Nadie más lo ve"
+  },
+  "floor": {
+    "people_one": "{{count}} persona aquí",
+    "people_other": "{{count}} personas aquí",
+    "people_many": "{{count}} personas aquí",
+    "remarks_zero": "Nadie ha hablado aún",
+    "remarks_one": "{{count}} mensaje",
+    "remarks_other": "{{count}} mensajes",
+    "remarks_many": "{{count}} mensajes",
+    "now_one": "{{count}} persona en la sala ahora",
+    "now_other": "{{count}} personas en la sala ahora",
+    "now_many": "{{count}} personas en la sala ahora",
+    "open": "Abrir rueda",
+    "search": "Buscar una rueda",
+    "missing": "No hay ruedas sobre eso. ¿Y si abres una?",
+    "empty": "La sala está tranquila. Abre la primera rueda y saca tema.",
+    "newTitle": "¿De qué va la rueda?",
+    "branchTitle": "Sacar un tema nuevo",
+    "newBody": "Un solo tema. Quien esté en la sala ve encenderse la rueda.",
+    "example": "¿Funciona hacer sentadillas a diario?",
+    "leave": "Salir de la rueda",
+    "close": "Cerrar rueda",
+    "reportCircle": "Denunciar rueda",
+    "born": "Nació de algo que dijo {{name}}",
+    "older": "Ver mensajes anteriores",
+    "gone": "Esta rueda ya no existe.",
+    "first": "La rueda es tuya. Empieza.",
+    "speak": "Habla con la rueda",
+    "branch": "Abrir rueda desde aquí",
+    "erase": "Borrar",
+    "report": "Denunciar",
+    "options": "Opciones del mensaje",
+    "cheer": "Reaccionar con {{emoji}}"
   }
 }

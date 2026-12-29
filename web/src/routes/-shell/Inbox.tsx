@@ -62,6 +62,9 @@ export function Inbox() {
   return (
     <>
       <Notice notice={notice} onDone={() => setNotice(null)} />
+      <Link to="/floor" aria-label={t('nav.floor')} title={t('nav.floor')} className={`${TOOL} lg:hidden`}>
+        <Icon name="circles" />
+      </Link>
       <Link to="/messages" aria-label={t('nav.messages')} title={t('nav.messages')} className={TOOL}>
         <Icon name="comment" />
         {waiting && <i className="pop absolute top-1.5 right-1.5 size-3 rounded-full border-2 border-page bg-glow" />}

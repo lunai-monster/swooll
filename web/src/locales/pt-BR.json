@@ -41,7 +41,8 @@
     "gyms": "Academias",
     "messages": "Mensagens",
     "activity": "Atividade",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "floor": "Rodas"
   },
   "auth": {
     "loginTitle": "Bom ver você de volta",
@@ -312,5 +313,38 @@
     "public": "Qualquer pessoa pode ver",
     "followers": "Só quem segue você",
     "private": "Ninguém mais vê"
+  },
+  "floor": {
+    "people_one": "{{count}} pessoa aqui",
+    "people_other": "{{count}} pessoas aqui",
+    "people_many": "{{count}} pessoas aqui",
+    "remarks_zero": "Ninguém falou ainda",
+    "remarks_one": "{{count}} fala",
+    "remarks_other": "{{count}} falas",
+    "remarks_many": "{{count}} falas",
+    "now_one": "{{count}} pessoa no salão agora",
+    "now_other": "{{count}} pessoas no salão agora",
+    "now_many": "{{count}} pessoas no salão agora",
+    "open": "Abrir roda",
+    "search": "Buscar uma roda",
+    "missing": "Nenhuma roda com esse assunto. Que tal abrir uma?",
+    "empty": "O salão está quieto. Abra a primeira roda e puxe assunto.",
+    "newTitle": "Sobre o que é a roda?",
+    "branchTitle": "Puxar um novo assunto",
+    "newBody": "Um assunto só. Quem estiver no salão vê a roda acender.",
+    "example": "Agachar todo dia funciona?",
+    "leave": "Sair da roda",
+    "close": "Fechar roda",
+    "reportCircle": "Denunciar roda",
+    "born": "Nasceu de uma fala de {{name}}",
+    "older": "Ver falas anteriores",
+    "gone": "Esta roda não existe mais.",
+    "first": "A roda é sua. Comece.",
+    "speak": "Fale com a roda",
+    "branch": "Abrir roda daqui",
+    "erase": "Apagar",
+    "report": "Denunciar",
+    "options": "Opções da fala",
+    "cheer": "Reagir com {{emoji}}"
   }
 }

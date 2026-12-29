@@ -41,7 +41,8 @@
     "gyms": "Gyms",
     "messages": "Messages",
     "activity": "Activity",
-    "settings": "Settings"
+    "settings": "Settings",
+    "floor": "Circles"
   },
   "auth": {
     "loginTitle": "Good to see you back",
@@ -312,5 +313,38 @@
     "public": "Anyone can see it",
     "followers": "Only people who follow you",
     "private": "Nobody else sees it"
+  },
+  "floor": {
+    "people_one": "{{count}} person here",
+    "people_other": "{{count}} people here",
+    "people_many": "{{count}} people here",
+    "remarks_zero": "No remarks yet",
+    "remarks_one": "{{count}} remark",
+    "remarks_other": "{{count}} remarks",
+    "remarks_many": "{{count}} remarks",
+    "now_one": "{{count}} person on the floor now",
+    "now_other": "{{count}} people on the floor now",
+    "now_many": "{{count}} people on the floor now",
+    "open": "Open circle",
+    "search": "Find a circle",
+    "missing": "No circle about that. How about opening one?",
+    "empty": "The floor is quiet. Open the first circle and get people talking.",
+    "newTitle": "What is the circle about?",
+    "branchTitle": "Branch a new topic",
+    "newBody": "Just one topic. Everyone on the floor sees the circle light up.",
+    "example": "Does squatting every day work?",
+    "leave": "Leave circle",
+    "close": "Close circle",
+    "reportCircle": "Report circle",
+    "born": "Grew out of something {{name}} said",
+    "older": "See earlier remarks",
+    "gone": "This circle no longer exists.",
+    "first": "The circle is yours. Start.",
+    "speak": "Talk to the circle",
+    "branch": "Open circle from here",
+    "erase": "Delete",
+    "report": "Report",
+    "options": "Remark options",
+    "cheer": "React with {{emoji}}"
   }
 }

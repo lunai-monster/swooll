@@ -17,6 +17,7 @@ import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
 import { Route as MemberActivityRouteImport } from './routes/_member/activity'
 import { Route as MemberExploreRouteImport } from './routes/_member/explore'
+import { Route as MemberFloorRouteImport } from './routes/_member/floor'
 import { Route as MemberMessagesRouteImport } from './routes/_member/messages'
 import { Route as MemberNewRouteImport } from './routes/_member/new'
 import { Route as MemberSettingsRouteImport } from './routes/_member/settings'
@@ -64,6 +65,11 @@ const MemberActivityRoute = MemberActivityRouteImport.update({
 const MemberExploreRoute = MemberExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => MemberRoute,
+} as any)
+const MemberFloorRoute = MemberFloorRouteImport.update({
+  id: '/floor',
+  path: '/floor',
   getParentRoute: () => MemberRoute,
 } as any)
 const MemberMessagesRoute = MemberMessagesRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof GuestSignupRoute
   '/activity': typeof MemberActivityRoute
   '/explore': typeof MemberExploreRoute
+  '/floor': typeof MemberFloorRoute
   '/messages': typeof MemberMessagesRouteWithChildren
   '/new': typeof MemberNewRoute
   '/settings': typeof MemberSettingsRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/signup': typeof GuestSignupRoute
   '/activity': typeof MemberActivityRoute
   '/explore': typeof MemberExploreRoute
+  '/floor': typeof MemberFloorRoute
   '/new': typeof MemberNewRoute
   '/settings': typeof MemberSettingsRoute
   '/p/$id': typeof PIdRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/_guest/signup': typeof GuestSignupRoute
   '/_member/activity': typeof MemberActivityRoute
   '/_member/explore': typeof MemberExploreRoute
+  '/_member/floor': typeof MemberFloorRoute
   '/_member/messages': typeof MemberMessagesRouteWithChildren
   '/_member/new': typeof MemberNewRoute
   '/_member/settings': typeof MemberSettingsRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/activity'
     | '/explore'
+    | '/floor'
     | '/messages'
     | '/new'
     | '/settings'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/activity'
     | '/explore'
+    | '/floor'
     | '/new'
     | '/settings'
     | '/p/$id'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/_guest/signup'
     | '/_member/activity'
     | '/_member/explore'
+    | '/_member/floor'
     | '/_member/messages'
     | '/_member/new'
     | '/_member/settings'
@@ -285,6 +297,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof MemberExploreRouteImport
+      parentRoute: typeof MemberRoute
+    }
+    '/_member/floor': {
+      id: '/_member/floor'
+      path: '/floor'
+      fullPath: '/floor'
+      preLoaderRoute: typeof MemberFloorRouteImport
       parentRoute: typeof MemberRoute
     }
     '/_member/messages': {
@@ -382,6 +401,7 @@ const MemberMessagesRouteWithChildren = MemberMessagesRoute._addFileChildren(
 interface MemberRouteChildren {
   MemberActivityRoute: typeof MemberActivityRoute
   MemberExploreRoute: typeof MemberExploreRoute
+  MemberFloorRoute: typeof MemberFloorRoute
   MemberMessagesRoute: typeof MemberMessagesRouteWithChildren
   MemberNewRoute: typeof MemberNewRoute
   MemberSettingsRoute: typeof MemberSettingsRoute
@@ -392,6 +412,7 @@ interface MemberRouteChildren {
 const MemberRouteChildren: MemberRouteChildren = {
   MemberActivityRoute: MemberActivityRoute,
   MemberExploreRoute: MemberExploreRoute,
+  MemberFloorRoute: MemberFloorRoute,
   MemberMessagesRoute: MemberMessagesRouteWithChildren,
   MemberNewRoute: MemberNewRoute,
   MemberSettingsRoute: MemberSettingsRoute,
