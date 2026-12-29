@@ -107,6 +107,18 @@ export const setLocale = createServerFn({ method: 'POST' })
     if (getCookie(SESSION)) await call('/me', { method: 'PATCH', body: { locale } })
   })
 
+export const getHome = createServerFn()
+  .validator((explore: boolean) => explore === true)
+  .handler(async ({ data: explore }) => {
+    const [posts, live] = await Promise.all([
+      call<Post[]>(explore ? '/explore' : '/feed'),
+      call<Workout[]>('/live'),
+    ])
+    if (!posts.ok) return posts
+    if (!live.ok) return live
+    return { ok: true as const, data: { posts: posts.data, live: live.data } }
+  })
+
 export const setFollow = createServerFn({ method: 'POST' })
   .validator(toggle)
   .handler(({ data }) => call<null>(`/users/${data.id}/follow`, { method: data.active ? 'PUT' : 'DELETE' }))

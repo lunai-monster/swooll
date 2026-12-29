@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { getLegal, getPost, getProfile, getSession, getWorkout } from '~/server/functions'
+import { getHome, getLegal, getPost, getProfile, getSession, getWorkout } from '~/server/functions'
 import type { Result } from './types'
 
 function unwrap<T>(result: Result<T>): T {
@@ -14,6 +14,13 @@ export const sessionQuery = queryOptions({
   queryFn: () => getSession(),
   staleTime: Infinity,
 })
+
+export const homeQuery = (explore: boolean) =>
+  queryOptions({
+    queryKey: ['home', explore],
+    queryFn: async () => unwrap(await getHome({ data: explore })),
+    refetchInterval: 15_000,
+  })
 
 export const profileQuery = (username: string) =>
   queryOptions({
