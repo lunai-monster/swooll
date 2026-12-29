@@ -1,12 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
-import { homesKey } from '~/features/feed/keys'
-import { explainUpload, upload } from '~/features/media/upload'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  type ClipboardEvent,
+  type DragEvent,
+  type KeyboardEvent,
+  type SubmitEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { ACCEPT, explainUpload, upload } from '~/features/media/upload'
+import { addPost } from '~/features/posts/cache'
 import { createPost } from '~/features/posts/posts.functions'
 import type { Post } from '~/features/posts/types'
 import { useSession } from '~/features/session/useSession'
 import { useAction } from '~/lib/useAction'
-import { useRefresh } from '~/lib/useRefresh'
 import type { Visibility } from '~/lib/visibility'
+import { useDraft } from './useDraft'
 
 const LIMIT = 10
 
@@ -15,9 +24,10 @@ export type Attachment = { file: File; url: string }
 const release = (attachments: Attachment[]) => attachments.forEach(({ url }) => URL.revokeObjectURL(url))
 
 export function useComposer(onPublished?: (post: Post) => unknown) {
-  const { t } = useSession()
-  const refresh = useRefresh()
-  const [body, setBody] = useState('')
+  const { t, account } = useSession()
+  const client = useQueryClient()
+  const [body, setBody] = useDraft(account?.id)
+  const [dropping, setDropping] = useState(false)
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [visibility, setVisibility] = useState<Visibility>('public')
   const current = useRef(attachments)
@@ -37,31 +47,67 @@ export function useComposer(onPublished?: (post: Post) => unknown) {
       return createPost({ data: { body: body.trim(), visibility, media_ids } })
     },
     async (post) => {
-      await refresh(homesKey)
+      addPost(client, post)
+      setBody('')
       if (onPublished) return onPublished(post)
       release(attachments)
-      setBody('')
       setAttachments([])
     },
   )
 
+  const ready = !publish.pending && (body.trim() !== '' || attachments.length > 0)
+  const attach = (files: File[]) => {
+    const added = files
+      .filter((file) => ACCEPT.split(',').includes(file.type))
+      .slice(0, LIMIT - attachments.length)
+      .map((file) => ({ file, url: URL.createObjectURL(file) }))
+    setAttachments((all) => [...all, ...added])
+  }
+  const submit = () => {
+    if (ready) publish.run()
+  }
+
   return {
+    form: {
+      'data-dropping': dropping || undefined,
+      onSubmit: (event: SubmitEvent) => {
+        event.preventDefault()
+        submit()
+      },
+      onKeyDown: (event: KeyboardEvent) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit()
+      },
+      onPaste: (event: ClipboardEvent) => {
+        const files = [...event.clipboardData.files]
+        if (files.length === 0) return
+        event.preventDefault()
+        attach(files)
+      },
+      onDragOver: (event: DragEvent) => {
+        if (!event.dataTransfer.types.includes('Files')) return
+        event.preventDefault()
+        setDropping(true)
+      },
+      onDragLeave: () => setDropping(false),
+      onDrop: (event: DragEvent) => {
+        if (event.dataTransfer.files.length === 0) return
+        event.preventDefault()
+        setDropping(false)
+        attach([...event.dataTransfer.files])
+      },
+    },
     body,
     setBody,
     attachments,
-    attach: (files: File[]) => {
-      const added = files.slice(0, LIMIT - attachments.length).map((file) => ({ file, url: URL.createObjectURL(file) }))
-      setAttachments((all) => [...all, ...added])
-    },
+    attach,
     detach: (attachment: Attachment) => {
       release([attachment])
       setAttachments((all) => all.filter(({ url }) => url !== attachment.url))
     },
     visibility,
     setVisibility,
-    publish: () => publish.run(),
     pending: publish.pending,
-    ready: !publish.pending && (body.trim() !== '' || attachments.length > 0),
+    ready,
     error: explainUpload(publish.error, t('create.uploadFailed')),
   }
 }

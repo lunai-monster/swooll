@@ -24,11 +24,8 @@ export function QuickComposer({ layout }: { layout: Layout }) {
   const style = LAYOUTS[layout]
   return (
     <form
-      className={`grid grid-cols-[minmax(0,1fr)] gap-3 ${style.form}`}
-      onSubmit={(event) => {
-        event.preventDefault()
-        composer.publish()
-      }}
+      className={`grid grid-cols-[minmax(0,1fr)] gap-3 rounded-lg data-dropping:outline-2 data-dropping:outline-offset-8 data-dropping:outline-dashed data-dropping:outline-glow ${style.form}`}
+      {...composer.form}
     >
       <textarea
         aria-label={t('create.body')}
@@ -39,6 +36,7 @@ export function QuickComposer({ layout }: { layout: Layout }) {
         onChange={(event) => composer.setBody(event.target.value)}
         className="field-sizing-content max-h-72 w-full resize-none bg-transparent py-2 text-xl/normal prose outline-none placeholder:text-mute"
       />
+      {composer.body.length > 1800 && <p className="text-sm text-mute tabular-nums">{composer.body.length} / 2000</p>}
       <Attachments attachments={composer.attachments} onRemove={composer.detach} className={style.attachments} />
       <div className={`empty:hidden ${style.error}`}>
         <FormError error={composer.error} />
