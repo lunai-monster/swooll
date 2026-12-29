@@ -13,8 +13,8 @@ defmodule Swooll.Floor do
   def list_floor(user) do
     user
     |> circles()
-    |> where([c], c.activity_id > ^warm_since())
-    |> order_by([c], desc: c.activity_id)
+    |> where([c], c.home or c.activity_id > ^warm_since())
+    |> order_by([c], desc: c.home, desc: c.activity_id)
     |> limit(@floor_size)
     |> Repo.all()
     |> decorate(user)
@@ -23,7 +23,10 @@ defmodule Swooll.Floor do
   def list_circles(user, params) do
     user
     |> circles()
+    |> where([c], not c.home)
     |> matching(params["q"])
+    |> within(params["topic"])
+    |> pinned(params["pinned"])
     |> Page.paginate(params, :activity_id)
     |> Page.update(&decorate(&1, user))
   end
@@ -34,15 +37,21 @@ defmodule Swooll.Floor do
   end
 
   def open_circle(user, attrs) do
-    changeset = Circle.changeset(%Circle{user_id: user.id}, attrs)
-
-    with {:ok, _} <- Ecto.Changeset.apply_action(changeset, :insert),
-         {:ok, origin} <- fetch_origin(user, attrs["origin_id"]),
+    with {:ok, origin} <- fetch_origin(user, attrs["origin_id"]),
+         changeset = Circle.changeset(%Circle{user_id: user.id, topic: topic_of(origin)}, attrs),
+         {:ok, _} <- Ecto.Changeset.apply_action(changeset, :insert),
          :ok <- RateLimiter.hit({:circle, user.id}, 10, :timer.hours(1)),
          {:ok, circle} <- insert_circle(changeset, origin),
          {:ok, circle} <- fetch_circle(user, circle.id) do
       Events.broadcast("floor", "circle.created", %{circle: circle})
       {:ok, circle}
+    end
+  end
+
+  def pin_circle(id, pinned?) do
+    with {:ok, circle} <- Repo.fetch(Circle, id) do
+      bump(circle.id, set: [pinned_at: if(pinned?, do: DateTime.utc_now())])
+      Events.broadcast("floor", "circle.pinned", %{id: circle.id, pinned: pinned?})
     end
   end
 
@@ -181,6 +190,8 @@ defmodule Swooll.Floor do
         end)
 
       Events.broadcast("circle:" <> remark.circle_id, "remark.deleted", %{id: remark.id})
+
+      Events.broadcast("floor", "remark.deleted", %{id: remark.id, circle_id: remark.circle_id})
     end
   end
 
@@ -191,8 +202,12 @@ defmodule Swooll.Floor do
     )
   end
 
-  def veil(%Circle{origin: %Remark{user_id: author}} = circle, hidden) do
-    if author in hidden, do: %{circle | origin: nil}, else: circle
+  def veil(%Circle{} = circle, hidden) do
+    %{
+      circle
+      | origin: unless_hidden(circle.origin, hidden),
+        last_remark: unless_hidden(circle.last_remark, hidden)
+    }
   end
 
   def veil(%Remark{reply_to: %Remark{user_id: author}} = remark, hidden) do
@@ -200,6 +215,33 @@ defmodule Swooll.Floor do
   end
 
   def veil(other, _hidden), do: other
+
+  defp last_remarks(circles, hidden) do
+    ids = Enum.map(circles, & &1.id)
+    hidden = Enum.to_list(hidden)
+
+    newest =
+      from r in Remark,
+        where: r.circle_id == parent_as(:circle).id and r.user_id not in ^hidden,
+        order_by: [desc: r.id],
+        limit: 1
+
+    from(c in Circle,
+      as: :circle,
+      where: c.id in ^ids,
+      inner_lateral_join: r in subquery(newest),
+      on: true,
+      select: r
+    )
+    |> Repo.all()
+    |> Repo.preload(:user)
+    |> Map.new(&{&1.circle_id, &1})
+  end
+
+  defp unless_hidden(%Remark{user_id: author} = remark, hidden),
+    do: if(author not in hidden, do: remark)
+
+  defp unless_hidden(_, _), do: nil
 
   defp circles(user) do
     from c in Circle,
@@ -223,6 +265,21 @@ defmodule Swooll.Floor do
 
   defp matching(query, _), do: query
 
+  defp within(query, topic) do
+    case Ecto.Type.cast(Circle.__schema__(:type, :topic), topic) do
+      {:ok, topic} when topic != nil -> where(query, [c], c.topic == ^topic)
+      _ -> query
+    end
+  end
+
+  defp pinned(query, "true"), do: where(query, [c], not is_nil(c.pinned_at))
+  defp pinned(query, _), do: query
+
+  defp topic_of(nil), do: :chat
+
+  defp topic_of(origin),
+    do: Repo.one!(from c in Circle, where: c.id == ^origin.circle_id, select: c.topic)
+
   defp decorate(circles, user) do
     hidden = Social.relations(user.id).hidden
     ids = Enum.map(circles, & &1.id)
@@ -244,10 +301,13 @@ defmodule Swooll.Floor do
       |> Repo.all()
       |> Map.new()
 
-    Enum.map(
-      circles,
-      &veil(%{&1 | heat: Map.get(heat, &1.id, 0), last_read_id: read[&1.id]}, hidden)
-    )
+    last = last_remarks(circles, hidden)
+
+    Enum.map(circles, fn %{id: id} = circle ->
+      circle
+      |> Map.merge(%{heat: Map.get(heat, id, 0), last_read_id: read[id], last_remark: last[id]})
+      |> veil(hidden)
+    end)
   end
 
   defp dress(remarks, user) do
@@ -312,16 +372,19 @@ defmodule Swooll.Floor do
   defp fetch_origin(_user, nil), do: {:ok, nil}
   defp fetch_origin(user, id), do: fetch_remark(user, id)
 
+  defp parent_of(changeset, nil),
+    do: Repo.get_by(Circle, home: true, topic: Ecto.Changeset.get_field(changeset, :topic))
+
+  defp parent_of(_, origin), do: Repo.get(Circle, origin.circle_id)
+
   defp insert_circle(changeset, origin) do
     id = Ecto.UUID.generate(version: 7, precision: :monotonic)
 
     Repo.transact(fn ->
       lock_layout()
 
-      near =
-        origin && Repo.one(from c in Circle, where: c.id == ^origin.circle_id, select: {c.x, c.y})
-
-      {x, y} = Layout.place(taken(), near)
+      parent = parent_of(changeset, origin)
+      {x, y} = Layout.place(taken(), parent && {parent.x, parent.y})
 
       changeset
       |> Ecto.Changeset.change(
@@ -330,7 +393,7 @@ defmodule Swooll.Floor do
         x: x,
         y: y,
         origin_id: origin && origin.id,
-        parent_id: origin && origin.circle_id
+        parent_id: parent && parent.id
       )
       |> Repo.insert()
     end)
@@ -406,6 +469,7 @@ defmodule Swooll.Floor do
       circle_id: circle.id,
       remark_id: remark.id,
       user_id: remark.user_id,
+      user: remark.user,
       body: String.slice(remark.body || "", 0, @preview)
     })
   end

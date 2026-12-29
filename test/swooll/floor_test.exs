@@ -37,6 +37,48 @@ defmodule Swooll.FloorTest do
     assert found.id == second.id
   end
 
+  test "every topic has a home that is always open", %{ana: ana, bia: bia} do
+    homes = Enum.filter(Floor.list_floor(ana), & &1.home)
+
+    assert homes |> Enum.map(& &1.topic) |> Enum.sort() ==
+             Enum.sort(Ecto.Enum.values(Swooll.Floor.Circle, :topic))
+
+    home = Enum.find(homes, &(&1.topic == :nutrition))
+    speak(ana, home, "Oi")
+    diet = circle(bia, %{"title" => "Marmita", "topic" => "nutrition"})
+    assert diet.parent_id == home.id
+    assert Enum.map(Floor.list_circles(ana, %{}).entries, & &1.id) == [diet.id]
+    assert {:error, :not_found} = Floor.close_circle(ana, home.id)
+    gone = speak(bia, home, "Errei")
+    last = fn -> elem(Floor.fetch_circle(ana, home.id), 1).last_remark.body end
+    assert last.() == "Errei"
+    assert :ok = Floor.delete_remark(bia, gone.id)
+    assert last.() == "Oi"
+  end
+
+  test "topics are fixed, and a branch stays in its topic", %{ana: ana, bia: bia} do
+    diet = circle(ana, %{"title" => "Marmita", "topic" => "nutrition"})
+    other = circle(ana)
+    assert other.topic == :chat
+
+    assert {:error, %Ecto.Changeset{}} =
+             Floor.open_circle(ana, %{"title" => "Xis", "topic" => "nope"})
+
+    assert Enum.map(Floor.list_circles(bia, %{"topic" => "nutrition"}).entries, & &1.id) == [
+             diet.id
+           ]
+
+    remark = speak(bia, diet, "E whey?")
+    assert circle(ana, %{"title" => "Whey", "origin_id" => remark.id}).topic == :nutrition
+    assert %{last_remark: %{body: "E whey?"}} = Floor.fetch_circle(ana, diet.id) |> elem(1)
+
+    :ok = Floor.pin_circle(other.id, true)
+    assert [%{id: id}] = Floor.list_circles(bia, %{"pinned" => "true"}).entries
+    assert id == other.id
+    :ok = Floor.pin_circle(other.id, false)
+    assert [] = Floor.list_circles(bia, %{"pinned" => "true"}).entries
+  end
+
   test "a retried remark is kept once", %{ana: ana} do
     circle = circle(ana)
     key = %{"client_id" => Ecto.UUID.generate()}

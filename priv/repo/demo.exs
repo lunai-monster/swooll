@@ -353,9 +353,13 @@ for {user, title, slug, base, days} <- [
 end
 
 unless Repo.exists?(from c in Swooll.Floor.Circle, where: c.user_id == ^bia.id) do
-  open = fn user, title, origin ->
+  open = fn user, title, topic, origin ->
     {:ok, circle} =
-      Swooll.Floor.open_circle(user, %{"title" => title, "origin_id" => origin && origin.id})
+      Swooll.Floor.open_circle(user, %{
+        "title" => title,
+        "topic" => topic,
+        "origin_id" => origin && origin.id
+      })
 
     circle
   end
@@ -367,7 +371,7 @@ unless Repo.exists?(from c in Swooll.Floor.Circle, where: c.user_id == ^bia.id) 
     end
   end
 
-  squat = open.(bia, "Agachar todo dia funciona?", nil)
+  squat = open.(bia, "Agachar todo dia funciona?", "training", nil)
 
   [_, _, knee | _] =
     talk.(squat, [
@@ -377,36 +381,36 @@ unless Repo.exists?(from c in Swooll.Floor.Circle, where: c.user_id == ^bia.id) 
       {bia, "O meu melhorou quando comecei a aquecer o quadril antes."}
     ])
 
-  open.(yara, "Joelho: o que ajudou você", knee)
+  open.(yara, "Joelho: o que ajudou você", "recovery", knee)
   |> talk.([
     {yara, "Vim da outra roda. Contem o que funcionou de verdade."},
     {sam, "Slow eccentrics. Three seconds down, every rep."}
   ])
 
-  open.(caio, "Quem treina às cinco da manhã", nil)
+  open.(caio, "Quem treina às cinco da manhã", "chat", nil)
   |> talk.([
     {caio, "Presente. Café, meia banana e vamos."},
     {ines, "Yo no puedo antes de las siete, respeto total."}
   ])
 
-  open.(lena, "First bodyweight bench", nil)
+  open.(lena, "First bodyweight bench", "progress", nil)
   |> talk.([
     {lena, "Got 57.5kg x 3 today. Bodyweight is 61."},
     {sam, "You're one good month away."}
   ])
 
-  open.(ines, "Dominadas: de cero a una", nil)
+  open.(ines, "Dominadas: de cero a una", "start", nil)
   |> talk.([
     {ines, "Negativas lentas y colgarse cada día."},
     {mateo, "Con banda también, pero cambia de banda cada dos semanas."}
   ])
 
-  open.(davi, "Terra convencional ou sumô?", nil)
+  open.(davi, "Terra convencional ou sumô?", "technique", nil)
   |> talk.([
     {davi, "Convencional desde sempre, mas o sumô salvou minha lombar."}
   ])
 
-  open.(mateo, "Música para el último set", nil)
+  open.(mateo, "Música para el último set", "chat", nil)
 end
 
 IO.puts("demo ready: #{Repo.aggregate(Post, :count)} posts")
