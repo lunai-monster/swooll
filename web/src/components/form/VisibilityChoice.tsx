@@ -1,54 +1,73 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '~/components/Icon'
 import { VISIBILITIES, type Visibility } from '~/lib/visibility'
+import { mountReach } from './reach'
 
-const LOOK = {
-  public: { icon: 'globe', move: 'whirl' },
-  followers: { icon: 'people', move: 'hop' },
-  private: { icon: 'lock', move: 'latch' },
+export const LOOK = {
+  public: { icon: 'globe', move: 'whirl', reach: 1.5 },
+  followers: { icon: 'people', move: 'hop', reach: 0.24 },
+  private: { icon: 'lock', move: 'latch', reach: 0 },
 } as const
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export function VisibilityChoice({ value, onChange }: { value: string; onChange: (value: Visibility) => void }) {
   const { t } = useTranslation()
-  const [moves, setMoves] = useState(0)
-  const picked = VISIBILITIES.findIndex((key) => key === value)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const core = useRef<HTMLElement>(null)
+  const light = useRef<ReturnType<typeof mountReach>>(null)
+  const moved = useRef(false)
+  const picked = Math.max(0, VISIBILITIES.findIndex((key) => key === value))
+  const current = VISIBILITIES[picked] ?? 'public'
+
+  useBrowserLayoutEffect(() => {
+    if (!canvas.current || !core.current) return
+    const mounted = mountReach(canvas.current, core.current, VISIBILITIES.length)
+    light.current = mounted
+    return () => {
+      mounted.destroy()
+      light.current = null
+      moved.current = false
+    }
+  }, [])
+  useBrowserLayoutEffect(() => {
+    light.current?.go(picked, LOOK[current].reach, moved.current)
+    moved.current = true
+  }, [picked, current])
+
   return (
     <div>
       <p className="mb-2 font-medium">{t('create.who')}</p>
-      <div role="group" aria-label={t('create.who')} className="rounded-2xl bg-page/55 p-1 text-ink ring-1 ring-line ring-inset">
-        <div className="relative isolate grid grid-cols-3">
-          <i
-            aria-hidden="true"
-            className={`absolute inset-y-0 left-0 -z-10 w-1/3 transition-[translate,opacity] duration-480 ease-snap ${picked < 0 ? 'opacity-0' : ''}`}
-            style={{ translate: `${Math.max(0, picked) * 100}%` }}
-          >
-            <b key={moves} className={`block size-full rounded-xl bg-volt ${moves > 0 ? 'gel' : ''}`} />
-          </i>
+      <div role="group" aria-label={t('create.who')} className="relative isolate overflow-hidden rounded-2xl bg-page text-ink">
+        <canvas ref={canvas} aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-22 w-full [image-rendering:pixelated]" />
+        <i
+          ref={core}
+          aria-hidden="true"
+          className="absolute top-5 -left-6 -z-10 size-12 rounded-full bg-white opacity-0 will-change-transform"
+        />
+        <div className="grid grid-cols-3">
           {VISIBILITIES.map((key) => {
-            const { icon, move } = LOOK[key]
-            const on = key === value
+            const on = key === current
             return (
               <button
                 key={key}
                 type="button"
                 aria-pressed={on}
-                onClick={() => {
-                  if (on) return
-                  setMoves((count) => count + 1)
-                  onChange(key)
-                }}
-                className="group grid min-w-0 touch-manipulation justify-items-center gap-1 rounded-xl px-1 pt-3 pb-2.5 text-sm font-semibold text-mute transition-colors duration-300 hover:text-ink aria-pressed:text-white"
+                onClick={() => !on && onChange(key)}
+                className="group grid min-w-0 touch-manipulation justify-items-center text-mute transition-colors duration-300 hover:text-ink aria-pressed:text-white"
               >
-                <span className="transition-[scale,translate] duration-520 ease-spring group-hover:-translate-y-0.5 group-active:scale-85 group-aria-pressed:scale-110">
-                  <Icon name={icon} className={`size-5.5 ${on && moves > 0 ? move : ''}`} />
+                <span className="grid h-22 w-full place-items-center text-white transition-colors duration-200 group-aria-pressed:text-page">
+                  <span className="transition-[scale] duration-520 ease-spring group-hover:scale-115 group-active:scale-85">
+                    <Icon key={String(on)} name={LOOK[key].icon} className={`size-6 ${on ? LOOK[key].move : ''}`} />
+                  </span>
                 </span>
-                <span className="max-w-full truncate">{t(`privacy.${key}`)}</span>
+                <span className="max-w-full truncate px-1 pt-2.5 text-[0.938rem]/5 font-semibold">{t(`privacy.${key}`)}</span>
               </button>
             )
           })}
         </div>
-        <div className="grid overflow-hidden px-2 pt-2 pb-1.5 text-center text-sm text-mute" aria-live="polite">
+        <div className="grid px-3 pt-0.5 pb-3 text-center text-sm text-mute" aria-live="polite">
           {VISIBILITIES.map((key, index) => (
             <span
               key={key}

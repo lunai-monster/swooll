@@ -1,11 +1,10 @@
 import { FormError } from '~/components/form/FormError'
-import { Select } from '~/components/form/Select'
+import { VisibilityMenu } from '~/components/form/VisibilityMenu'
 import { Attachments } from '~/features/posts/composer/Attachments'
 import { MediaPicker } from '~/features/posts/composer/MediaPicker'
 import { useComposer } from '~/features/posts/composer/useComposer'
 import { useSession } from '~/features/session/useSession'
 import { Editor } from '~/features/text/editor/Editor'
-import { VISIBILITIES } from '~/lib/visibility'
 
 export function QuickComposer() {
   const { t } = useSession()
@@ -36,13 +35,7 @@ export function QuickComposer() {
             <MediaPicker onPick={composer.attach} labelClassName={composer.open ? 'max-sm:sr-only' : 'sr-only'} />
             {composer.open && (
               <>
-                <Select
-                  label={t('create.who')}
-                  value={composer.visibility}
-                  options={VISIBILITIES.map((key) => [key, t(`privacy.${key}`)] as const)}
-                  onChange={composer.setVisibility}
-                  className="h-11 min-w-0 rounded-lg max-sm:flex-1 bg-soft px-3 font-semibold hover:bg-line"
-                />
+                <VisibilityMenu value={composer.visibility} onChange={composer.setVisibility} className="max-sm:flex-1" />
                 <button type="submit" aria-busy={composer.pending} disabled={!composer.ready} className="btn btn-main max-sm:px-3.5">
                   {composer.pending ? t('create.publishing') : t('create.publish')}
                 </button>
