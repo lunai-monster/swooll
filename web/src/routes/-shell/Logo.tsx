@@ -1,13 +1,12 @@
-const HOOK = 'M-38.91 -79.65L3.15 -88.59A21.5 21.5 0 0 1 12.09 -46.53L-29.97 -37.59A21.5 21.5 0 0 0 -21.03 4.47L21.03 -4.47A21.5 21.5 0 0 1 29.97 37.59L-12.09 46.53A64.5 64.5 0 0 1 -38.91 -79.65Z'
-const BACK = 'M-17.88 -84.12L34.69 -95.3A32.25 32.25 0 0 1 48.1 -32.21L-4.47 -21.03Z'
-const PIXELS =
-  'M-76.8 -19.2h9.6v9.6h-9.6zM-57.6 -19.2h9.6v9.6h-9.6zM-86.4 -9.6h9.6v9.6h-9.6zM-76.8 0h9.6v9.6h-9.6zM-38.4 0h9.6v9.6h-9.6zM-86.4 9.6h9.6v9.6h-9.6zM-67.2 9.6h9.6v9.6h-9.6zM-76.8 19.2h9.6v9.6h-9.6zM-57.6 19.2h9.6v9.6h-9.6zM-38.4 19.2h9.6v9.6h-9.6zM-19.2 19.2h9.6v9.6h-9.6zM-67.2 28.8h9.6v9.6h-9.6zM-48 28.8h9.6v9.6h-9.6zM-38.4 38.4h9.6v9.6h-9.6zM-19.2 38.4h9.6v9.6h-9.6zM0 38.4h9.6v9.6h-9.6z'
+const HOOK = 'M-43.17 -84.27L5.16 -94.54A17.29 17.29 0 0 1 12.35 -60.71L-35.98 -50.44A32.11 32.11 0 0 0 -22.62 12.39L25.7 2.11A17.29 17.29 0 0 1 32.9 35.94L-15.43 46.21A66.7 66.7 0 0 1 -43.17 -84.27Z'
+const DOTS =
+  'M-94.27 -17.47h6.14v6.14h-6.14zM-75.07 -17.47h6.14v6.14h-6.14zM-84.67 -7.87h6.14v6.14h-6.14zM-75.07 1.73h6.14v6.14h-6.14zM-84.67 11.33h6.14v6.14h-6.14zM-65.47 11.33h6.14v6.14h-6.14zM-75.07 20.93h6.14v6.14h-6.14zM-55.87 20.93h6.14v6.14h-6.14zM-36.67 20.93h6.14v6.14h-6.14zM-17.47 20.93h6.14v6.14h-6.14zM-65.47 30.53h6.14v6.14h-6.14zM-46.27 30.53h6.14v6.14h-6.14zM-27.07 30.53h6.14v6.14h-6.14zM-36.67 40.13h6.14v6.14h-6.14z'
 
-function Hook({ className, pixels, turn }: { className: string; pixels: string; turn: number }) {
+function Hook({ className, turn }: { className: string; turn: number }) {
   return (
     <g transform={`rotate(${turn})`}>
       <path d={HOOK} className={className} />
-      <path d={PIXELS} clipPath="url(#logo-hook)" className={pixels} />
+      <path d={DOTS} className="fill-volt" />
     </g>
   )
 }
@@ -15,15 +14,8 @@ function Hook({ className, pixels, turn }: { className: string; pixels: string; 
 export function Logo() {
   return (
     <svg viewBox="-98 -98 196 196" className="logo size-11" aria-hidden="true">
-      <clipPath id="logo-hook">
-        <path d={HOOK} />
-      </clipPath>
-      <g className="fill-volt">
-        <path d={BACK} />
-        <path d={BACK} transform="rotate(180)" />
-      </g>
-      <Hook className="fill-current" pixels="fill-glow" turn={0} />
-      <Hook className="fill-glow" pixels="fill-volt" turn={180} />
+      <Hook className="fill-current" turn={0} />
+      <Hook className="fill-glow" turn={180} />
     </svg>
   )
 }
