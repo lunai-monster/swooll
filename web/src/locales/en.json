@@ -219,7 +219,12 @@
     "photosBody": "Post up to ten files, with or without the workout attached.",
     "one": "First pull-up with 20 kg. I yelled.",
     "two": "5:10 am. Just me and the bar.",
-    "three": "Two years off. Today, the empty bar."
+    "three": "Two years off. Today, the empty bar.",
+    "slide": "Load on the bar",
+    "line_a": "Training today?",
+    "line_b": "At seven. Deadlifts.",
+    "line_c": "I’ll bring the chalk.",
+    "end": "Your next set counts."
   },
   "feed": {
     "style": "Feed style",
@@ -231,5 +236,13 @@
     "fresh_other": "{{count}} new posts",
     "fresh_many": "{{count}} new posts",
     "more": "Load more"
+  },
+  "calendar": {
+    "title": "Training days",
+    "week": "Your last 7 days",
+    "rest": "rest",
+    "sum_one": "{{count}} day, {{total}} in {{weeks}} weeks",
+    "sum_other": "{{count}} days, {{total}} in {{weeks}} weeks",
+    "sum_many": "{{count}} days, {{total}} in {{weeks}} weeks"
   }
 }

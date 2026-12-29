@@ -219,7 +219,12 @@
     "photosBody": "Publique até dez arquivos, com ou sem o treino junto.",
     "one": "Primeira barra fixa com 20 kg. Gritei.",
     "two": "5h10 da manhã. Só eu e a barra.",
-    "three": "Dois anos parada. Hoje, a barra vazia."
+    "three": "Dois anos parada. Hoje, a barra vazia.",
+    "slide": "Carga na barra",
+    "line_a": "Vai treinar hoje?",
+    "line_b": "Às sete. Terra.",
+    "line_c": "Levo o giz.",
+    "end": "Sua próxima série conta."
   },
   "feed": {
     "style": "Estilo do feed",
@@ -231,5 +236,13 @@
     "fresh_other": "{{count}} posts novos",
     "fresh_many": "{{count}} posts novos",
     "more": "Carregar mais"
+  },
+  "calendar": {
+    "title": "Dias de treino",
+    "week": "Seus últimos 7 dias",
+    "rest": "descanso",
+    "sum_one": "{{count}} dia, {{total}} em {{weeks}} semanas",
+    "sum_other": "{{count}} dias, {{total}} em {{weeks}} semanas",
+    "sum_many": "{{count}} dias, {{total}} em {{weeks}} semanas"
   }
 }

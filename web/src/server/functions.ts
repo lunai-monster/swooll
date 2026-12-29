@@ -56,7 +56,7 @@ export const getProfile = createServerFn()
     if (!profile.ok) return profile
     const [posts, workouts, records] = await Promise.all([
       call<Post[]>(`/users/${username}/posts`),
-      call<Workout[]>(`/users/${username}/workouts`),
+      call<Workout[]>(`/users/${username}/workouts?limit=50`),
       call<WorkoutSet[]>(`/users/${username}/records`),
     ])
     if (!posts.ok) return posts
