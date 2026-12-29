@@ -7,11 +7,10 @@ import type { Media, Post } from '~/lib/types'
 import { useAction } from '~/lib/useAction'
 import { deletePost, setRespect } from '~/server/functions'
 import { Avatar } from './Avatar'
-import { Dither } from './Dither'
 import { Icon } from './Icon'
 import { WorkoutTile } from './Workout'
 
-const art = (post: Post) => ({ viewTransitionName: `post-${post.id}` })
+export const art = (post: Post) => ({ viewTransitionName: `post-${post.id}` })
 
 function Gallery({ media, name, open }: { media: Media[]; name: string; open: boolean }) {
   const { t } = useSession()
@@ -114,13 +113,27 @@ function DeleteButton({ post }: { post: Post }) {
 
 const short = (post: Post) => !post.workout && !post.media.some((item) => item.url) && (post.body?.length ?? 0) <= 160
 
-function Words({ post, className }: { post: Post; className: string }) {
+export const tone = (seed: string) =>
+  seed.charCodeAt(seed.length - 1) % 2 ? 'bg-volt text-white' : 'bg-soft text-ice'
+
+export function Words({ text, className }: { text: string; className: string }) {
+  const size =
+    text.length <= 45
+      ? 'text-[max(1rem,13.500cqw)] leading-[0.94]'
+      : text.length <= 100
+        ? 'text-[max(0.95rem,10cqw)] leading-[0.98]'
+        : 'text-[max(0.85rem,8cqw)] leading-[1.04]'
   return (
-    <div style={art(post)} className={`@container relative isolate flex flex-col justify-end overflow-hidden rounded-card ${className}`}>
-      <Dither seed={post.id} level={0.45} clear="bottom" className="absolute inset-0 -z-10" />
-      <p className="line-clamp-6 p-[6cqw] text-[max(0.85rem,8.500cqw)] leading-[1.02] font-medium tracking-[-0.045em] break-words">
-        {post.body}
-      </p>
+    <div className={`@container flex flex-col justify-between overflow-hidden rounded-card ${className}`}>
+      <p className={`line-clamp-6 m-[7cqw] pb-[0.15em] font-medium tracking-[-0.05em] text-pretty break-words ${size}`}>{text}</p>
+    </div>
+  )
+}
+
+function PostWords({ post }: { post: Post }) {
+  return (
+    <div style={art(post)}>
+      <Words text={post.body ?? ''} className={`aspect-square ${tone(post.id)}`} />
     </div>
   )
 }
@@ -138,14 +151,41 @@ export function PostTile({ post }: { post: Post }) {
       ) : cover ? (
         <video src={cover.url!} preload="metadata" muted playsInline aria-label={label} className="aspect-square w-full rounded-card bg-black object-cover" />
       ) : (
-        <Words post={post} className="aspect-square" />
+        <PostWords post={post} />
       )}
     </Link>
   )
 }
 
+export function Byline({ post, open = false }: { post: Post; open?: boolean }) {
+  const { t, locale } = useSession()
+  return (
+    <header className="flex items-center gap-3">
+      <Avatar person={post.user} className="size-10 text-base ring-1 ring-white/35" />
+      <div className="min-w-0 flex-1 leading-tight">
+        <Link to="/@{$username}" params={{ username: post.user.username }} className="block truncate font-semibold hover:underline">
+          {post.user.name}
+        </Link>
+        <Link to="/p/$id" params={{ id: post.id }} className="text-sm opacity-75 hover:underline">
+          <time dateTime={post.created_at} suppressHydrationWarning>
+            {ago(post.created_at, locale)}
+          </time>
+        </Link>
+      </div>
+      <RespectButton post={post} />
+      {!open && (
+        <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-11 items-center gap-1.5 font-semibold hover:text-glow">
+          <Icon name="comment" />
+          <span className="sr-only">{t('post.comments')} </span>
+          <span>{post.comments_count}</span>
+        </Link>
+      )}
+    </header>
+  )
+}
+
 export function PostCard({ post, open = false }: { post: Post; open?: boolean }) {
-  const { t, locale, account } = useSession()
+  const { account } = useSession()
   const tile = short(post)
   return (
     <article className="flex flex-col gap-3">
@@ -156,29 +196,9 @@ export function PostCard({ post, open = false }: { post: Post; open?: boolean })
           </div>
         )}
         {post.workout && <WorkoutTile workout={post.workout} />}
-        {tile && <Words post={post} className="aspect-square" />}
+        {tile && <PostWords post={post} />}
       </div>
-      <header className="flex items-center gap-3">
-        <Avatar person={post.user} className="size-10 text-base" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <Link to="/@{$username}" params={{ username: post.user.username }} className="block truncate font-semibold hover:underline">
-            {post.user.name}
-          </Link>
-          <Link to="/p/$id" params={{ id: post.id }} className="text-sm text-mute hover:underline">
-            <time dateTime={post.created_at} suppressHydrationWarning>
-              {ago(post.created_at, locale)}
-            </time>
-          </Link>
-        </div>
-        <RespectButton post={post} />
-        {!open && (
-          <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-11 items-center gap-1.5 font-semibold hover:text-glow">
-            <Icon name="comment" />
-            <span className="sr-only">{t('post.comments')} </span>
-            <span>{post.comments_count}</span>
-          </Link>
-        )}
-      </header>
+      <Byline post={post} open={open} />
       {post.body && !tile && (
         <p className={`max-w-[60ch] leading-relaxed whitespace-pre-line break-words ${open ? 'text-lg' : 'line-clamp-4'}`}>{post.body}</p>
       )}
