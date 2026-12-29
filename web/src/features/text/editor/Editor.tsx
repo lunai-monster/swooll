@@ -15,12 +15,13 @@ type Props = {
   limit: number
   open: boolean
   tinted?: boolean
+  above?: boolean
   className: string
   extra?: ReactNode
   footer?: ReactNode
 }
 
-export function Editor({ label, value, onChange, limit, open, tinted = false, className, extra, footer }: Props) {
+export function Editor({ label, value, onChange, limit, open, tinted = false, above = false, className, extra, footer }: Props) {
   const { t } = useSession()
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -78,7 +79,7 @@ export function Editor({ label, value, onChange, limit, open, tinted = false, cl
           </div>
         )}
         {menu.open && listed && (
-          <Menu id={id} items={menu.items} active={menu.active} x={menu.open.x} y={menu.open.y} onChoose={menu.choose} />
+          <Menu id={id} items={menu.items} active={menu.active} x={menu.open.x} y={above ? null : menu.open.y} onChoose={menu.choose} />
         )}
       </div>
       {rungs.length > 0 && (

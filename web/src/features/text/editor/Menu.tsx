@@ -4,7 +4,7 @@ import { Icon } from '~/components/Icon'
 import { useSession } from '~/features/session/useSession'
 import type { Item } from './useMenu'
 
-type Props = { id: string; items: Item[]; active: number; x: number; y: number; onChoose: (item: Item) => void }
+type Props = { id: string; items: Item[]; active: number; x: number; y: number | null; onChoose: (item: Item) => void }
 
 function Content({ item }: { item: Item }) {
   const { t } = useSession()
@@ -42,7 +42,7 @@ export function Menu({ id, items, active, x, y, onChoose }: Props) {
       role="listbox"
       aria-label={t('format.menu')}
       className="drop absolute z-20 max-h-72 w-72 max-w-full overflow-y-auto rounded-xl border border-line bg-soft p-1.5 font-normal tracking-normal text-ink shadow-2xl"
-      style={{ top: y + 6, left: `min(${x}px, max(0px, 100% - 18rem))` }}
+      style={{ ...(y === null ? { bottom: 'calc(100% + 0.75rem)' } : { top: y + 6 }), left: `min(${x}px, max(0px, 100% - 18rem))` }}
     >
       {items.map((item, index) => (
         <li
