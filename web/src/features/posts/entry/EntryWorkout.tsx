@@ -20,20 +20,20 @@ export function EntryWorkout({ workout }: { workout: Workout }) {
           kind="vortex"
           seed={workout.id}
           level={0.3 + (best?.weight_kg ?? 0) / 260}
-          at={[0.66, 0.4]}
+          at={[0.66, 0.36]}
           clear="bottom"
           nova={best?.is_pr}
           className="absolute inset-0 -z-10"
         />
-        <span className="flex items-center gap-3 text-lg font-semibold">
+        <span className="quiet flex items-center gap-3 text-lg font-semibold">
           {best?.exercise.name ?? workout.title ?? t('workout.untitled')}
           {best?.is_pr && <PrBadge />}
         </span>
         <span className="flex flex-wrap items-end justify-between gap-x-6">
-          <span className="figure mt-1 text-8xl @xl:text-9xl">
+          <span className="quiet figure mt-1 text-8xl @xl:text-9xl">
             <Load value={weight(best ? pick(best, unit) : volume(workout, unit), unit, locale)} />
           </span>
-          <span className="pb-2 text-mute max-md:hidden">
+          <span className="quiet mb-2 text-mute max-md:hidden">
             {t('workout.lifted')} {weight(volume(workout, unit), unit, locale)}
           </span>
         </span>

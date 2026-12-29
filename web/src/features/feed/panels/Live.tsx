@@ -60,18 +60,18 @@ export function Live({ live, variant }: { live: Workout[]; variant: keyof typeof
                   pulse={workout.sets.length}
                   className="absolute inset-0 -z-10"
                 />
-                <span className="flex items-center gap-2.5 font-semibold">
+                <span className="quiet flex items-center gap-2.5 font-semibold">
                   <Avatar person={workout.user} className="size-8 text-sm" />
                   <span className="truncate">{workout.user.name}</span>
                 </span>{' '}
                 <span>
-                  <span className={`figure block text-4xl ${style.load}`}>
+                  <span className={`quiet figure block text-4xl ${style.load}`}>
                     {last ? <Load value={weight(pick(last, unit), unit, locale)} /> : (workout.title ?? t('workout.untitled'))}
                   </span>
                   {last && (
                     <>
                       {' '}
-                      <span className={`mt-1 block truncate text-sm ${style.detail}`}>
+                      <span className={`quiet mt-1 block truncate text-sm ${style.detail}`}>
                         × {last.reps}, {last.exercise.name}
                       </span>
                     </>

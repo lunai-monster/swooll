@@ -25,6 +25,8 @@ export const FRAMES = {
   portrait: { wide: [304, 560], slim: null },
   entry: { wide: [600, 384], slim: [358, 352] },
   gym: { wide: [451, 338], slim: [358, 288] },
+  aside: { wide: [352, 352], slim: null },
+  lead: { wide: [906, 338], slim: [358, 288] },
   strip: { wide: [320, 160], slim: [240, 160] },
   emblem: { wide: [352, 352], slim: [224, 224] },
   badge: { wide: [112, 112], slim: [96, 96] },

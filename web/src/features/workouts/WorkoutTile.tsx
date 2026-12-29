@@ -32,10 +32,10 @@ export function WorkoutTile({ workout, className = 'aspect-square' }: { workout:
         </span>
       )}
       <span className="block p-[6cqw]">
-        <span className="line-clamp-1 text-[max(0.8rem,4.500cqw)] font-medium">
+        <span className="quiet line-clamp-1 text-[max(0.8rem,4.500cqw)] font-medium">
           {best?.exercise.name ?? workout.title ?? t('workout.untitled')}
         </span>
-        <span className="figure mt-[1cqw] block text-[21cqw]">
+        <span className="quiet figure mt-[1cqw] block text-[21cqw]">
           <Load value={weight(best ? pick(best, unit) : volume(workout, unit), unit, locale)} />
         </span>
       </span>
