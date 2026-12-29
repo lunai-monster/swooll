@@ -8,12 +8,12 @@ import {
   useRef,
   useState,
 } from 'react'
+import { anchor } from '~/components/anchor'
 import { Icon } from '~/components/Icon'
+import { useDismiss } from '~/components/useDismiss'
 import { matchPrefix } from './matchPrefix'
 
 const ROW = 44
-const GAP = 8
-const EDGE = 12
 const FRAME = 14
 const TALLEST = ROW * 7.5 + FRAME
 
@@ -25,22 +25,6 @@ type Props<T extends string> = {
   placeholder?: string
   className: string
   children?: ReactNode
-}
-
-function place(trigger: DOMRect, count: number): CSSProperties {
-  const wanted = Math.min(TALLEST, count * ROW + FRAME)
-  const below = innerHeight - trigger.bottom - GAP - EDGE
-  const above = trigger.top - GAP - EDGE
-  const up = below < wanted && above > below
-  const right = trigger.left + trigger.width / 2 > innerWidth / 2
-  return {
-    minWidth: Math.max(trigger.width, 208),
-    maxWidth: innerWidth - EDGE * 2,
-    maxHeight: Math.min(wanted, up ? above : below),
-    transformOrigin: `${right ? '100%' : '0'} ${up ? '100%' : '0'}`,
-    ...(up ? { bottom: innerHeight - trigger.top + GAP } : { top: trigger.bottom + GAP }),
-    ...(right ? { right: Math.max(EDGE, document.documentElement.clientWidth - trigger.right) } : { left: Math.max(EDGE, trigger.left) }),
-  }
 }
 
 export function Select<T extends string>({ label, value, options, onChange, placeholder = '', className, children }: Props<T>) {
@@ -58,16 +42,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
     if (open && !pointing.current) list.current?.children[active]?.scrollIntoView({ block: 'nearest' })
   }, [open, active])
 
-  useEffect(() => {
-    if (!open) return
-    const close = () => list.current?.hidePopover()
-    window.addEventListener('scroll', close)
-    window.addEventListener('resize', close)
-    return () => {
-      window.removeEventListener('scroll', close)
-      window.removeEventListener('resize', close)
-    }
-  }, [open])
+  useDismiss(list, open)
 
   const choose = (index: number) => {
     const option = options[index]
@@ -78,7 +53,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
 
   const prepare = (event: ToggleEvent) => {
     if (event.newState !== 'open') return setOpen(false)
-    setSpot(place(trigger.current!.getBoundingClientRect(), options.length))
+    setSpot(anchor(trigger.current!.getBoundingClientRect(), Math.min(TALLEST, options.length * ROW + FRAME)))
     pointing.current = false
     setActive(Math.max(0, picked))
     setOpen(true)
