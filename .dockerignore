@@ -1,0 +1,13 @@
+.git
+_build
+deps
+android
+deploy
+test
+tmp
+cover
+doc
+docker
+docker-compose.yml
+*.dump
+.env*
