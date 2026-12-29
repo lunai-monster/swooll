@@ -128,6 +128,12 @@ test('a visitor reads public pages, signs up and cheers live', async ({ page, co
   await expect(page.getByRole('link', { name: 'Bia Souza 120 kg × 5' })).toBeVisible()
   await expect(page.getByText('Hoje a barra subiu fácil.')).toBeVisible()
   await shot(page, 'feed')
+  const screen = () =>
+    page.evaluate(() => scrollY / document.querySelector<HTMLElement>('.feed > li')!.offsetHeight)
+  await page.waitForLoadState('networkidle')
+  await page.mouse.move(700, 400)
+  await page.mouse.wheel(0, 100)
+  await expect.poll(screen).toBe(1)
   await page.getByRole('link', { name: 'Explorar', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Explorar' })).toBeAttached()
   await expect(page.getByText('Hoje a barra subiu fácil.').first()).toBeVisible()
