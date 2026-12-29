@@ -160,8 +160,9 @@ function SettingsPage() {
               value={feed}
               onChange={changeFeed}
               options={[
-                ['list', t('feed.listShort')],
-                ['stage', t('feed.stageShort')],
+                ['list', t('feed.list')],
+                ['line', t('feed.line')],
+                ['stage', t('feed.stage')],
               ]}
             />
           </Panel>

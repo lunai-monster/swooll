@@ -37,8 +37,8 @@ const segment = (value: unknown) => encodeURIComponent(text(value))
 type Toggle = { id: string; active: boolean }
 const toggle = (value: Toggle): Toggle => ({ id: segment(value.id), active: value.active === true })
 
-export type FeedStyle = 'list' | 'stage'
-const feedStyle = (value: unknown): FeedStyle => (value === 'stage' ? 'stage' : 'list')
+export type FeedStyle = 'list' | 'line' | 'stage'
+const feedStyle = (value: unknown): FeedStyle => (value === 'stage' || value === 'line' ? value : 'list')
 
 export type Session = { account: Account | null; locale: Locale; origin: string; feed: FeedStyle }
 

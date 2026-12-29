@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { Dither } from '~/components/Dither'
 import { Bento } from '~/components/Bento'
+import { LineFeed } from '~/components/LineFeed'
 import { ListFeed } from '~/components/ListFeed'
 import { StageFeed } from '~/components/StageFeed'
 import { Story } from '~/components/Story'
@@ -190,5 +191,7 @@ function Welcome() {
 
 function Home() {
   const { account, feed } = useSession()
-  return account ? feed === 'stage' ? <StageFeed /> : <ListFeed account={account} /> : <Welcome />
+  if (!account) return <Welcome />
+  if (feed === 'stage') return <StageFeed />
+  return feed === 'line' ? <LineFeed account={account} /> : <ListFeed account={account} />
 }

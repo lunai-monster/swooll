@@ -232,14 +232,13 @@
   },
   "feed": {
     "style": "Estilo del feed",
-    "list": "Ver en lista",
-    "stage": "Ver de uno en uno",
-    "listShort": "Lista",
-    "stageShort": "De uno en uno",
+    "list": "Mural",
+    "stage": "De uno en uno",
     "fresh_one": "{{count}} publicación nueva",
     "fresh_other": "{{count}} publicaciones nuevas",
     "fresh_many": "{{count}} publicaciones nuevas",
-    "more": "Cargar más"
+    "more": "Cargar más",
+    "line": "Vertical"
   },
   "calendar": {
     "title": "Días de entrenamiento",

@@ -232,14 +232,13 @@
   },
   "feed": {
     "style": "Feed style",
-    "list": "View as a list",
-    "stage": "View one at a time",
-    "listShort": "List",
-    "stageShort": "One at a time",
+    "list": "Wall",
+    "stage": "One at a time",
     "fresh_one": "{{count}} new post",
     "fresh_other": "{{count}} new posts",
     "fresh_many": "{{count}} new posts",
-    "more": "Load more"
+    "more": "Load more",
+    "line": "Vertical"
   },
   "calendar": {
     "title": "Training days",

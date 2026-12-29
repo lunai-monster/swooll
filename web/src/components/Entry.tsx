@@ -13,7 +13,7 @@ import { Icon } from './Icon'
 import { ACTION, art, DeleteButton, RespectButton, tone } from './Post'
 import { Load, PrBadge, SetBars } from './Workout'
 
-function Photos({ post, media, open }: { post: Post; media: Media[]; open: boolean }) {
+function Photos({ post, media, open, tall }: { post: Post; media: Media[]; open: boolean; tall: boolean }) {
   const { t } = useSession()
   const many = media.length > 1
   return (
@@ -22,7 +22,7 @@ function Photos({ post, media, open }: { post: Post; media: Media[]; open: boole
         const label = item.alt ?? t('post.media', { name: post.user.name })
         const natural = item.width && item.height ? item.width / item.height : 1
         const wide = many && media.length % 2 === 1 && index === 0
-        const shape = { aspectRatio: wide ? 2 : many ? 1 : Math.min(1.9, Math.max(0.8, natural)) }
+        const shape = { aspectRatio: wide ? 2 : many ? 1 : tall ? 0.8 : Math.min(1.9, Math.max(0.8, natural)) }
         const span = wide ? 'col-span-2' : ''
         if (item.kind === 'video')
           return (
@@ -131,7 +131,7 @@ function Thread({ id }: { id: string }) {
   )
 }
 
-export function Entry({ post, open = false }: { post: Post; open?: boolean }) {
+export function Entry({ post, open = false, tall = false }: { post: Post; open?: boolean; tall?: boolean }) {
   const { t, locale, account } = useSession()
   const [talking, setTalking] = useState(false)
   const media = post.media.filter((item) => item.url)
@@ -154,7 +154,7 @@ export function Entry({ post, open = false }: { post: Post; open?: boolean }) {
           </time>
         </Link>
       </header>
-      {media.length > 0 && <Photos post={post} media={media} open={open} />}
+      {media.length > 0 && <Photos post={post} media={media} open={open} tall={tall} />}
       {post.workout && <Lifted workout={post.workout} />}
       <div className={`grid gap-5 px-5 pb-5 md:px-7 md:pb-6 ${alone ? 'pt-3 md:gap-8 md:pt-5' : 'pt-5'}`}>
         {body && <Body text={body} open={open} alone={alone} />}
