@@ -176,6 +176,19 @@ defmodule SwoollWeb.ChannelsTest do
     end
   end
 
+  test "following someone brings their live workout at once", %{ana: ana, bia: bia} do
+    {:ok, workout} = Swooll.Training.start_workout(ana, %{"title" => "Push"})
+    {reply, _} = join!(bia, "me")
+    assert reply.live_workouts == []
+
+    :ok = Swooll.Social.follow(bia, ana)
+    id = workout.id
+    assert_push "relations.updated", %{live_workouts: [%{id: ^id}]}
+
+    :ok = Swooll.Social.block(ana, bia)
+    assert_push "relations.updated", %{live_workouts: []}
+  end
+
   test "moderators get reports live and lose access with the role", %{ana: ana, bia: bia} do
     assert {:error, %{error: %{code: "forbidden"}}} =
              subscribe_and_join(socket_for(bia), "moderation", %{})

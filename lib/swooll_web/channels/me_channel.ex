@@ -20,7 +20,9 @@ defmodule SwoollWeb.MeChannel do
 
   @impl true
   def handle_info({:event, "relations.changed", _}, socket) do
-    {:noreply, socket |> Viewer.refresh() |> sync_authors()}
+    socket = socket |> Viewer.refresh() |> sync_authors()
+    live = Training.list_live(socket.assigns.current_user)
+    Viewer.forward(socket, "relations.updated", %{live_workouts: live})
   end
 
   def handle_info({:event, "account.updated" = name, %{user: user}}, socket) do
