@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Dither } from '~/components/Dither'
 import { useSession } from '~/lib/session'
 
 export const Route = createFileRoute('/messages/')({ component: Pick })
@@ -6,8 +7,9 @@ export const Route = createFileRoute('/messages/')({ component: Pick })
 function Pick() {
   const { t } = useSession()
   return (
-    <section className="flex items-end p-8 max-md:hidden">
-      <p className="display max-w-[14ch] text-section">{t('chat.pick')}</p>
+    <section className="relative isolate flex items-end overflow-hidden p-8 max-md:hidden">
+      <Dither kind="vortex" seed="messages" level={0.9} at={[0.55, 0.42]} clear="bottom" moving className="absolute inset-0 -z-10" />
+      <p className="display max-w-[14ch] text-headline">{t('chat.pick')}</p>
     </section>
   )
 }

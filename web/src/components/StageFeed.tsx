@@ -11,7 +11,7 @@ import { Avatar } from './Avatar'
 import { Dither } from './Dither'
 import { More } from './More'
 import { art, Byline, darkTone } from './Post'
-import { Load } from './Workout'
+import { Load, SetBars } from './Workout'
 
 const NUMBER = 'figure block text-score'
 
@@ -46,7 +46,8 @@ function LiveSlide({ workout }: { workout: Workout }) {
         <i className="beat size-2.5 rounded-full bg-white" />
         {t('home.live')}
       </h2>
-      <Link to="/w/$id" params={{ id: workout.id }} className="flex flex-1 flex-col justify-end">
+      <div className="grid flex-1 content-end gap-5 lg:grid-cols-2 lg:items-end lg:gap-8">
+      <Link to="/w/$id" params={{ id: workout.id }} className="flex flex-col">
         <span className="flex items-center gap-3 font-semibold">
           <Avatar person={workout.user} className="size-12 text-lg" />
           {workout.user.name}
@@ -63,15 +64,31 @@ function LiveSlide({ workout }: { workout: Workout }) {
           </>
         )}
       </Link>
+      <Bars workout={workout} />
+      </div>
     </Slide>
   )
 }
 
 function size(length: number) {
-  if (length <= 70) return 'text-[clamp(2.500rem,min(6.200vw,11dvh),6.500rem)] leading-[1.08] tracking-[-0.03em]'
-  if (length <= 160) return 'text-[clamp(2rem,min(4.400vw,8dvh),4.500rem)] leading-[1.14] tracking-[-0.026em]'
-  if (length <= 400) return 'text-[clamp(1.375rem,min(2.500vw,4.600dvh),2.500rem)] leading-[1.32] tracking-[-0.016em]'
-  return 'text-[clamp(1.125rem,min(1.700vw,3.200dvh),1.625rem)] leading-[1.5] tracking-[-0.01em]'
+  if (length <= 45) return 'text-[clamp(3.250rem,min(11vw,19dvh),13rem)] leading-[1.02] tracking-[-0.035em]'
+  if (length <= 90) return 'text-[clamp(2.625rem,min(8vw,14.500dvh),9.500rem)] leading-[1.05] tracking-[-0.035em]'
+  if (length <= 160) return 'text-[clamp(2.125rem,min(6vw,10.500dvh),7rem)] leading-[1.1] tracking-[-0.03em]'
+  if (length <= 400) return 'text-[clamp(1.375rem,min(3.400vw,6dvh),3.750rem)] leading-[1.25] tracking-[-0.02em]'
+  return 'text-[clamp(1.125rem,min(2.200vw,4dvh),2.250rem)] leading-[1.4] tracking-[-0.01em]'
+}
+
+function Bars({ workout }: { workout: Workout }) {
+  const { unit } = useSession()
+  const sets = [...workout.sets].sort((a, b) => a.created_at.localeCompare(b.created_at))
+  const lead = workout.live
+    ? sets.at(-1)
+    : sets.reduce<WorkoutSet | undefined>((top, set) => (top && top.weight_kg >= set.weight_kg ? top : set), undefined)
+  const same = sets.filter((set) => set.exercise.id === lead?.exercise.id).slice(-4)
+  if (same.length === 0) return null
+  return (
+    <SetBars sets={same} top={Math.max(...same.map((set) => pick(set, unit)))} unit={unit} className="h-24 md:h-[min(38dvh,24rem)]" />
+  )
 }
 
 function TextSlide({ post }: { post: Post }) {
@@ -80,7 +97,7 @@ function TextSlide({ post }: { post: Post }) {
     <Slide className={darkTone(post.id)}>
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         <p
-          className={`line-clamp-[12] max-w-[22em] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length <= 160 ? 'lg:max-w-[18em]' : ''}`}
+          className={`line-clamp-[12] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length > 160 ? 'max-w-[40em]' : ''}`}
         >
           {body.length <= 160
             ? body.split(/(\s+)/).map((word, index) =>
@@ -146,15 +163,15 @@ function Lift({ workout, className }: { workout: Workout; className: string }) {
 
 function MediaSlide({ post, media }: { post: Post; media: Media[] }) {
   return (
-    <Slide className="gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_min(56vw,calc(100dvh-7rem))] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-12">
+    <Slide className="gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8">
       <div className="min-h-0 flex-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <Photos post={post} media={media} />
       </div>
-      <div className="grid gap-6 lg:col-start-1 lg:row-start-1 lg:self-center">
+      <div className="grid gap-6 lg:col-start-1 lg:row-start-1 lg:self-end">
         {post.workout && <Lift workout={post.workout} className="figure block text-6xl lg:text-7xl" />}
         {post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
-            <p className="line-clamp-3 pb-[0.1em] prose text-xl/snug lg:line-clamp-6 lg:text-[clamp(1.750rem,2.800vw,3rem)]/[1.2]">
+            <p className="line-clamp-3 pb-[0.1em] prose text-xl/snug lg:line-clamp-6 lg:text-[clamp(1.750rem,3.300vw,4rem)]/[1.1] lg:font-semibold lg:tracking-[-0.03em]">
               {post.body}
             </p>
           </Link>
@@ -180,7 +197,8 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
         name={`art-${workout.id}`}
         className="absolute inset-0 -z-10"
       />
-      <div className="flex flex-1 flex-col justify-end gap-5 pb-8">
+      <div className="grid flex-1 content-end gap-5 pb-6 lg:grid-cols-2 lg:items-end lg:gap-8">
+        <div className="grid gap-5">
         <Lift workout={workout} className={`${NUMBER} mt-3`} />
         {post.body && (
           <Link to="/p/$id" params={{ id: post.id }}>
@@ -189,6 +207,8 @@ function WorkoutSlide({ post, workout }: { post: Post; workout: Workout }) {
             </p>
           </Link>
         )}
+        </div>
+        <Bars workout={workout} />
       </div>
       <Byline post={post} />
     </Slide>
