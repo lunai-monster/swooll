@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "swooll"
 
-include(":core")
+include(":core", ":app")
