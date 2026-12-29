@@ -33,3 +33,18 @@ export function Icon({ name, className = 'size-6' }: { name: keyof typeof PATHS;
     </svg>
   )
 }
+
+export function Fist({ filled, className = 'size-6' }: { filled: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <g fill={filled ? 'currentColor' : 'none'} stroke="currentColor">
+        <path d="M4 11v3.500a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6V8.500a2 2 0 0 0-4 0V6a2 2 0 0 0-4 0V5.500a2 2 0 0 0-4 0V8a2 2 0 0 0-4 0z" />
+      </g>
+      <path
+        d="M8 8v3.500M12 6v5.500M16 8.500v3M4.200 11.500h8a2.200 2.200 0 0 1 0 4.400H9.500"
+        fill="none"
+        stroke={filled ? 'var(--color-page)' : 'currentColor'}
+      />
+    </svg>
+  )
+}

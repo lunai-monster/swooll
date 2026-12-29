@@ -1,21 +1,19 @@
 import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { ago, weight } from '~/lib/format'
-import { homeQuery, postQuery, profileQuery } from '~/lib/queries'
+import { weight } from '~/lib/format'
+import { homeQuery, profileQuery } from '~/lib/queries'
 import { useSession } from '~/lib/session'
-import type { Account, Media, Post, Workout, WorkoutSet } from '~/lib/types'
-import { pick, volume } from '~/lib/weight'
+import type { Account, Post, Workout } from '~/lib/types'
+import { pick } from '~/lib/weight'
 import { Avatar } from './Avatar'
-import { glow } from './Bento'
 import { useDays } from './Calendar'
-import { CommentForm, CommentList } from './Comments'
 import { Composer } from './Composer'
 import { Dither } from './Dither'
+import { Entry } from './Entry'
 import { Icon } from './Icon'
 import { More } from './More'
-import { art, RespectButton } from './Post'
-import { Load, PrBadge, SetBars } from './Workout'
+import { Load } from './Workout'
 
 function Week({ account }: { account: Account }) {
   const { t, unit, locale } = useSession()
@@ -73,7 +71,7 @@ function Live({ live, account }: { live: Workout[]; account: Account }) {
               <Link
                 to="/w/$id"
                 params={{ id: workout.id }}
-                className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden panel p-4 hover:border-glow"
+                className="relative isolate flex min-h-40 flex-col justify-between overflow-hidden panel p-4"
               >
                 <Dither
                   kind="vortex"
@@ -111,165 +109,6 @@ function Live({ live, account }: { live: Workout[]; account: Account }) {
       </ul>
       </div>
     </aside>
-  )
-}
-
-function Photos({ post, media }: { post: Post; media: Media[] }) {
-  const { t } = useSession()
-  const many = media.length > 1
-  return (
-    <div style={art(post)} className={`grid gap-1 overflow-hidden rounded-card ${many ? 'grid-cols-2' : ''}`}>
-      {media.map((item, index) => {
-        const label = item.alt ?? t('post.media', { name: post.user.name })
-        const natural = item.width && item.height ? item.width / item.height : 1
-        const wide = many && media.length % 2 === 1 && index === 0
-        const shape = {
-          aspectRatio: wide ? 2 : many ? 1 : Math.min(1.9, Math.max(0.8, natural)),
-        }
-        const className = `w-full object-cover ${wide ? 'col-span-2' : ''}`
-        return item.kind === 'video' ? (
-          <video
-            key={item.id}
-            src={item.url!}
-            poster={item.thumbnail_url ?? undefined}
-            controls
-            playsInline
-            preload="metadata"
-            aria-label={label}
-            style={shape}
-            className={`${className} bg-black`}
-          />
-        ) : (
-          <Link key={item.id} to="/p/$id" params={{ id: post.id }} className={wide ? 'col-span-2' : ''}>
-            <img src={item.url!} alt={label} loading="lazy" style={shape} className={className} />
-          </Link>
-        )
-      })}
-    </div>
-  )
-}
-
-function Lifted({ workout }: { workout: Workout }) {
-  const { t, unit, locale } = useSession()
-  const best = workout.sets.reduce<WorkoutSet | undefined>(
-    (top, set) => (top && top.weight_kg >= set.weight_kg ? top : set),
-    undefined,
-  )
-  const sets = workout.sets
-    .filter((set) => set.exercise.id === best?.exercise.id)
-    .sort((a, b) => a.created_at.localeCompare(b.created_at))
-  return (
-    <Link
-      to="/w/$id"
-      params={{ id: workout.id }}
-      className="panel relative isolate block overflow-hidden p-5 hover:border-glow md:p-6"
-    >
-      <Dither
-        kind="vortex"
-        seed={workout.id}
-        level={(best?.weight_kg ?? 0) / 200}
-        at={[0.76, 0.42]}
-        clear="half low bottom"
-        moving
-        nova={best?.is_pr}
-        name={`art-${workout.id}`}
-        className="absolute inset-0 -z-10"
-      />
-      <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className="flex items-center gap-2.5 text-lg font-semibold">
-          {best?.exercise.name ?? workout.title ?? t('workout.untitled')}
-          {best?.is_pr && <PrBadge />}
-        </span>
-      </span>
-      {best && (
-        <>
-          <span className="figure mt-4 mb-2 block text-7xl md:text-8xl">
-            <Load value={weight(pick(best, unit), unit, locale)} />
-          </span>
-          <span className="mb-10 block text-sm text-mute">
-            {t('workout.lifted')} {weight(volume(workout, unit), unit, locale)}
-          </span>
-          <SetBars sets={sets.slice(-4)} top={pick(best, unit)} unit={unit} className="h-28" />
-        </>
-      )}
-    </Link>
-  )
-}
-
-function Body({ text }: { text: string }) {
-  const { t } = useSession()
-  const [open, setOpen] = useState(false)
-  const long = text.length > 420
-  const size =
-    text.length <= 90
-      ? 'text-[1.375rem]/[1.35] md:text-[1.625rem]/[1.35]'
-      : text.length <= 220
-        ? 'text-xl/[1.45]'
-        : 'text-[1.063rem]/[1.6]'
-  return (
-    <div>
-      <p className={`prose whitespace-pre-line ${size} ${long && !open ? 'line-clamp-6' : ''}`}>
-        {text}
-      </p>
-      {long && !open && (
-        <button type="button" onClick={() => setOpen(true)} className="mt-1 min-h-11 font-semibold text-glow hover:underline">
-          {t('post.expand')}
-        </button>
-      )}
-    </div>
-  )
-}
-
-function Thread({ id }: { id: string }) {
-  const { data } = useQuery(postQuery(id))
-  return (
-    <div className="grid gap-6 pb-2">
-      <CommentForm id={id} />
-      {data && <CommentList comments={data.comments} />}
-    </div>
-  )
-}
-
-function Entry({ post }: { post: Post }) {
-  const { t, locale } = useSession()
-  const [open, setOpen] = useState(false)
-  const media = post.media.filter((item) => item.url)
-  return (
-    <article onPointerMove={glow} className="panel lit reveal grid gap-4 p-4 md:p-6">
-      <header className="flex items-center gap-3">
-        <Avatar person={post.user} className="size-11 text-base" />
-        <div className="min-w-0 leading-tight">
-          <Link to="/@{$username}" params={{ username: post.user.username }} className="block truncate font-semibold hover:underline">
-            {post.user.name}
-          </Link>
-          <span className="flex gap-1.5 text-sm text-mute">
-            <span className="truncate">@{post.user.username}</span>
-            <Link to="/p/$id" params={{ id: post.id }} className="shrink-0 hover:underline">
-              <time dateTime={post.created_at} suppressHydrationWarning>
-                {ago(post.created_at, locale)}
-              </time>
-            </Link>
-          </span>
-        </div>
-      </header>
-      {post.body && <Body text={post.body} />}
-      {media.length > 0 && <Photos post={post} media={media} />}
-      {post.workout && <Lifted workout={post.workout} />}
-      <div className="-my-2 flex items-center gap-6">
-        <RespectButton post={post} />
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className={`flex min-h-11 items-center gap-2 px-1 font-semibold hover:text-glow ${open ? 'text-glow' : ''}`}
-        >
-          <Icon name="comment" />
-          <span className="sr-only">{t('post.comments')} </span>
-          <span>{post.comments_count}</span>
-        </button>
-      </div>
-      {open && <Thread id={post.id} />}
-    </article>
   )
 }
 

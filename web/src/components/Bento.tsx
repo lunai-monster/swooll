@@ -1,15 +1,9 @@
-import { type PointerEvent, useState } from 'react'
+import { useState } from 'react'
 import { number } from '~/lib/format'
 import { useSession } from '~/lib/session'
 import { platesPerSide, rack } from '~/lib/weight'
 import { Dither } from './Dither'
 import { Loadout, PrBadge } from './Workout'
-
-export function glow(event: PointerEvent<HTMLElement>) {
-  const area = event.currentTarget.getBoundingClientRect()
-  event.currentTarget.style.setProperty('--x', `${event.clientX - area.left}px`)
-  event.currentTarget.style.setProperty('--y', `${event.clientY - area.top}px`)
-}
 
 function Plates() {
   const { t, unit, locale } = useSession()
@@ -18,7 +12,7 @@ function Plates() {
   const plates = platesPerSide(total, unit)
   const heaviest = unit === 'kg' ? 25 : 45
   return (
-    <section onPointerMove={glow} className="panel lit flex flex-col justify-between gap-8 p-6 md:p-8 lg:col-span-7">
+    <section className="panel flex flex-col justify-between gap-8 p-6 md:p-8 lg:col-span-7">
       <div>
         <h3 className="title text-3xl">{t('tour.plates')}</h3>
         <p className="mt-2 max-w-[40ch] text-lg/snug text-mute">{t('tour.platesBody')}</p>
@@ -29,7 +23,7 @@ function Plates() {
         {plates.map((plate, index) => (
           <span
             key={`${plate}-${index}`}
-            className="plate ml-1 grid place-items-center rounded-md bg-linear-to-b from-glow to-volt text-xs font-semibold text-white"
+            className="plate ml-1 grid place-items-center rounded-md bg-volt text-xs font-semibold text-white"
             style={{ height: `${30 + 70 * Math.sqrt(plate / heaviest)}%`, width: `${1.500 + (plate / heaviest) * 1.200}rem` }}
           >
             <b className="-rotate-90 whitespace-nowrap">{number(plate, locale)}</b>
@@ -83,7 +77,7 @@ function Records() {
 function Chat() {
   const { t } = useSession()
   return (
-    <section onPointerMove={glow} className="panel lit flex min-h-96 flex-col justify-between gap-8 p-6 md:p-8 lg:col-span-5">
+    <section className="panel flex min-h-96 flex-col justify-between gap-8 p-6 md:p-8 lg:col-span-5">
       <div>
         <h3 className="title text-3xl">{t('tour.chat')}</h3>
         <p className="mt-2 max-w-[36ch] text-lg/snug text-mute">{t('tour.chatBody')}</p>
@@ -92,7 +86,7 @@ function Chat() {
         {(['a', 'b', 'c'] as const).map((line, index) => (
           <li
             key={line}
-            className={`reveal max-w-[85%] rounded-2xl px-4 py-2.5 ${index % 2 ? 'justify-self-end bg-linear-to-br from-glow to-volt' : 'justify-self-start bg-line'}`}
+            className={`reveal max-w-[85%] rounded-2xl px-4 py-2.5 ${index % 2 ? 'justify-self-end bg-volt' : 'justify-self-start bg-line'}`}
           >
             {t(`tour.line_${line}`)}
           </li>
@@ -105,11 +99,13 @@ function Chat() {
 function Photos() {
   const { t } = useSession()
   return (
-    <section className="panel relative isolate flex min-h-96 flex-col justify-end overflow-hidden lg:col-span-7">
-      <Dither src="/photos/curl.webp" focus="48% 20%" clear="bottom" className="absolute inset-0 -z-10" />
-      <div className="bg-linear-to-t from-page via-page/85 to-transparent p-6 pt-24 md:p-8 md:pt-28">
+    <section className="panel flex min-h-96 flex-col overflow-hidden lg:col-span-7">
+      <div className="relative min-h-64 flex-1">
+        <Dither src="/photos/curl.webp" focus="48% 20%" className="absolute inset-0" />
+      </div>
+      <div className="p-6 md:p-8">
         <h3 className="title text-3xl">{t('tour.photos')}</h3>
-        <p className="mt-2 max-w-[44ch] text-lg/snug">{t('tour.photosBody')}</p>
+        <p className="mt-2 max-w-[44ch] text-lg/snug text-mute">{t('tour.photosBody')}</p>
       </div>
     </section>
   )

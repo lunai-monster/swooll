@@ -10,7 +10,7 @@ import { pick, volume } from '~/lib/weight'
 import { Avatar } from './Avatar'
 import { Dither } from './Dither'
 import { More } from './More'
-import { art, Byline, tone } from './Post'
+import { art, Byline, darkTone } from './Post'
 import { Load } from './Workout'
 
 const NUMBER = 'figure block text-score'
@@ -77,10 +77,10 @@ function size(length: number) {
 function TextSlide({ post }: { post: Post }) {
   const body = post.body ?? ''
   return (
-    <Slide className={tone(post.id)}>
+    <Slide className={darkTone(post.id)}>
       <Link to="/p/$id" params={{ id: post.id }} className="flex min-h-0 flex-1 items-center py-6">
         <p
-          className={`line-clamp-[12] max-w-[22em] pb-[0.1em] prose whitespace-pre-line ${size(body.length)} ${body.length <= 160 ? 'lg:max-w-[18em]' : ''}`}
+          className={`line-clamp-[12] max-w-[22em] pb-[0.1em] font-semibold text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${size(body.length)} ${body.length <= 160 ? 'lg:max-w-[18em]' : ''}`}
         >
           {body.length <= 160
             ? body.split(/(\s+)/).map((word, index) =>
