@@ -14,7 +14,7 @@ function Hook({ className, pixels, turn }: { className: string; pixels: string; 
 
 export function Logo() {
   return (
-    <svg viewBox="-98 -98 196 196" className="logo size-8" aria-hidden="true">
+    <svg viewBox="-98 -98 196 196" className="logo size-11" aria-hidden="true">
       <clipPath id="logo-hook">
         <path d={HOOK} />
       </clipPath>
