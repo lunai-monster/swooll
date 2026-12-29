@@ -1,6 +1,6 @@
 import { Icon } from '~/components/Icon'
 import { useSession } from '~/features/session/useSession'
-import type { Attachment } from './useComposer'
+import type { Attachment } from './useAttachments'
 
 type Props = { attachments: Attachment[]; onRemove: (attachment: Attachment) => void; className?: string }
 

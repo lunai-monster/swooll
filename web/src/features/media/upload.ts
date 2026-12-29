@@ -8,6 +8,16 @@ const failed: Result<Media> = { ok: false, error: { code: FAILED, message: '' } 
 
 export const explainUpload = (error: ApiError | null, message: string) => (error?.code === FAILED ? { ...error, message } : error)
 
+export async function uploadAll(files: File[]): Promise<Result<string[]>> {
+  const uploads = await Promise.all(files.map(upload))
+  const ids: string[] = []
+  for (const media of uploads) {
+    if (!media.ok) return media
+    ids.push(media.data.id)
+  }
+  return { ok: true, data: ids }
+}
+
 export async function upload(file: File): Promise<Result<Media>> {
   const slot = await createUpload({ data: { content_type: file.type, byte_size: file.size } })
   if (!slot.ok) return slot
