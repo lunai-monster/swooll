@@ -352,4 +352,61 @@ for {user, title, slug, base, days} <- [
   end
 end
 
+unless Repo.exists?(from c in Swooll.Floor.Circle, where: c.user_id == ^bia.id) do
+  open = fn user, title, origin ->
+    {:ok, circle} =
+      Swooll.Floor.open_circle(user, %{"title" => title, "origin_id" => origin && origin.id})
+
+    circle
+  end
+
+  talk = fn circle, lines ->
+    for {user, body} <- lines do
+      {:ok, remark} = Swooll.Floor.speak(user, circle.id, %{"body" => body})
+      remark
+    end
+  end
+
+  squat = open.(bia, "Agachar todo dia funciona?", nil)
+
+  [_, _, knee | _] =
+    talk.(squat, [
+      {bia, "Estou na terceira semana, sempre leve. **Hoje saiu 80kg x 5** sem sofrer."},
+      {davi, "Fiz um ciclo assim. O segredo foi nunca chegar na falha."},
+      {yara, "E o joelho de vocês, aguenta?"},
+      {bia, "O meu melhorou quando comecei a aquecer o quadril antes."}
+    ])
+
+  open.(yara, "Joelho: o que ajudou você", knee)
+  |> talk.([
+    {yara, "Vim da outra roda. Contem o que funcionou de verdade."},
+    {sam, "Slow eccentrics. Three seconds down, every rep."}
+  ])
+
+  open.(caio, "Quem treina às cinco da manhã", nil)
+  |> talk.([
+    {caio, "Presente. Café, meia banana e vamos."},
+    {ines, "Yo no puedo antes de las siete, respeto total."}
+  ])
+
+  open.(lena, "First bodyweight bench", nil)
+  |> talk.([
+    {lena, "Got 57.5kg x 3 today. Bodyweight is 61."},
+    {sam, "You're one good month away."}
+  ])
+
+  open.(ines, "Dominadas: de cero a una", nil)
+  |> talk.([
+    {ines, "Negativas lentas y colgarse cada día."},
+    {mateo, "Con banda también, pero cambia de banda cada dos semanas."}
+  ])
+
+  open.(davi, "Terra convencional ou sumô?", nil)
+  |> talk.([
+    {davi, "Convencional desde sempre, mas o sumô salvou minha lombar."}
+  ])
+
+  open.(mateo, "Música para el último set", nil)
+end
+
 IO.puts("demo ready: #{Repo.aggregate(Post, :count)} posts")
