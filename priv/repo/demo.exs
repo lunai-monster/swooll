@@ -304,4 +304,52 @@ for {user, title, slug, sets} <- [
   end
 end
 
+old_id = fn time ->
+  <<_::48, _::4, a::12, _::2, b::62>> = :crypto.strong_rand_bytes(16)
+  Ecto.UUID.cast!(<<DateTime.to_unix(time, :millisecond)::48, 7::4, a::12, 2::2, b::62>>)
+end
+
+for {user, title, slug, base, days} <- [
+      {bia, "Perna", "back-squat", 60, [1, 3, 5]},
+      {davi, "Costas", "deadlift", 90, [2, 4]},
+      {lena, "Push", "overhead-press", 25, [1, 4, 6]},
+      {sam, "Bench", "bench-press", 55, [2, 5]}
+    ] do
+  finished = from w in Workout, where: w.user_id == ^user.id and not is_nil(w.finished_at)
+
+  touch.(User, user.id, created_at: at.(200 * 1440))
+
+  if Repo.aggregate(finished, :count) < 15 do
+    for back <- 170..8//-1,
+        Date.day_of_week(Date.add(Date.utc_today(), -back)) in days,
+        rem(back, 11) > 1 do
+      begun = at.(back * 1440)
+
+      workout =
+        Repo.insert!(%Workout{
+          id: old_id.(begun),
+          user_id: user.id,
+          title: title,
+          visibility: "public",
+          started_at: begun,
+          finished_at: DateTime.add(begun, 55, :minute)
+        })
+
+      for index <- 0..(2 + rem(back, 3)) do
+        time = DateTime.add(begun, index * 6, :minute)
+
+        Repo.insert!(%WorkoutSet{
+          id: old_id.(time),
+          workout_id: workout.id,
+          user_id: user.id,
+          exercise_id: Map.fetch!(exercises, slug),
+          weight_kg: Decimal.new(base + index * 5 + div(170 - back, 20)),
+          reps: 10 - index,
+          created_at: time
+        })
+      end
+    end
+  end
+end
+
 IO.puts("demo ready: #{Repo.aggregate(Post, :count)} posts")
