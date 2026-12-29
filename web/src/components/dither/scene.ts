@@ -26,6 +26,8 @@ export const FRAMES = {
   entry: { wide: [600, 384], slim: [358, 352] },
   gym: { wide: [451, 338], slim: [358, 288] },
   strip: { wide: [320, 160], slim: [240, 160] },
+  emblem: { wide: [208, 208], slim: [144, 144] },
+  badge: { wide: [112, 112], slim: [96, 96] },
   tile: { wide: [335, 335], slim: [175, 175] },
 } as const
 

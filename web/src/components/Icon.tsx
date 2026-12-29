@@ -42,8 +42,18 @@ const PATHS = {
   reply: 'M9.500 6 4 11.500 9.500 17M4 11.500h9a7 7 0 0 1 7 7',
   smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.500 14.500c1.800 2.300 5.200 2.300 7 0M9 9.500v.01M15 9.500v.01',
   letters: 'M3.500 18 8 6l4.500 12M5 14h6M20 11v7M20 14.500a2.800 3.200 0 1 1-5.600 0 2.800 3.200 0 0 1 5.600 0Z',
+  sprout: 'M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6ZM12 14.500c0-3.500 2.500-5.500 7-5.500 0 4-3 5.500-7 5.500M7 20h10',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01',
+  bowl: 'M4 12h16a8 8 0 0 1-16 0ZM9 20.500h6M9.500 8.500c-1-1.500 1-2.500 0-4M14.500 8.500c-1-1.500 1-2.500 0-4',
+  moon: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z',
+  rise: 'M4 20h16M5 15l4.500-5 4 3L19 6M15 6h4v4',
+  bag: 'M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2',
+  pin: 'M12 15v6M8 4h8l-1 6 3 3.500V15H6v-1.500L9 10z',
   branch: 'M7 4v9a4 4 0 0 0 4 4h7M14.500 13.500 18 17l-3.500 3.500M7 4 4 7M7 4l3 3',
 }
+
+export const maskOf = (name: keyof typeof PATHS) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 22 22" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[name]}"/></svg>`)}")`
 
 export function Icon({ name, className = 'size-6' }: { name: keyof typeof PATHS; className?: string }) {
   return (
