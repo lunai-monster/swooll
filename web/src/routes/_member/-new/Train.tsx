@@ -28,34 +28,38 @@ export function Train() {
     },
   )
   return (
-    <section className="relative isolate flex flex-col justify-end gap-7 overflow-hidden px-4 pt-72 pb-8 md:px-8 lg:min-h-dvh">
-      <Dither frame="half" kind="rays" seed="train" level={0.7} at={[0.7, 0.34]} bright moving clear="bottom top" className="absolute inset-0 -z-10" />
-      <div>
-        <h2 className="display text-hero">{t('create.train')}</h2>
-        <p className="mt-4 max-w-[38ch] text-lg/snug">
-          {running ? t('create.running', { title: running.title ?? t('workout.untitled') }) : t('create.trainBody')}
-        </p>
+    <section className="flex flex-col overflow-hidden rounded-3xl bg-volt text-white">
+      <div className={`relative isolate min-h-36 lg:min-h-44 ${running ? 'flex-1' : ''}`}>
+        <Dither frame="panel" kind="rays" seed="train" level={0.7} at={[0.62, 0.42]} bright moving clear="bottom" className="absolute inset-0 -z-10" />
       </div>
-      {running ? (
-        <Link to="/w/$id" params={{ id: running.id }} className="btn btn-white min-h-13 self-start px-7 text-lg">
-          {t('create.continue')}
-        </Link>
-      ) : (
-        <form
-          className="grid max-w-lg gap-5 rounded-card bg-page p-5"
-          onSubmit={(event) => {
-            event.preventDefault()
-            start.run(String(new FormData(event.currentTarget).get('title')))
-          }}
-        >
-          <Field name="title" label={t('create.title')} maxLength={80} required error={fieldError(start.error, 'title')} />
-          <VisibilityChoice value={visibility} onChange={setVisibility} />
-          <FormError error={start.error} />
-          <button type="submit" aria-busy={start.pending} disabled={start.pending} className="btn btn-white min-h-13 text-lg">
-            {t('create.start')}
-          </button>
-        </form>
-      )}
+      <div className={`flex flex-col gap-5 p-5 pt-4 md:p-6 md:pt-4 ${running ? '' : 'flex-1'}`}>
+        <div>
+          <h2 className="display text-4xl">{t('create.train')}</h2>
+          <p className="mt-2.5 text-base/snug text-pretty">
+            {running ? t('create.running', { title: running.title ?? t('workout.untitled') }) : t('create.trainBody')}
+          </p>
+        </div>
+        {running ? (
+          <Link to="/w/$id" params={{ id: running.id }} className="btn btn-white mt-auto min-h-13 text-lg">
+            {t('create.continue')}
+          </Link>
+        ) : (
+          <form
+            className="flex flex-1 flex-col gap-5"
+            onSubmit={(event) => {
+              event.preventDefault()
+              start.run(String(new FormData(event.currentTarget).get('title')))
+            }}
+          >
+            <Field name="title" label={t('create.title')} maxLength={80} required error={fieldError(start.error, 'title')} />
+            <VisibilityChoice value={visibility} onChange={setVisibility} />
+            <FormError error={start.error} />
+            <button type="submit" aria-busy={start.pending} disabled={start.pending} className="btn btn-white mt-auto min-h-13 text-lg">
+              {t('create.start')}
+            </button>
+          </form>
+        )}
+      </div>
     </section>
   )
 }

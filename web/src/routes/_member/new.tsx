@@ -14,13 +14,10 @@ export const Route = createFileRoute('/_member/new')({
 function Create() {
   const { t } = useSession()
   return (
-    <div className="grid flex-1 lg:grid-cols-2">
+    <div className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-4 px-4 pt-20 pb-8 md:px-8 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6 lg:pt-28">
       <h1 className="sr-only">{t('nav.new')}</h1>
+      <PostComposer />
       <Train />
-      <section className="flex flex-col justify-end gap-5 px-4 pt-14 pb-8 md:px-8 lg:pt-28">
-        <h2 className="display text-section">{t('create.post')}</h2>
-        <PostComposer />
-      </section>
     </div>
   )
 }
